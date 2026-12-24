@@ -1,9 +1,10 @@
 import type { NoticeKind } from "@sutna/core/types";
 import { type ReactNode, useEffect, useState } from "react";
-import { Link, useLocation } from "wouter";
+import { Link } from "wouter";
 import { ask, reach, stale, tellTrouble, useAsk, useDo } from "../lib/api.ts";
 import { type Look, lookNow, wear } from "../lib/look.ts";
 import { useMe, watches } from "../lib/me.tsx";
+import { goOut } from "../lib/out.ts";
 import { callMe, canBeCalled, doNotCall, isCalled } from "../lib/push.ts";
 import { type Language, languageNow, say, speak } from "../lib/say.ts";
 import { download } from "../lib/share.ts";
@@ -106,17 +107,9 @@ function All() {
         <Way to="/about" icon="info" title={say("عن صوتنا", "About Sutna")} />
       </section>
       <section className="block">
-        <button
-          type="button"
-          className="btn wide"
-          onClick={() =>
-            void reach()
-              .leave()
-              .then(() => location.reload())
-          }
-        >
+        <button type="button" className="btn wide" onClick={() => void reach().leave().then(goOut)}>
           <Icon name="sign-out" />
-          {say("اخرج من حسابك", "Sign out")}
+          {__DEMO__ ? say("ادخل كحد تاني", "Come in as someone else") : say("اخرج من حسابك", "Sign out")}
         </button>
       </section>
     </>
@@ -317,13 +310,7 @@ function Blocked() {
 function LeaveSutna() {
   const words = say("امسح حسابي", "delete my account");
   const [typed, setTyped] = useState("");
-  const [, go] = useLocation();
-  const leave = useDo(() => ask("DELETE", "/me", { sure: typed.trim() }), {
-    done: () => {
-      go("/", { replace: true });
-      location.reload();
-    },
-  });
+  const leave = useDo(() => ask("DELETE", "/me", { sure: typed.trim() }), { done: () => void goOut() });
   return (
     <>
       <Top title={say("امسح حسابي", "Delete my account")} />

@@ -197,5 +197,7 @@ export function door(app: Hono, host: Host): void {
 export async function leave(c: Context<Env>, host: Host): Promise<Response> {
   await asOwner(host.db, (sql) => sql`delete from sessions where id = ${c.get("session")}`);
   deleteCookie(c, COOKIE, { path: "/", secure: true });
+  // The next one at a shared computer does not find the pictures that were looked at.
+  c.header("clear-site-data", '"cache"');
   return c.json({});
 }

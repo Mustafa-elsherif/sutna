@@ -2,7 +2,7 @@ import type { Card } from "@sutna/core/types";
 import { useEffect, useState } from "react";
 import { answers, ask, reach, tellTrouble } from "../lib/api.ts";
 import { about } from "../lib/places.ts";
-import { languageNow, memory, say, speak } from "../lib/say.ts";
+import { languageNow, say, speak } from "../lib/say.ts";
 import { redraw } from "../lib/redraw.ts";
 import { Avatar, Faces } from "../ui/avatar.tsx";
 import { Icon } from "../ui/icon.tsx";
@@ -65,7 +65,6 @@ export function Welcome({ demo }: { demo: boolean }) {
     setBusy(true);
     try {
       await ask("POST", "/session/demo", { person });
-      memory.write("sutna.here", "1");
       await answers.resetQueries();
     } catch (e) {
       tellTrouble(e);

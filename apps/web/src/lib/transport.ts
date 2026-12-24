@@ -1,5 +1,4 @@
 import type { LiveEvent, Picture } from "@sutna/core/types";
-import { memory } from "./say.ts";
 
 /** How the page reaches Sutna. A server over the network, or the whole of it in a worker beside us. */
 export interface Transport {
@@ -156,7 +155,6 @@ export function overNetwork(base: string, holder?: Holder): Transport {
     async leave() {
       await call("/session", { method: "DELETE", headers: headers() }).catch(() => null);
       await holder?.forget();
-      memory.write("sutna.here", null);
     },
   };
 }
