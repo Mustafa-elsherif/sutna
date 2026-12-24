@@ -35,6 +35,7 @@ mark. None of them shows this university or anyone in the demo, whose people are
 | sinai | [Sunrise on Mount Sinai - Egypt](https://commons.wikimedia.org/wiki/File:Sunrise_on_Mount_Sinai_-_Egypt.jpg) | Ibrahim El-Mezayen | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | sketch | [A notebook with paint brushes](https://commons.wikimedia.org/wiki/File:A_notebook_with_paint_brushes.jpg) | Tim Arterbury | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) |
 | solar | [Foto zonnepanelen Ensys](https://commons.wikimedia.org/wiki/File:Foto_zonnepanelen_Ensys.jpg) | OD26 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| solder | [Electronics workbench](https://commons.wikimedia.org/wiki/File:Electronics_workbench.jpg) | James Bastow | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
 | sparks | [2 الحداد](https://commons.wikimedia.org/wiki/File:2_%D8%A7%D9%84%D8%AD%D8%AF%D8%A7%D8%AF.jpg) | Sofiane mohammed amri | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | stars | [الصحراء البيضاء](https://commons.wikimedia.org/wiki/File:%D8%A7%D9%84%D8%B5%D8%AD%D8%B1%D8%A7%D8%A1_%D8%A7%D9%84%D8%A8%D9%8A%D8%B6%D8%A7%D8%A1.jpg) | Ahmed abd elkader mohamed | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | street | [El moez street](https://commons.wikimedia.org/wiki/File:El_moez_street_..jpg) | Maro tharwat | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
