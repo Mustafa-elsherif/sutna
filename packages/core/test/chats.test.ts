@@ -77,8 +77,16 @@ test("a circle has a name, grows, and is left", async () => {
 test("a phone is called only for whoever is away, has accepted, and wants to hear it", async () => {
   const [aya, basem] = [await w.person("Aya"), await w.person("Basem")];
   const keys = { p256dh: "k", auth: "a" };
-  await basem.put("/pushes", { endpoint: "https://push.example/new", keys });
-  await basem.put("/pushes", { endpoint: "https://push.example/old", keys });
+  await basem.put("/pushes", { endpoint: "https://fcm.googleapis.com/fcm/send/new", keys });
+  await basem.put("/pushes", { endpoint: "https://fcm.googleapis.com/fcm/send/old", keys });
+  // The server does not call whatever address it is given.
+  for (const endpoint of [
+    "https://169.254.169.254/latest",
+    "https://fcm.googleapis.com.evil.example/x",
+    "http://fcm.googleapis.com/x",
+  ]) {
+    expect((await basem.try("PUT", "/pushes", { endpoint, keys })).status, endpoint).toBe(400);
+  }
   const chat = await aya.post("/chats", { people: [basem.id] });
   await aya.post(`/chats/${chat.id}/messages`, { words: "أول رسالة من حد ماتعرفوش" });
   await soon();
@@ -91,7 +99,9 @@ test("a phone is called only for whoever is away, has accepted, and wants to hea
     { title: "Aya", body: "تاني رسالة", path: `/messages/${chat.id}`, tag: `chat ${chat.id}` },
   ]);
   // The address that no longer answers was forgotten.
-  expect(await basem.sql((sql) => sql`select endpoint from pushes`)).toEqual([{ endpoint: "https://push.example/new" }]);
+  expect(await basem.sql((sql) => sql`select endpoint from pushes`)).toEqual([
+    { endpoint: "https://fcm.googleapis.com/fcm/send/new" },
+  ]);
   pushed.length = 0;
   await basem.patch(`/chats/${chat.id}`, { hushed: true });
   await aya.post(`/chats/${chat.id}/messages`, { words: "تالت" });

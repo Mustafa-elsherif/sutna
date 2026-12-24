@@ -4,6 +4,11 @@ import { nothing, part } from "../db.ts";
 import { type Doing, type Env, id, nothingMore, one } from "../kit.ts";
 import type { Counts, Notice, Page } from "../types.ts";
 
+/** The browsers' own push services. The server calls the address a browser gives it, so it takes
+ * none that could make it call anything else. */
+const PUSH_SERVICE =
+  /^https:\/\/(fcm\.googleapis\.com|jmt17\.google\.com|updates\.push\.services\.mozilla\.com|[a-z0-9-]+\.notify\.windows\.com|([a-z0-9-]+\.)*push\.apple\.com)\//;
+
 /** Kinds that say the same thing when ten people do them. They are shown as one line. */
 const FOLDS = ["cheer", "remark-cheer", "moment-love", "follow", "room-asked"];
 
@@ -57,7 +62,7 @@ export function notices(app: Hono<Env>, doing: Doing): void {
     doing(
       "write",
       z.object({
-        endpoint: z.url({ protocol: /^https$/ }).max(1000),
+        endpoint: z.string().regex(PUSH_SERVICE).max(1000),
         keys: z.object({ p256dh: z.string().max(200), auth: z.string().max(60) }),
       }),
       async ({ sql, input }) => {
