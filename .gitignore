@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+*.local
+/data/
+/apps/mobile/android/app/build/
+/apps/mobile/www/
+test-results/
+playwright-report/
+.DS_Store

@@ -1,0 +1,29 @@
+{
+  "name": "sutna",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/server",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w apps/server",
+    "build": "npm run build -w apps/web && npm run build -w apps/server",
+    "check": "npm run types && npm run lint && npm test",
+    "types": "tsc -p packages/core && tsc -p packages/core/test && tsc -p apps/server && tsc -p apps/web",
+    "lint": "oxlint --deny-warnings . && prettier --check --log-level warn .",
+    "format": "prettier --write --log-level warn .",
+    "test": "npm test -w packages/core && npm test -w apps/server"
+  },
+  "devDependencies": {
+    "oxlint": "^1.99.0",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2"
+  }
+}

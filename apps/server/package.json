@@ -1,0 +1,25 @@
+{
+  "name": "@sutna/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/main.ts",
+    "build": "echo 'node runs the sources as they are'",
+    "start": "node src/main.ts",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.13",
+    "@sutna/core": "*",
+    "pg": "^8.23.1",
+    "sharp": "^0.35.6",
+    "web-push": "^4.0.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@types/node": "^22",
+    "@types/pg": "^8",
+    "vitest": "^5.1.2"
+  }
+}
