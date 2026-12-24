@@ -4,6 +4,8 @@ updates:
     directory: /
     schedule: { interval: monthly }
     groups: { packages: { patterns: ["*"] } }
+    # Node itself, and what describes it, moves with the version that is supported for long.
+    ignore: [{ dependency-name: "@types/node", update-types: ["version-update:semver-major"] }]
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }
@@ -11,3 +13,4 @@ updates:
   - package-ecosystem: docker
     directory: /
     schedule: { interval: monthly }
+    ignore: [{ dependency-name: node, update-types: ["version-update:semver-major"] }]
