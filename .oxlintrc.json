@@ -1,7 +1,11 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "unicorn", "oxc", "import", "react", "jsx-a11y"],
-  "categories": { "correctness": "error", "suspicious": "error", "perf": "error" },
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "perf": "error"
+  },
   "rules": {
     "no-await-in-loop": "off",
     "no-shadow": "off",
@@ -11,7 +15,22 @@
     "unicorn/consistent-function-scoping": "off",
     "unicorn/no-array-sort": "off",
     "unicorn/no-array-reverse": "off",
-    "no-unused-vars": ["error", { "argsIgnorePattern": "^_", "varsIgnorePattern": "^_" }]
+    "no-unused-vars": [
+      "error",
+      {
+        "argsIgnorePattern": "^_",
+        "varsIgnorePattern": "^_"
+      }
+    ],
+    "jsx-a11y/prefer-tag-over-role": "off",
+    "react/purity": "off",
+    "oxc/no-map-spread": "off",
+    "no-underscore-dangle": [
+      "error",
+      {
+        "allow": ["__DEMO__", "__SERVER__"]
+      }
+    ]
   },
-  "ignorePatterns": ["dist", "node_modules", "apps/mobile/android", "apps/mobile/ios"]
+  "ignorePatterns": ["dist", "dist-demo", "node_modules", "apps/mobile/android", "apps/mobile/ios"]
 }

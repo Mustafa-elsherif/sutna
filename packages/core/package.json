@@ -8,6 +8,7 @@
     "./types": "./src/types.ts",
     "./entra": "./src/entra.ts",
     "./university": "./src/university.ts",
+    "./keys": "./src/keys.ts",
     "./demo": "./src/demo/index.ts"
   },
   "scripts": {
