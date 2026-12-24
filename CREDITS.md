@@ -8,7 +8,10 @@ mark. None of them shows this university or anyone in the demo, whose people are
 |---|---|---|---|
 | alex | [A day in the winter](https://commons.wikimedia.org/wiki/File:A_day_in_the_winter.jpg) | Mona Hassan Abo-Abda | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | benban | Benban solar park, 26 September 2026, cut from an open [Sentinel-2](https://registry.opendata.aws/sentinel-2-l2a-cogs/) scene | Contains modified Copernicus Sentinel data 2026 | [Free with this credit](https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice) |
+| board | [Lavagna con il calcolo di un limite col teorema del confronto (2025)](https://commons.wikimedia.org/wiki/File:Lavagna_con_il_calcolo_di_un_limite_col_teorema_del_confronto_(2025).jpg) | Giuseppe Basile 99 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
+| camera | [Zenith (184736829)](https://commons.wikimedia.org/wiki/File:Zenith_(184736829).jpeg) | Espectro Azul | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
 | caps | [Square academic cap (graduation hats)](https://commons.wikimedia.org/wiki/File:Square_academic_cap_(graduation_hats).JPG) | AKS.9955 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| desk | [A quiet, productive evening. (43199265951)](https://commons.wikimedia.org/wiki/File:A_quiet,_productive_evening._(43199265951).jpg) | Billie Grace Ward | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |
 | dunes | [Great Sand Sea48](https://commons.wikimedia.org/wiki/File:Great_Sand_Sea48.jpg) | ولاء | Public domain |
 | football | [Football on fall ground (Unsplash)](https://commons.wikimedia.org/wiki/File:Football_on_fall_ground_(Unsplash).jpg) | C MA | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) |
 | guitar | [Gypsy Acoustic Guitar Neck (31059483008)](https://commons.wikimedia.org/wiki/File:Gypsy_Acoustic_Guitar_Neck_(31059483008).jpg) | Dejan Krsmanovic | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |
@@ -20,6 +23,8 @@ mark. None of them shows this university or anyone in the demo, whose people are
 | printer | [3D printer EAC (close-up)](https://commons.wikimedia.org/wiki/File:3D_printer_EAC_(close-up).jpg) | ESA | [CC BY-SA 3.0 igo](https://creativecommons.org/licenses/by-sa/3.0/igo/deed.en) |
 | robot | [Robot arm works on a small component in a lab setting](https://commons.wikimedia.org/wiki/File:Robot_arm_works_on_a_small_component_in_a_lab_setting.jpg) | Shixart1985 | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |
 | scope | [Modern Digital Oscilloscope](https://commons.wikimedia.org/wiki/File:Modern_Digital_Oscilloscope.jpg) | Wilson Monse | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| sinai | [Sunrise on Mount Sinai - Egypt](https://commons.wikimedia.org/wiki/File:Sunrise_on_Mount_Sinai_-_Egypt.jpg) | Ibrahim El-Mezayen | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| sketch | [A notebook with paint brushes](https://commons.wikimedia.org/wiki/File:A_notebook_with_paint_brushes.jpg) | Tim Arterbury | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) |
 | solar | [Foto zonnepanelen Ensys](https://commons.wikimedia.org/wiki/File:Foto_zonnepanelen_Ensys.jpg) | OD26 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | sparks | [2 الحداد](https://commons.wikimedia.org/wiki/File:2_%D8%A7%D9%84%D8%AD%D8%AF%D8%A7%D8%AF.jpg) | Sofiane mohammed amri | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | stars | [الصحراء البيضاء](https://commons.wikimedia.org/wiki/File:%D8%A7%D9%84%D8%B5%D8%AD%D8%B1%D8%A7%D8%A1_%D8%A7%D9%84%D8%A8%D9%8A%D8%B6%D8%A7%D8%A1.jpg) | Ahmed abd elkader mohamed | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
