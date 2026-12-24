@@ -1,4 +1,4 @@
-import { createContext, type ReactNode, use, useEffect, useRef } from "react";
+import { createContext, type ReactNode, use, useLayoutEffect, useRef } from "react";
 import { say } from "../lib/say.ts";
 import { Icon } from "./icon.tsx";
 
@@ -21,9 +21,12 @@ interface Props {
  * and gives the focus back to where it was. */
 export function Sheet({ title, onClose, children, foot, narrow, keeps, bare }: Props) {
   const box = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
+  // It is closed while it is still in the page, or the browser could not give the keyboard back.
+  useLayoutEffect(() => {
     const dialog = box.current;
     dialog?.showModal();
+    // The browser puts the keyboard on the first thing it finds. A window opened to write in says where.
+    dialog?.querySelector<HTMLElement>("[data-first]")?.focus();
     const overflow = document.documentElement.style.overflow;
     document.documentElement.style.overflow = "hidden";
     return () => {

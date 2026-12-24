@@ -167,9 +167,7 @@ function Form({
             maxLength={5000}
             placeholder={say(...HINTS[kind])}
             aria-label={say(ar, en)}
-            // The window was opened to write in.
-            // oxlint-disable-next-line jsx-a11y/no-autofocus
-            autoFocus
+            data-first
             onWrite={(w) => {
               setEmpty(!w.trim());
               onWritten(w.trim() !== (edit?.words ?? "").trim());

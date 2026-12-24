@@ -252,6 +252,7 @@ function ThanksForm({ of: p }: { of: Person }) {
         )}
       </p>
       <textarea
+        data-first
         className="input"
         required
         minLength={3}
