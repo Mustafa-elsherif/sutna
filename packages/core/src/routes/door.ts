@@ -3,10 +3,12 @@ import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import { z } from "zod";
 import { asOwner, type Sql, type Who } from "../db.ts";
 import type { Host, Vouched } from "../host.ts";
+import { inventedPicture } from "../invented.ts";
 import { challengeOf, hash, same, token } from "../keys.ts";
 import { type Env, id, one, Refusal } from "../kit.ts";
 import type { Card } from "../types.ts";
 import { guessClass } from "../university.ts";
+import { show } from "./pictures.ts";
 
 export const COOKIE = "__Host-sutna";
 const ON_THE_WAY = "__Host-sutna-way";
@@ -178,6 +180,8 @@ export function door(app: Hono, host: Host): void {
       );
       return c.json(cast);
     });
+    // The faces on the door are seen before anyone has come in. No other picture is.
+    app.get("/api/pictures/:id/:size", (c, next) => (inventedPicture(c.req.param("id")) ? show(host, c) : next()));
     app.post("/api/session/demo", async (c) => {
       const { person } = z.object({ person: id }).parse(await c.req.json());
       const key = await asOwner(host.db, async (sql) => {

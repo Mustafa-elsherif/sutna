@@ -1,4 +1,4 @@
-import type { Hono } from "hono";
+import type { Context, Hono } from "hono";
 import { z } from "zod";
 import { asPerson } from "../db.ts";
 import type { Host, PictureSize } from "../host.ts";
@@ -31,17 +31,19 @@ export function pictures(app: Hono<Env>, host: Host): void {
     return c.json(kept);
   });
 
-  app.get("/pictures/:id/:size", async (c) => {
-    const which = id.safeParse(c.req.param("id"));
-    const size = c.req.param("size");
-    if (!which.success || (size !== "large" && size !== "small")) throw new Refusal(404, "not-there");
-    const found = await host.pictures.get(which.data, size satisfies PictureSize);
-    if (!found) throw new Refusal(404, "not-there");
-    return c.body(found.body as ReadableStream, 200, {
-      "content-type": found.type,
-      // The picture behind an id never changes, and only the one who asked may keep a copy.
-      "cache-control": "private, max-age=31536000, immutable",
-      "content-disposition": "inline",
-    });
+  app.get("/pictures/:id/:size", (c) => show(host, c));
+}
+
+export async function show(host: Host, c: Context): Promise<Response> {
+  const which = id.safeParse(c.req.param("id"));
+  const size = c.req.param("size");
+  if (!which.success || (size !== "large" && size !== "small")) throw new Refusal(404, "not-there");
+  const found = await host.pictures.get(which.data, size satisfies PictureSize);
+  if (!found) throw new Refusal(404, "not-there");
+  return c.body(found.body as ReadableStream, 200, {
+    "content-type": found.type,
+    // The picture behind an id never changes, and only the one who asked may keep a copy.
+    "cache-control": "private, max-age=31536000, immutable",
+    "content-disposition": "inline",
   });
 }
