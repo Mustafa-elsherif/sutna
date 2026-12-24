@@ -1,13 +1,15 @@
-import type { CampusEvent, Ride } from "@sutna/core/types";
+import type { CampusEvent, Hours, Ride } from "@sutna/core/types";
 import { AREAS } from "@sutna/core/university";
 import { type ReactNode, useState } from "react";
 import { Link } from "wouter";
 import { ask, stale, useAsk, useDo } from "../lib/api.ts";
 import { group } from "../lib/group.ts";
 import { languageNow, say } from "../lib/say.ts";
+import { teaches, useMe } from "../lib/me.tsx";
 import { daysAway, forInput, fromInput, fullDate } from "../lib/time.ts";
 import { Composer, Stepper } from "../parts/composer.tsx";
 import { EventCard } from "../parts/event.tsx";
+import { HoursCard, HoursSheet } from "../parts/hours.tsx";
 import { RideCard } from "../parts/ride.tsx";
 import { Bones, Empty, Spin, Switch, Trouble } from "../ui/bits.tsx";
 import { Icon } from "../ui/icon.tsx";
@@ -17,9 +19,10 @@ import { Top } from "../ui/top.tsx";
 import { EventSheet } from "./event.tsx";
 import { Posts } from "./home.tsx";
 
-type Part = "events" | "rides" | "teams" | "lost" | "questions";
+type Part = "events" | "hours" | "rides" | "teams" | "lost" | "questions";
 const PARTS: [Part, string, string][] = [
   ["events", "الفعاليات", "Events"],
+  ["hours", "المواعيد", "Office hours"],
   ["rides", "المشاوير", "Rides"],
   ["teams", "الفرق", "Teams"],
   ["lost", "المفقودات", "Lost and found"],
@@ -39,6 +42,7 @@ export function Campus({ part = "events" }: { part?: string }) {
         ))}
       </nav>
       {here === "events" && <Events />}
+      {here === "hours" && <OfficeHours />}
       {here === "rides" && <Rides />}
       {here === "teams" && (
         <Posts
@@ -57,9 +61,12 @@ export function Campus({ part = "events" }: { part?: string }) {
 }
 
 function New({ part }: { part: Part }) {
+  const me = useMe();
   const [open, setOpen] = useState(false);
+  if (part === "hours" && !teaches(me)) return null;
   const words: Record<Part, [string, string]> = {
     events: ["فعالية", "Event"],
+    hours: ["ساعات", "Hours"],
     rides: ["مشوار", "Ride"],
     teams: ["فريق", "Team"],
     lost: ["ضاع أو لقيت", "Lost or found"],
@@ -73,6 +80,7 @@ function New({ part }: { part: Part }) {
         {say(...words[part])}
       </button>
       {open && part === "events" && <EventSheet onClose={close} />}
+      {open && part === "hours" && <HoursSheet onClose={close} />}
       {open && part === "rides" && <RideSheet onClose={close} />}
       {open && part === "teams" && <Composer kind="team" onClose={close} />}
       {open && part === "lost" && <Composer kind="lost" onClose={close} />}
@@ -127,6 +135,53 @@ function Events() {
         >
           {when === "coming" &&
             say("اعمل واحدة: ورشة، ماتش، أو قعدة مذاكرة.", "Make one: a workshop, a match, or a study evening.")}
+        </Empty>
+      )}
+    </>
+  );
+}
+
+/** The turns I hold and the hours I keep, then those of the people who teach me. */
+function OfficeHours() {
+  const me = useMe();
+  const { data: mine, error, refetch } = useAsk<Hours[]>("/hours?mine=true");
+  const { data: near } = useAsk<Hours[]>("/hours");
+  const held = new Set(mine?.map((h) => h.id));
+  const others = (near ?? []).filter((h) => !held.has(h.id) && !h.mine);
+  if (error) return <Trouble of={error} again={() => void refetch()} />;
+  if (!mine || !near) return <Bones />;
+  return (
+    <>
+      <p className="tip">
+        {say(
+          "كل واحد بياخد دوره من غير طابور على الباب. اللي بتحجز عنده بس هو اللي يعرف إنه إنت.",
+          "Everyone gets a turn, and nobody queues at the door. Only the one you take it with knows it was you.",
+        )}
+      </p>
+      {mine.length > 0 && (
+        <section className="block">
+          <h2>{teaches(me) ? say("ساعاتك", "Your hours") : say("مواعيدك", "Your turns")}</h2>
+          {mine.map((h) => (
+            <HoursCard of={h} key={h.id} />
+          ))}
+        </section>
+      )}
+      {others.length > 0 && (
+        <section className="block">
+          <h2>{say("الجاي في مدرستك", "Coming in your school")}</h2>
+          {others.map((h) => (
+            <HoursCard of={h} key={h.id} />
+          ))}
+        </section>
+      )}
+      {mine.length + others.length === 0 && (
+        <Empty shape="u" title={say("مفيش ساعات مكتبية معلنة", "No office hours have been put up")}>
+          {teaches(me)
+            ? say("قول إنت فاضي إمتى، والطلبة يحجزوا دورهم.", "Say when you are free, and students take turns.")
+            : say(
+                "لما دكتور أو معيد ينزل ساعاته هتلاقيها هنا وعلى صفحته.",
+                "When someone who teaches you puts them up, they are here and on their page.",
+              )}
         </Empty>
       )}
     </>

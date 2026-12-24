@@ -1,4 +1,3 @@
-import type { CampusEvent } from "@sutna/core/types";
 import { addressOf, download } from "./share.ts";
 
 const stamp = (at: string) => new Date(at).toISOString().replaceAll(/[-:]|\.\d{3}/g, "");
@@ -18,7 +17,18 @@ const fold = (line: string): string => {
   return out + row;
 };
 
-export const calendarFile = (e: CampusEvent): string =>
+/** Something with a time and a place, and where to read about it here. */
+export interface Entry {
+  id: string;
+  title: string;
+  about: string;
+  place: string;
+  starts_at: string;
+  ends_at: string;
+  path: string;
+}
+
+export const calendarFile = (e: Entry): string =>
   [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
@@ -31,7 +41,7 @@ export const calendarFile = (e: CampusEvent): string =>
     `SUMMARY:${clean(e.title)}`,
     `LOCATION:${clean(e.place)}`,
     `DESCRIPTION:${clean(e.about)}`,
-    `URL:${addressOf(`/events/${e.id}`)}`,
+    `URL:${addressOf(e.path)}`,
     "BEGIN:VALARM",
     "ACTION:DISPLAY",
     "TRIGGER:-PT1H",
@@ -44,5 +54,4 @@ export const calendarFile = (e: CampusEvent): string =>
     .map(fold)
     .join("\r\n");
 
-export const addToCalendar = (e: CampusEvent): void =>
-  download("sutna-event.ics", "text/calendar;charset=utf-8", calendarFile(e));
+export const addToCalendar = (e: Entry): void => download("sutna-event.ics", "text/calendar;charset=utf-8", calendarFile(e));

@@ -99,6 +99,13 @@ export function troubleIn(e: unknown): string {
       return say("الصورة كبيرة أوي.", "That picture is too large.");
     case "full":
       return say("المشوار اكتمل.", "The ride is full.");
+    case "turn-taken":
+      return say("حد سبقك للميعاد ده. اختار غيره.", "Someone was faster. Pick another turn.");
+    case "hours-crossed":
+      return say("عندك ساعات تانية في نفس الوقت.", "You have other hours at that time.");
+    case "already-past":
+    case "already-left":
+      return say("الوقت ده فات.", "That time has passed.");
     case "over":
       return say("الفعالية خلصت أو اتلغت.", "The event is over or was called off.");
     case "closed":

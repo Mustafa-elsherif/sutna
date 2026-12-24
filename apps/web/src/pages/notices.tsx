@@ -29,6 +29,8 @@ const MARKS: Record<NoticeKind, { icon: IconName; tint: string }> = {
   "ride-in": { icon: "car-profile", tint: "teal" },
   "ride-no": { icon: "car-profile", tint: "coral" },
   "ride-off": { icon: "car-profile", tint: "coral" },
+  "hours-taken": { icon: "clock", tint: "purple" },
+  "hours-off": { icon: "clock", tint: "coral" },
   "moment-love": { icon: "heart", tint: "coral" },
   "letter-open": { icon: "envelope-simple-open", tint: "teal" },
   removed: { icon: "shield-check", tint: "coral" },
@@ -90,6 +92,10 @@ function sentence(n: Notice): [string, string] {
       return ["", say(`مفيش مكان في مشوار ${n.words}`, `No seat this time (${n.words})`)];
     case "ride-off":
       return ["", say(`مشوار ${n.words} اتلغى`, `The ride was called off (${n.words})`)];
+    case "hours-taken":
+      return [who(n.actor, 0), say(`حجز معاد في ساعاتك${quote}`, `took a turn in your office hours${quote}`)];
+    case "hours-off":
+      return [who(n.actor, 0), say(`لغى معاد كان معاك${quote}`, `called off a turn you had${quote}`)];
     case "moment-love":
       return [who(n.actor, n.others), say(`${some ? "حبوا" : "حب"} ذكرى ضفتها`, "loved a memory you added")];
     case "letter-open":
@@ -103,6 +109,7 @@ const pathOf = (n: Notice): string => {
   if (n.post) return `/post/${n.post}`;
   if (n.event) return `/events/${n.event}`;
   if (n.ride) return "/campus/rides";
+  if (n.kind.startsWith("hours")) return "/campus/hours";
   if (n.room) return `/rooms/${n.room}`;
   if (n.kind === "letter-open" || n.kind === "moment-love") return "/memories";
   if (n.kind === "removed") return "/about";

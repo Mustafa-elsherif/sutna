@@ -7,6 +7,7 @@ import { about, className, programName } from "../lib/places.ts";
 import { number, say } from "../lib/say.ts";
 import { share } from "../lib/share.ts";
 import { monthYear } from "../lib/time.ts";
+import { HoursOf } from "../parts/hours.tsx";
 import { Follow, PersonRow } from "../parts/person.tsx";
 import { ReportSheet } from "../parts/report.tsx";
 import { RoomRow } from "../parts/room.tsx";
@@ -141,6 +142,7 @@ export function PersonPage({ id }: { id: string }) {
           )}
         </p>
       </section>
+      {teaches(p) && <HoursOf person={p.id} mine={mine} />}
       <div className="tabs" role="tablist">
         <button type="button" role="tab" aria-selected={tab === "posts"} onClick={() => setTab("posts")}>
           {say("البوستات", "Posts")}

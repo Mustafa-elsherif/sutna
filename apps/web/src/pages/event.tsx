@@ -150,7 +150,7 @@ export function EventPage({ id }: { id: string }) {
           <button
             type="button"
             className="round"
-            onClick={() => addToCalendar(e)}
+            onClick={() => addToCalendar({ ...e, path: `/events/${e.id}` })}
             aria-label={say("ضيفها للتقويم", "Add to calendar")}
           >
             <Icon name="calendar-plus" />
