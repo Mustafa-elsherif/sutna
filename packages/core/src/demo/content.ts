@@ -1020,7 +1020,7 @@ export const MOMENTS: MomentSeed[] = [
   { by: "nada", class_of: 2029, on: "2026-10-18", picture: "koshary", words: "أول غدا للدفعة", loves: 14 },
   { by: "hana", class_of: 2029, on: "2025-10-12", picture: "desk", words: "أول أسبوع. كل حاجة لسه نضيفة.", loves: 5 },
   { by: "ahmed", class_of: 2026, on: "2026-07-02", picture: "caps", words: "أول دفعة. إحنا.", loves: 48 },
-  { by: "ahmed", class_of: 2026, on: "2026-06-25", picture: "sunset", words: "آخر غروب من سطح المعامل", loves: 27 },
+  { by: "ahmed", class_of: 2026, on: "2026-06-25", picture: "sunset", words: "آخر غروب في آخر رحلة", loves: 27 },
   { by: "rawan", class_of: 2026, on: "2025-08-29", picture: "alex", words: "إسكندرية بعد التدريب", loves: 16 },
   { by: "rawan", class_of: 2026, on: "2023-11-17", picture: "sinai", words: "٣ الصبح، ٧٥٠ سلمة، وروان بتشتكي", loves: 22 },
 ];
