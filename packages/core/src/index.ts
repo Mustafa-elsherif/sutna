@@ -8,3 +8,4 @@ export { deliver } from "./notify.ts";
 export { openSession, welcome } from "./routes/door.ts";
 export { daily } from "./upkeep.ts";
 export * from "./university.ts";
+export type * from "./types.ts";

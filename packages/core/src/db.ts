@@ -10,7 +10,7 @@ export interface Tx {
 export interface Db {
   /** Run in one transaction as the owner of the tables. Only sign-in, upkeep and `asPerson` do. */
   tx<T>(work: (tx: Tx) => Promise<T>): Promise<T>;
-  /** Run statements that are not one query, as migrations are. */
+  /** Run many statements in one transaction, as a migration does. */
   script(text: string): Promise<void>;
   close(): Promise<void>;
 }
@@ -84,16 +84,26 @@ export interface Migration {
   text: string;
 }
 
-/** Bring the tables up to date. Each file runs once, in the order of its name. */
+/** Bring the tables up to date. Each file runs once, whole or not at all, in the order of its name.
+ * When several processes start together, one does it and the others find it done. */
 export async function migrate(db: Db, files: Migration[]): Promise<string[]> {
-  await db.script(`create table if not exists schema_steps (name text primary key, at timestamptz not null default now())`);
-  const done = new Set((await db.tx((tx) => tx.query<{ name: string }>("select name from schema_steps"))).map((r) => r.name));
+  await db.script(`
+    select pg_advisory_xact_lock(7000);
+    create table if not exists schema_steps (name text primary key, at timestamptz not null default now());`);
   const ran: string[] = [];
-  for (const file of [...files].sort((a, b) => a.name.localeCompare(b.name))) {
-    if (done.has(file.name)) continue;
-    const name = file.name.replaceAll("'", "''");
-    await db.script(`begin;\n${file.text}\ninsert into schema_steps (name) values ('${name}');\ncommit;`);
-    ran.push(file.name);
+  for (const { name, text } of files.toSorted((a, b) => a.name.localeCompare(b.name))) {
+    const [done] = await db.tx((tx) => tx.query("select name from schema_steps where name = $1", [name]));
+    if (done) continue;
+    try {
+      await db.script(`
+        select pg_advisory_xact_lock(7000);
+        insert into schema_steps (name) values ('${name.replaceAll("'", "''")}');
+        ${text}`);
+      ran.push(name);
+    } catch (e) {
+      const [since] = await db.tx((tx) => tx.query("select name from schema_steps where name = $1", [name]));
+      if (!since) throw e;
+    }
   }
   return ran;
 }
