@@ -26,6 +26,7 @@ mark. None of them shows this university or anyone in the demo, whose people are
 | laptop | [Dell Latitude 7400 Keyboard](https://commons.wikimedia.org/wiki/File:Dell_Latitude_7400_Keyboard.jpg) | Jackedak | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) |
 | library | [Main Reading Hall (5078941486)](https://commons.wikimedia.org/wiki/File:Main_Reading_Hall_(5078941486).jpg) | Matt @ PEK | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
 | network | [Sdtpa wmf-7](https://commons.wikimedia.org/wiki/File:Sdtpa_wmf-7.jpg) | RobH | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+| notebook | [Baron Fig 2017 (Unsplash)](https://commons.wikimedia.org/wiki/File:Baron_Fig_2017_(Unsplash).jpg) | Baron Fig | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) |
 | pitch | [Football pitch (51275179590)](https://commons.wikimedia.org/wiki/File:Football_pitch_(51275179590).jpg) | Guilhem Vellut | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |
 | plant | [Bright windowsill (Unsplash)](https://commons.wikimedia.org/wiki/File:Bright_windowsill_(Unsplash).jpg) | Lucas Alexander | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) |
 | printer | [3D printer EAC (close-up)](https://commons.wikimedia.org/wiki/File:3D_printer_EAC_(close-up).jpg) | ESA | [CC BY-SA 3.0 igo](https://creativecommons.org/licenses/by-sa/3.0/igo/deed.en) |
@@ -39,6 +40,7 @@ mark. None of them shows this university or anyone in the demo, whose people are
 | street | [El moez street](https://commons.wikimedia.org/wiki/File:El_moez_street_..jpg) | Maro tharwat | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
 | sunset | [Burning Skies](https://commons.wikimedia.org/wiki/File:Burning_Skies.jpg) | Harby6020 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | tea | [Glass of Tea](https://commons.wikimedia.org/wiki/File:Glass_of_Tea.jpg) | Ara Qadir | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+| weather | [Automatic Weather Stations (Modena) in 2023.06](https://commons.wikimedia.org/wiki/File:Automatic_Weather_Stations_(Modena)_in_2023.06.jpg) | CAPTAIN RAJU | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 
 ## Everything else
 
