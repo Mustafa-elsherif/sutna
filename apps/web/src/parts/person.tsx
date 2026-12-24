@@ -8,7 +8,7 @@ import { say } from "../lib/say.ts";
 import { Avatar } from "../ui/avatar.tsx";
 import { Icon } from "../ui/icon.tsx";
 
-export function PersonRow({ of: c, end, note }: { of: Card; end?: ReactNode; note?: string }) {
+export function PersonRow({ of: c, end, note }: { of: Card; end?: ReactNode; note?: ReactNode }) {
   return (
     <div className="person-row">
       <Link href={`/people/${c.id}`} className="row grow">

@@ -61,7 +61,7 @@ function All() {
     <>
       <Top title={say("الإعدادات", "Settings")} />
       <section className="block">
-        <PersonRow of={me} note={me.email} />
+        <PersonRow of={me} note={<Hidden value={me.email} />} />
       </section>
       <section className="block stack">
         <div className="row">
@@ -262,6 +262,21 @@ interface Session {
   used_at: string;
   here: boolean;
 }
+/** The university address, covered until its owner asks to see it. Nobody else is ever shown it, so
+ * this is only for the person next to you on the bus. */
+function Hidden({ value }: { value: string }) {
+  const [shown, show] = useState(false);
+  const [at = "", host = ""] = value.split("@");
+  if (shown) return <span className="ltr">{value}</span>;
+  return (
+    <button type="button" className="as-text ltr" onClick={() => show(true)}>
+      {at.slice(0, 2)}
+      {"•".repeat(Math.max(3, at.length - 2))}@{host}
+      <span className="dim"> · {say("اعرضه", "show")}</span>
+    </button>
+  );
+}
+
 function Sessions() {
   const { data } = useAsk<Session[]>("/me/sessions");
   const end = useDo((id: string) => ask("DELETE", `/me/sessions/${id}`), { done: () => stale("/me/sessions") });

@@ -16,7 +16,12 @@ export function pictures(app: Hono<Env>, host: Host): void {
     const words = z.object({ words: text(0, 300).default("") }).parse(c.req.query()).words;
     const bytes = new Uint8Array(await c.req.arrayBuffer());
     if (bytes.length > LARGEST) throw new Refusal(413, "too-big");
-    const made = await host.pictures.make(bytes).catch(() => {
+    const made = await host.pictures.make(bytes).catch((e: unknown) => {
+      // Why a picture was not taken is worth saying: the person can send another one.
+      const said = e instanceof Error ? e.message : "";
+      if (said.includes("moving")) throw new Refusal(400, "no-moving-pictures");
+      if (said.includes("stickers")) throw new Refusal(400, "no-stickers");
+      if (said.includes("too small")) throw new Refusal(400, "picture-too-small");
       throw new Refusal(400, "not-a-picture");
     });
     const kept = await asPerson(host.db, who, async (sql) => {

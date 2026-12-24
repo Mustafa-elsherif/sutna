@@ -95,6 +95,18 @@ export function troubleIn(e: unknown): string {
       return say("اكتب حاجة الأول.", "Write something first.");
     case "not-a-picture":
       return say("الملف ده مش صورة نعرف نفتحها.", "That is not a picture we can open.");
+    case "no-moving-pictures":
+      return say(
+        "الصور المتحركة والملصقات غير مسموح بها. أرسل صورة ثابتة.",
+        "Moving pictures and stickers are not allowed. Send a still picture.",
+      );
+    case "no-stickers":
+      return say(
+        "هذه ملصق أو صورة مقصوصة، وصوتنا للصور الحقيقية والمستندات فقط.",
+        "That is a sticker or a cut-out. Sutna takes real pictures and documents only.",
+      );
+    case "picture-too-small":
+      return say("الصورة صغيرة جدًا لتكون صورة حقيقية.", "That picture is too small to be a real one.");
     case "too-big":
       return say("الصورة كبيرة أوي.", "That picture is too large.");
     case "full":

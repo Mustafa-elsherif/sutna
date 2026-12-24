@@ -577,3 +577,16 @@
     }
   }
 }
+
+/* A button that reads as the text around it: used where a tap only uncovers something. */
+.as-text {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.as-text:hover {
+  text-decoration: underline;
+}

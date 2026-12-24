@@ -5,6 +5,10 @@ import sharp from "sharp";
 import { expect, test } from "vitest";
 import { folder, makePicture } from "../src/pictures.ts";
 
+/** A two-frame GIF: the smallest honest moving picture to try the door with. */
+const MOVING =
+  "R0lGODlhkAGQAYEAAM9kSwAAAAAAAAAAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQAFAAAACwAAAAAkAGQAQAI/wABCBxIsKDBgwgTKlzIsKHDhxAjSpxIsaLFixgzatzIsaPHjyBDihxJsqTJkyhTqlzJsqXLlzBjypxJs6bNmzhz6tzJs6fPn0CDCh1KtKjRo0iTKl3KtKnTp1CjSp1KtarVq1izat3KtavXr2DDih1LtqzZs2jTql3Ltq3bt3Djyp1Lt67du3jz6t3Lt6/fv4ADCx5MuLDhw4gTK17MuLHjx5AjS55MubLly5gza97MubPnz6BDix5NurTp06hTq17NurXr17Bjy55Nu7bt27hz697Nu7fv38CDCx9OvLjx48iTK1/OvLnz59CjS59Ovbr169iza9/Ovbv37+DDi/8fT768+fPo06tfz769+/fw48ufT7++/fv48+vfz7+///8ABijggAQWaOCBCCao4IIMNujggxBGKOGEFFZo4YUYZqjhhhx26OGHIIYo4ogklmjiiSimqOKKLLbo4oswxijjjDTWaOONOOao44489ujjj0AGKeSQRBZp5JFIJqnkkkw26eSTUEYp5ZRUVmnllVhmqeWWXHbp5ZdghinmmGSWaeaZaKap5ppstunmm3DGKeecdNZp55145qnnnnz26eefgAYq6KCEFmrooYgmquiijDbq6KOQRirppJRWaumlmGaq6aacdurpp6CGKuqopJZq6qmopqrqqqy26uqrsMaoKuustNZq66245qrrrrz26uuvwAYr7LDEFmvsscgmq+yyzDbr7LPQRivttNRWa+212Gar7bbcduvtt+CGK+645JZr7rnopqvuuuy26+678MYr77z01mvvvfjmq+++/Pbr778AByzwwAQXbPDBCCes8MIMN+zwwxBHLPHEFFds8cUYZ6zxxhx37PHHIIcs8sgkl2zyySinrPLKLLfs8sswxyzzzDTXnFZAACH5BAEUAAEALAAAAACQAZABgStMfgAAAAAAAAAAAAj/AAEIHEiwoMGDCBMqXMiwocOHECNKnEixosWLGDNq3Mixo8ePIEOKHEmypMmTKFOqXMmypcuXMGPKnEmzps2bOHPq3Mmzp8+fQIMKHUq0qNGjSJMqXcq0qdOnUKNKnUq1qtWrWLNq3cq1q9evYMOKHUu2rNmzaNOqXcu2rdu3cOPKnUu3rt27ePPq3cu3r9+/gAMLHky4sOHDiBMrXsy4sePHkCNLnky5suXLmDNr3sy5s+fPoEOLHk26tOnTqFOrXs26tevXsGPLnk27tu3buHPr3s27t+/fwIMLH068uPHjyJMrX868ufPn0KNLn069uvXr2LNr3869u/fv4MOL/x9Pvrz58+jTq1/Pvr379/Djy59Pv779+/jz69/Pv7///wAGKOCABBZo4IEIJqjgggw26OCDEEYo4YQUVmjhhRhmqOGGHHbo4YcghijiiCSWaOKJKKao4oostujiizDGKOOMNNZo44045qjjjjz26OOPQAYp5JBEFmnkkUgmqeSSTDbp5JNQRinllFRWaeWVWGap5ZZcdunll2CGKeaYZJZp5plopqnmmmy26eabcMYp55x01mnnnXjmqeeefPbp55+ABirooIQWauihiCaq6KKMNuroo5BGKumklFZq6aWYZqrpppx26umnoIYq6qiklmrqqaimquqqrLbq6quwxqgq66y01mrrrbjmquuuvPbq66/ABivssMQWa+yxyCar7LLMNuvss9BGK+201FZr7bXYZqvtttx26+234IYr7rjklmvuueimq+667Lbr7rvwxivvvPTWa++9+Oar77789uvvvwAHLPDABBds8MEIJ6zwwgw37PDDEEcs8cQUV2zxxRhnrPHGHHfs8ccghyzyyCSXbPLJKKes8sost+zyyzDHLPPMNNecVkAAOw==";
+
 const plain = (width: number, height: number) => sharp({ create: { width, height, channels: 3, background: "#cf644b" } });
 
 test("what a phone hides in a photo is left behind, and the photo stands upright", async () => {
@@ -35,11 +39,35 @@ test("what is not a picture is refused, and so is one that would fill the memory
   await expect(makePicture(cut)).rejects.toThrow();
 });
 
+test("a sticker, a moving picture and a thumbnail are not taken", async () => {
+  // A sticker: a few flat colours on nothing.
+  const sticker = await sharp({ create: { width: 512, height: 512, channels: 4, background: "#00000000" } })
+    .composite([{ input: await plain(300, 300).png().toBuffer(), left: 100, top: 100 }])
+    .png()
+    .toBuffer();
+  await expect(makePicture(sticker)).rejects.toThrow("stickers");
+  // A moving picture: a real two-frame GIF, 400 by 400, looping.
+  const moving = Buffer.from(MOVING, "base64");
+  expect((await sharp(moving, { animated: true }).metadata()).pages).toBe(2);
+  await expect(makePicture(moving)).rejects.toThrow("moving");
+  await expect(makePicture(await plain(120, 90).png().toBuffer())).rejects.toThrow("too small");
+  // A photograph of a dark room is varied enough, even with a see-through corner.
+  const grain = {
+    width: 600,
+    height: 600,
+    channels: 3 as const,
+    background: "#000000",
+    noise: { type: "gaussian" as const, mean: 90, sigma: 40 },
+  };
+  const noise = await sharp({ create: grain }).ensureAlpha(0.9).png().toBuffer();
+  await expect(makePicture(noise)).resolves.toBeTruthy();
+});
+
 test("a picture is kept in the folder, read back and dropped", async () => {
   const root = mkdtempSync(join(tmpdir(), "sutna-"));
   const pictures = folder(root);
   const id = "01900000-0000-7000-8000-0000000000ab";
-  await pictures.put(id, await makePicture(await plain(100, 100).png().toBuffer()));
+  await pictures.put(id, await makePicture(await plain(400, 400).png().toBuffer()));
   expect((await pictures.get(id, "small"))?.type).toBe("image/webp");
   expect(readdirSync(join(root, "ab"))).toHaveLength(2);
   await pictures.drop([id]);

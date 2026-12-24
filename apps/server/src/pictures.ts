@@ -10,11 +10,25 @@ const LARGE = { width: 1600, height: 2400 };
 const SMALL = { width: 480, height: 720 };
 /** A small file can unfold into a picture that fills the memory. */
 const MOST_PIXELS = 60_000_000;
+/** Under this on its longest side, a picture is not a photograph or a page of notes. */
+const SMALLEST_SIDE = 200;
+/** How varied the pixels of a photograph are. Stickers, cartoon faces and meme cut-outs sit far
+ * below this; a dark room or a page of white paper still sits above it. */
+const FLAT = 2.6;
 
 export async function makePicture(bytes: Uint8Array): Promise<MadePicture> {
   const open = () => sharp(bytes, { limitInputPixels: MOST_PIXELS, failOn: "error" });
-  const { format } = await open().metadata();
+  const { format, width = 0, height = 0, hasAlpha = false } = await open().metadata();
   if (!TAKEN.has(format)) throw new Error(`${format} is not taken`);
+  // How many frames the file holds is only reported to a reader that was opened for them.
+  const { pages = 1 } = await sharp(bytes, { limitInputPixels: MOST_PIXELS, animated: true }).metadata();
+  if (pages > 1) throw new Error("moving pictures are not taken");
+  if (Math.max(width, height) < SMALLEST_SIDE) throw new Error("too small to be a photograph");
+  // A sticker is a few flat colours on nothing. A photograph, a screenshot and a scan are not.
+  if (hasAlpha) {
+    const { entropy } = await open().stats();
+    if (entropy < FLAT) throw new Error("stickers and cut-outs are not taken");
+  }
   // autoOrient turns the pixels the way the camera was held. Nothing else that the file said is kept.
   const fit = { fit: "inside", withoutEnlargement: true } as const;
   const large = await open()
