@@ -27,6 +27,12 @@ test("a secret may be a file", () => {
   expect(settingsFrom({ ...real, SUTNA_SECRET: undefined, SUTNA_SECRET_FILE: file }).SUTNA_SECRET).toBe("from a file");
 });
 
+test("what is left empty was not given", () => {
+  const empty = { SUTNA_TENANT: "", SUTNA_CLIENT: "", SUTNA_SECRET: "", SUTNA_PUSH_PUBLIC: "", DATABASE_URL: "" };
+  expect(settingsFrom({ ...empty, SUTNA_DEMO: "true" }).DATABASE_URL).toBeUndefined();
+  expect(() => settingsFrom(empty)).toThrow(/Nobody could sign in/);
+});
+
 test("settings that would leave the door open, or shut to everyone, do not start", () => {
   expect(() => settingsFrom({})).toThrow(/Nobody could sign in/);
   expect(() => settingsFrom({ ...real, SUTNA_SECRET: "" })).toThrow();

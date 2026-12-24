@@ -39,14 +39,15 @@ const Settings = z.object({
 });
 export type Settings = z.output<typeof Settings>;
 
-/** Read the settings. NAME_FILE may point at a file instead, as Docker's secrets do. */
+/** Read the settings. NAME_FILE may point at a file instead, as Docker's secrets do. What is empty was
+ * not given. */
 export function settingsFrom(env: Record<string, string | undefined>): Settings {
   const from: Record<string, string | undefined> = { ...env };
   for (const [name, path] of Object.entries(env)) {
     if (path && name.endsWith("_FILE") && /^(SUTNA_|DATABASE_)/.test(name))
       from[name.slice(0, -5)] = readFileSync(path, "utf8").trim();
   }
-  const read = Settings.safeParse(from);
+  const read = Settings.safeParse(Object.fromEntries(Object.entries(from).filter(([, value]) => value !== "")));
   if (!read.success) throw new Error(`The settings are not right:\n${z.prettifyError(read.error)}`);
   const s = read.data;
 
