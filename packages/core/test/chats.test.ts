@@ -1,4 +1,4 @@
-import { beforeAll, expect, test } from "vitest";
+import { beforeAll, expect, test, vi } from "vitest";
 import type { LiveEvent, Message } from "../src/types.ts";
 import type { PushNote } from "../src/index.ts";
 import { type Someone, type World, world } from "./world.ts";
@@ -28,9 +28,8 @@ test("two people talk, and nobody else hears", async () => {
   w.host.live.listen(omar.id, (e) => heard.push(e));
   w.host.live.listen(ziad.id, (e) => deaf.push(e));
   const m: Message = await mona.post(`/chats/${chat.id}/messages`, { words: "فاضي نذاكر؟" });
-  await soon();
   // The line says that something was said, and not what.
-  expect(heard).toEqual([{ kind: "message", chat: chat.id }]);
+  await vi.waitFor(() => expect(heard).toEqual([{ kind: "message", chat: chat.id }]), 5_000);
   expect(deaf).toEqual([]);
   expect((await omar.get("/chats"))[0]).toMatchObject({ unread: 1, known: false, last: { words: "فاضي نذاكر؟", mine: false } });
   expect(await omar.get("/counts")).toMatchObject({ chats: 0, requests: 1 });
@@ -54,8 +53,7 @@ test("a stranger is not told that the first message was read, until it is accept
   expect((await ziad.get(`/chats/${chat.id}`)).read).toEqual([]);
   await mona.post(`/chats/${chat.id}/messages`, { words: "مساء النور" });
   await mona.put(`/chats/${chat.id}/read`);
-  await soon();
-  expect(heard.map((e) => e.kind)).toEqual(["message", "read"]);
+  await vi.waitFor(() => expect(heard.map((e) => e.kind)).toEqual(["message", "read"]), 5_000);
   expect((await ziad.get(`/chats/${chat.id}`)).read).toMatchObject([{ person: mona.id }]);
   stop();
 });
@@ -93,28 +91,25 @@ test("a phone is called only for whoever is away, has accepted, and wants to hea
   expect(pushed).toEqual([]);
   await basem.patch(`/chats/${chat.id}`, { known: true });
   await aya.post(`/chats/${chat.id}/messages`, { words: "تاني رسالة" });
-  await soon();
-  expect(pushed.map((p) => p.note)).toEqual([
-    { title: "Aya", body: "تاني رسالة", path: `/messages/${chat.id}`, tag: `chat ${chat.id}` },
-    { title: "Aya", body: "تاني رسالة", path: `/messages/${chat.id}`, tag: `chat ${chat.id}` },
-  ]);
-  // The address that no longer answers was forgotten.
-  expect(await basem.sql((sql) => sql`select endpoint from pushes`)).toEqual([
-    { endpoint: "https://fcm.googleapis.com/fcm/send/new" },
-  ]);
+  const one = { title: "Aya", body: "تاني رسالة", path: `/messages/${chat.id}`, tag: `chat ${chat.id}` };
+  await vi.waitFor(() => expect(pushed.map((p) => p.note)).toEqual([one, one]), 5_000);
+  // The address that no longer answers is forgotten.
+  await vi.waitFor(async () => {
+    expect(await basem.sql((sql) => sql`select endpoint from pushes`)).toEqual([
+      { endpoint: "https://fcm.googleapis.com/fcm/send/new" },
+    ]);
+  }, 5_000);
   pushed.length = 0;
   await basem.patch(`/chats/${chat.id}`, { hushed: true });
   await aya.post(`/chats/${chat.id}/messages`, { words: "تالت" });
   await aya.put(`/people/${basem.id}/follow`);
-  await soon();
-  expect(pushed.map((p) => p.note.body)).toEqual(["Aya بيتابعك"]);
+  await vi.waitFor(() => expect(pushed.map((p) => p.note.body)).toEqual(["Aya بيتابعك"]), 5_000);
   pushed.length = 0;
   await basem.patch("/me", { quiet: ["follow", "cheer"], language: "en" });
   const p = await basem.post("/posts", { words: "Hello" });
   await aya.put(`/posts/${p.id}/cheer`, { kind: "like" });
   await aya.post(`/posts/${p.id}/remarks`, { words: "Welcome!" });
-  await soon();
-  expect(pushed.map((x) => x.note.body)).toEqual(["Aya commented: Welcome!"]);
+  await vi.waitFor(() => expect(pushed.map((x) => x.note.body)).toEqual(["Aya commented: Welcome!"]), 5_000);
 });
 
 test("what is taken back is gone, and a block closes a chat of two", async () => {
