@@ -224,6 +224,11 @@ function Privacy() {
       "الرسايل محدش بيقراها غير اللي فيها. لو حد بلّغ عن رسالة، المشرف بيشوف الرسالة دي بس.",
       "Messages are read only by those in them. When one is reported, the moderator sees that one alone.",
     ],
+    [
+      "info",
+      "المسؤول عن السيرفر يقدر تقنيا يفتح قاعدة البيانات، زي أي موقع. الكلام اللي ميتقالش غير لواحد مكانه مش هنا.",
+      "Whoever runs the server could, technically, open its database, as with any site. What may be told to one person only does not belong here.",
+    ],
     ["prohibit", "مفيش إعلانات، ومفيش حد بياخد بياناتك.", "There are no ads, and your data goes to nobody."],
   ];
   return (
