@@ -13,3 +13,4 @@ playwright-report/
 /deploy/.env
 /deploy/secrets/
 /deploy/copies/
+/apps/server/data/
