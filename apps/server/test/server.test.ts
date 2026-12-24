@@ -84,6 +84,28 @@ test("a message rings on the open line of the other, and says nothing of itself"
   await expect.poll(() => here.host.live.isHere(sara.id)).toBe(false);
 });
 
+test("a change without a body, and one that says no length, are read like any other", async () => {
+  const laila = await someone("laila");
+  const chunked = (bytes: number) =>
+    fetch(`${base}/api/posts`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${laila.key}`, "content-type": "application/json" },
+      body: new ReadableStream({
+        start(line) {
+          line.enqueue(new TextEncoder().encode(JSON.stringify({ words: "ا".repeat(bytes / 2) })));
+          line.close();
+        },
+      }),
+      duplex: "half",
+    } as RequestInit);
+  expect((await chunked(400)).status).toBe(200);
+  expect((await chunked(200_000)).status).toBe(413);
+  const out = await laila.ask("DELETE", "/session");
+  expect([out.status, out.headers.get("clear-site-data")]).toEqual([200, '"cache"']);
+  expect(out.headers.get("set-cookie")).toContain("Max-Age=0");
+  expect((await laila.ask("GET", "/me")).status).toBe(401);
+});
+
 test("knocking under twenty addresses is still knocking twenty times", async () => {
   const other = await start(
     settingsFrom({

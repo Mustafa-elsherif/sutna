@@ -103,7 +103,7 @@ export async function start(s: Settings, log: Log = toOutput): Promise<{ server:
     const hops = (forwarded ?? "").split(",").map((h) => h.trim());
     return (s.SUTNA_PROXIES > 0 ? hops.at(-s.SUTNA_PROXIES) : undefined) || socket || "unknown";
   };
-  const answer = getRequestListener((request) => app.fetch(request), { overrideGlobalObjects: false });
+  const answer = getRequestListener((request) => app.fetch(request));
   const server = createServer({ requestTimeout: 60_000, headersTimeout: 15_000, keepAliveTimeout: 65_000 }, (req, res) => {
     const address = addressOf([req.headers["x-forwarded-for"]].flat().join(","), req.socket.remoteAddress);
     // The header is ours. One that came from outside is replaced and never believed.
