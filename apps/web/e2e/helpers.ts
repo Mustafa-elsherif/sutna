@@ -62,8 +62,15 @@ export async function fits(page: Page): Promise<void> {
   expect.soft(over, page.url()).toEqual([]);
 }
 
+/** WCAG 2.2 AA, as far as a machine can tell. The screen is made as long as the page for it: a bar
+ * that floats over a button is no fault when scrolling moves the button out from under it. */
 export async function reachable(page: Page): Promise<void> {
+  const screen = page.viewportSize() ?? { width: 390, height: 844 };
+  const long = await page.evaluate(() => document.documentElement.scrollHeight);
+  await page.setViewportSize({ width: screen.width, height: Math.max(screen.height, long) });
+  await still(page);
   const { violations } = await axe(page);
+  await page.setViewportSize(screen);
   expect
     .soft(
       violations.map(
