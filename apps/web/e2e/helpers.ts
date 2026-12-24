@@ -2,10 +2,14 @@ import { expect, type Page } from "@playwright/test";
 import { axe } from "./axe.ts";
 import { DEMO } from "./places.ts";
 
+// Safari does not know one word of the viewport that Chrome does, and it finds the demo's few seconds
+// of opening a database too long a wait for the typeface.
+const HARMLESS = /^Viewport argument key "interactive-widget"|preloaded using link preload but not used/;
+
 /** Everything a browser may grumble about while a page is used. */
 export function grumbles(page: Page): string[] {
   const heard: string[] = [];
-  page.on("console", (m) => ["error", "warning"].includes(m.type()) && heard.push(m.text()));
+  page.on("console", (m) => ["error", "warning"].includes(m.type()) && !HARMLESS.test(m.text()) && heard.push(m.text()));
   page.on("pageerror", (e) => heard.push(String(e)));
   return heard;
 }
