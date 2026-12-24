@@ -264,12 +264,12 @@ function Shell() {
           <Link href="/search" className="round" aria-label={say("دوّر", "Search")}>
             <Icon name="magnifying-glass" />
           </Link>
-          <Link href="/messages" className="round" aria-label={say("الرسايل", "Messages")}>
-            <Icon name="chat-circle-dots" />
+          <Link href="/messages" className="round">
+            <Icon name="chat-circle-dots" label={say("الرسايل", "Messages")} />
             <Dot n={(counts?.chats ?? 0) + (counts?.requests ?? 0)} />
           </Link>
-          <Link href="/notices" className="round" aria-label={say("الإشعارات", "Notifications")}>
-            <Icon name="bell" />
+          <Link href="/notices" className="round">
+            <Icon name="bell" label={say("الإشعارات", "Notifications")} />
             <Dot n={counts?.notices ?? 0} />
           </Link>
         </header>

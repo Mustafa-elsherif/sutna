@@ -56,6 +56,7 @@ export function Search() {
   ];
   return (
     <>
+      <h1 className="sr">{say("دوّر", "Search")}</h1>
       <form
         className="top search-top"
         role="search"

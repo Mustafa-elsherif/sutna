@@ -235,7 +235,9 @@ function Chat({ id }: { id: string }) {
         >
           <ChatFace of={chat} size={40} />
           <span className="grow">
-            <bdi className="strong one-line">{nameOf(chat)}</bdi>
+            <bdi className="strong one-line" role="heading" aria-level={1}>
+              {nameOf(chat)}
+            </bdi>
             <span className="dim small one-line">
               {writers.length > 0
                 ? say(`${firstName(writers[0]?.name ?? "")} بيكتب…`, `${firstName(writers[0]?.name ?? "")} is writing…`)
