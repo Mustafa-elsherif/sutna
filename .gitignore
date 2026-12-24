@@ -9,3 +9,4 @@ dist-demo/
 test-results/
 playwright-report/
 .DS_Store
+/apps/mobile/ios/App/CapApp-SPM/symlinks/
