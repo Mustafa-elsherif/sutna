@@ -1,14 +1,13 @@
+import { inventedPicture } from "@sutna/core/invented";
 import type { LiveEvent, Picture } from "@sutna/core/types";
 import { openingAt } from "../lib/opening.ts";
-import { memory } from "../lib/say.ts";
 import { refusedBy, type Transport } from "../lib/transport.ts";
+import { vouch } from "../lib/worker.ts";
 import type { FromWorker, ToWorker } from "./post.ts";
-
-/** The pictures that came with the demo stand beside the page. Those added since are kept here. */
-const SEEDED = /^00000000-0000-7000-8000-0000000002([0-9a-f]{2})$/;
+import place from "./worker.ts?worker&url";
 
 export function inside(): Transport {
-  const worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module", name: "sutna" });
+  const worker = new Worker(vouch(place), { type: "module", name: "sutna" });
   const waiting = new Map<number, { done: (body: unknown) => void; refuse: (e: Error) => void }>();
   const kept = new Map<string, { large: string; small: string }>();
   const ears = new Set<(e: LiveEvent) => void>();
@@ -56,9 +55,9 @@ export function inside(): Transport {
     send: async (picture, words) =>
       (await post("POST", `/pictures?${new URLSearchParams({ words })}`, await picture.arrayBuffer())) as Picture,
     picture(id, size) {
-      const seeded = SEEDED.exec(id);
-      if (seeded) return `demo/${seeded[1]}-${size}.webp`;
-      return kept.get(id)?.[size] ?? "";
+      // Those that came with the demo stand beside the page. Those added since are kept here.
+      const at = inventedPicture(id);
+      return at ? `demo/${at}-${size}.webp` : (kept.get(id)?.[size] ?? "");
     },
     live(hear, on) {
       ears.add(hear);
@@ -68,7 +67,6 @@ export function inside(): Transport {
     enter: () => {},
     async leave() {
       await post("DELETE", "/session");
-      memory.write("sutna.here", null);
     },
   };
 }

@@ -14,7 +14,8 @@ const steps = import.meta.glob<string>("../../../../packages/core/migrations/*.s
 // oxlint-disable-next-line unicorn/require-post-message-target-origin
 const tell = (message: FromWorker) => (self as unknown as Worker).postMessage(message);
 
-/** The database is 5 MB when packed. It is unpacked here, because not every host packs it. */
+/** The database is 5 MB when packed. It is unpacked here, because not every host packs it. A host
+ * that says a .gz is packed has the browser unpack it on the way, and the first two bytes tell. */
 async function unpack(name: string, seen: (bytes: number) => void): Promise<Response> {
   const kept = await caches.open("sutna-demo").catch(() => null);
   const url = new URL(`../database/${name}.gz`, self.location.href).href;
@@ -24,17 +25,23 @@ async function unpack(name: string, seen: (bytes: number) => void): Promise<Resp
     if (!answer.ok) throw new Error(`${name}: ${answer.status}`);
     void kept?.put(url, answer.clone()).catch(() => {});
   }
-  const counted = new TransformStream<Uint8Array, Uint8Array>({
-    transform(piece, line) {
-      seen(piece.length);
-      line.enqueue(piece);
+  const line = (answer.body as ReadableStream<Uint8Array<ArrayBuffer>>).getReader();
+  const { value: first = new Uint8Array() } = await line.read();
+  const whole = new ReadableStream<Uint8Array<ArrayBuffer>>({
+    start(out) {
+      seen(first.length);
+      out.enqueue(first);
     },
+    async pull(out) {
+      const { done, value } = await line.read();
+      if (done) return out.close();
+      seen(value.length);
+      out.enqueue(value);
+    },
+    cancel: (why) => line.cancel(why),
   });
-  return new Response(
-    answer.body
-      ?.pipeThrough(counted)
-      .pipeThrough(new DecompressionStream("gzip") as unknown as TransformStream<Uint8Array, Uint8Array>),
-  );
+  const packed = first[0] === 0x1f && first[1] === 0x8b;
+  return new Response(packed ? whole.pipeThrough(new DecompressionStream("gzip")) : whole);
 }
 
 const bitmapOf = async (
