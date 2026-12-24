@@ -64,7 +64,10 @@ export function desk(app: Hono<Env>, doing: Doing): void {
       const lines = await a.sql`
         select n::int, at, app.card(actor) as actor, action, target, words from book order by n desc limit 200`;
       const { broken } = one(await a.sql<{ broken: number | null }>`select app.broken_line()::int as broken`);
-      return { lines, broken };
+      const [last] = await a.sql<{
+        mark: string;
+      }>`select left(encode(hash, 'hex'), 16) as mark from book order by n desc limit 1`;
+      return { lines, broken, mark: last?.mark ?? null };
     }),
   );
   app.put(

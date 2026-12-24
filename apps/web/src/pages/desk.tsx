@@ -358,7 +358,7 @@ const ACTIONS: Record<string, [string, string]> = {
 };
 
 function Book() {
-  const { data } = useAsk<{ lines: Line[]; broken: number | null }>("/desk/book");
+  const { data } = useAsk<{ lines: Line[]; broken: number | null; mark: string | null }>("/desk/book");
   if (!data) return <Spin />;
   return (
     <section className="block">
@@ -374,6 +374,16 @@ function Book() {
               "The record is whole: each line is tied to the one before it, and none was changed or taken out.",
             )}
       </p>
+      {data.mark && (
+        <p className="dim small">
+          {say("علامة آخر سطر: ", "The mark of the last line: ")}
+          <bdi className="strong">{data.mark}</bdi>.{" "}
+          {say(
+            "لو كتبتها عندك النهارده، تعرف بعدين إن مفيش حاجة قبلها اتكتبت من جديد.",
+            "Keep it somewhere else, and later you can tell that nothing before it was written anew.",
+          )}
+        </p>
+      )}
       {data.lines.map((l) => {
         const words = ACTIONS[l.action];
         return (

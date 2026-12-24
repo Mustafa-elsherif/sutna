@@ -51,7 +51,10 @@ test("the name behind a question is opened by two moderators and never by one", 
 });
 
 test("the book shows when a line of it was changed or taken out", async () => {
-  expect((await nour.get("/desk/book")).broken).toBeNull();
+  const { broken, mark } = await nour.get("/desk/book");
+  expect([broken, mark]).toEqual([null, expect.stringMatching(/^[0-9a-f]{16}$/)]);
+  // Whoever writes the mark on paper today can tell tomorrow whether all that came before it still stands.
+  expect((await nour.get("/desk/book")).mark).toBe(mark);
   await expect(nour.sql((sql) => sql`delete from book`)).rejects.toMatchObject({ code: "42501" });
   await expect(nour.sql((sql) => sql`select app.write_down('x', null, '')`)).rejects.toMatchObject({ code: "42501" });
   // Even someone with the keys to the database cannot do it unseen.
