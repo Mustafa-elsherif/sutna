@@ -1,0 +1,44 @@
+name: demo
+
+# The demo is a folder of files with all of Sutna inside it. It goes up when Pages has been turned on
+# for this repository, and says so when it has not.
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+
+permissions: { contents: read }
+concurrency: { group: demo, cancel-in-progress: true }
+
+jobs:
+  open:
+    runs-on: ubuntu-latest
+    permissions: { contents: read, pages: read }
+    outputs: { pages: "${{ steps.ask.outputs.pages }}" }
+    steps:
+      - id: ask
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type 2>/dev/null)" = workflow ]; then
+            echo "pages=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "Pages is not on for this repository: Settings, Pages, Source, GitHub Actions." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  put:
+    needs: open
+    if: needs.open.outputs.pages == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions: { contents: read, pages: write, id-token: write }
+    environment: { name: github-pages, url: "${{ steps.up.outputs.page_url }}" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - run: npm run demo -w apps/web
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with: { path: apps/web/dist-demo }
+      - id: up
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
