@@ -112,7 +112,12 @@ function TheBook({ year, adds, add }: { year: number; adds: boolean; add: () => 
           <h2>{monthYear(`${month}-15`)}</h2>
           <div className="contact">
             {moments.map((m) => (
-              <button type="button" key={m.id} onClick={() => setOpen(m)} aria-label={m.words || dayMonth(m.taken_on)}>
+              <button
+                type="button"
+                key={m.id}
+                onClick={() => setOpen(m)}
+                aria-label={m.words || m.picture.words ? undefined : dayMonth(m.taken_on)}
+              >
                 <Photo of={m.picture} sizes="(min-width: 720px) 210px, 50vw" />
                 {(m.words || m.loves > 0) && (
                   <span className="under-photo">

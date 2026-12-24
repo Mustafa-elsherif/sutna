@@ -307,7 +307,7 @@
   }
   .input::placeholder {
     color: var(--dim);
-    opacity: 0.85;
+    opacity: 1;
   }
   .switch {
     display: flex;

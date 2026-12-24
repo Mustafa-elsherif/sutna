@@ -151,9 +151,10 @@
     color: var(--teal-ink);
   }
   .block {
+    --pad: 16px;
     display: block;
     background: var(--surface);
-    padding: 15px 16px;
+    padding: 15px var(--pad);
     margin-block-end: 8px;
   }
   span.block {
@@ -543,13 +544,12 @@
     width: 96px;
     text-align: center;
     line-height: 1.25;
-    opacity: 0.72;
   }
   .book > * {
     display: block;
   }
-  .book.open {
-    opacity: 1;
+  .book:not(.open) .book-cover {
+    opacity: 0.72;
   }
   .book-cover {
     height: 118px;
