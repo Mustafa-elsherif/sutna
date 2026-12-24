@@ -67,7 +67,7 @@ async function comeIn(
   });
   return { to, back, state: to.searchParams.get("state") as string, key: cookieOf(back, "__Host-sutna") };
 }
-const me = async (key: string) => (await w.call(key, "GET", "/api/me")).body;
+const me = async (key: string) => (await w.ask(key, "GET", "/api/me")).body;
 
 test("a student comes in with the university's account, says where they study, and is in", async () => {
   const { to, back, key } = await comeIn(
@@ -87,19 +87,19 @@ test("a student comes in with the university's account, says where they study, a
     /Path=\/; HttpOnly; Secure; SameSite=Lax/i,
   );
   expect(await me(key as string)).toMatchObject({ name: "Mona Adel Hassan", role: "student", class_of: 2028, state: "new" });
-  expect((await w.call(key as string, "GET", "/api/feed")).body.error).toBe("settle-first");
+  expect((await w.ask(key as string, "GET", "/api/feed")).body.error).toBe("settle-first");
   expect(
-    (await w.call(key as string, "POST", "/api/me/settle", { name: "منى عادل", school: null, program: null, class_of: 2028 }))
-      .body.error,
+    (await w.ask(key as string, "POST", "/api/me/settle", { name: "منى عادل", school: null, program: null, class_of: 2028 })).body
+      .error,
   ).toBe("place-needed");
-  await w.call(key as string, "POST", "/api/me/settle", { name: "منى عادل", school: null, program: "ai-data", class_of: 2028 });
+  await w.ask(key as string, "POST", "/api/me/settle", { name: "منى عادل", school: null, program: "ai-data", class_of: 2028 });
   expect(await me(key as string)).toMatchObject({
     name: "منى عادل",
     listed_as: "Mona Adel Hassan",
     school: "engineering",
     state: "active",
   });
-  expect((await w.call(key as string, "GET", "/api/me/sessions")).body).toMatchObject([
+  expect((await w.ask(key as string, "GET", "/api/me/sessions")).body).toMatchObject([
     { device: "Chrome · Android", here: true },
   ]);
 });
@@ -126,7 +126,7 @@ test("an address that is given to someone new does not open the old one's page",
   const before = await comeIn({ preferred_username: "reused240100009@sut.edu.eg", name: "Before" });
   const after = await comeIn({ preferred_username: "reused240100009@sut.edu.eg", name: "After" });
   expect(await me(after.key as string)).toMatchObject({ name: "After", state: "new" });
-  expect((await w.call(before.key as string, "GET", "/api/me")).status).toBe(403);
+  expect((await w.ask(before.key as string, "GET", "/api/me")).status).toBe(403);
 });
 
 test("who is not of the university, or whose token is not what it should be, stays outside", async () => {
@@ -170,7 +170,7 @@ test("a phone app gets a code that only it can turn into a session, once", async
   );
   expect(key).toBeUndefined();
   const code = new URL(back.headers.get("location") as string).searchParams.get("code");
-  const collect = (body: unknown) => w.call(null, "POST", "/api/session/collect", body, { origin: "https://sutna.test" });
+  const collect = (body: unknown) => w.ask(null, "POST", "/api/session/collect", body, { origin: "https://sutna.test" });
   expect((await collect({ code, verifier: token(48) })).status).toBe(401);
   // A wrong try burns the code: whoever stole it has spoiled it.
   expect((await collect({ code, verifier })).status).toBe(401);
@@ -193,18 +193,18 @@ test("signing out ends the session here and leaves the others", async () => {
   const oid = crypto.randomUUID();
   const who = { oid, preferred_username: "nour240100004@sut.edu.eg", name: "Nour" };
   const [a, b] = [(await comeIn(who)).key as string, (await comeIn(who)).key as string];
-  await w.call(a, "DELETE", "/api/session");
-  expect((await w.call(a, "GET", "/api/me")).status).toBe(401);
-  expect((await w.call(a, "GET", "/api/session")).body).toEqual({ here: false, demo: false });
-  expect((await w.call(b, "GET", "/api/session")).body.here).toBe(true);
-  expect((await w.call(null, "GET", "/api/me")).status).toBe(401);
+  await w.ask(a, "DELETE", "/api/session");
+  expect((await w.ask(a, "GET", "/api/me")).status).toBe(401);
+  expect((await w.ask(a, "GET", "/api/session")).body).toEqual({ here: false, demo: false });
+  expect((await w.ask(b, "GET", "/api/session")).body.here).toBe(true);
+  expect((await w.ask(null, "GET", "/api/me")).status).toBe(401);
 });
 
 test("the demo's way in does not exist where the people are real", async () => {
-  expect((await w.call(null, "GET", "/api/session/cast")).status).toBe(401);
-  expect((await w.call(null, "POST", "/api/session/demo", { person: crypto.randomUUID() })).status).toBe(401);
+  expect((await w.ask(null, "GET", "/api/session/cast")).status).toBe(401);
+  expect((await w.ask(null, "POST", "/api/session/demo", { person: crypto.randomUUID() })).status).toBe(401);
   const demo = await world({ demo: true });
   const mona = await demo.person("Mona");
-  const { body } = await demo.call(null, "POST", "/api/session/demo", { person: mona.id });
-  expect((await demo.call(body.token, "GET", "/api/me")).body.name).toBe("Mona");
+  const { body } = await demo.ask(null, "POST", "/api/session/demo", { person: mona.id });
+  expect((await demo.ask(body.token, "GET", "/api/me")).body.name).toBe("Mona");
 });

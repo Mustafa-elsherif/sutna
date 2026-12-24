@@ -21,9 +21,25 @@ export const steps = readdirSync(folder).map((name) => ({ name, text: readFileSy
 
 const ORIGIN = "https://sutna.test";
 
+/** A new and empty database: inside this process, or on the server that TEST_DATABASE_URL names. */
+export async function emptyDatabase(): Promise<Db> {
+  const url = process.env.TEST_DATABASE_URL;
+  if (!url) return embedded(await PGlite.create());
+  const { postgres } = await import("../../../apps/server/src/postgres.ts");
+  const name = `sutna_test_${crypto.randomUUID().replaceAll("-", "")}`;
+  const { default: pg } = await import("pg");
+  const line = new pg.Client({ connectionString: url });
+  await line.connect();
+  await line.query(`create database ${name}`);
+  await line.end();
+  const to = new URL(url);
+  to.pathname = `/${name}`;
+  return postgres(to.href, console.log);
+}
+
 /** A small university for a test, with a real Postgres under it. */
 export async function world(over: Partial<Host> = {}) {
-  const db: Db = over.db ?? embedded(await PGlite.create());
+  const db: Db = over.db ?? (await emptyDatabase());
   await migrate(db, steps);
   const files = new Map<string, MadePicture>();
   const log: Record<string, unknown>[] = [];
@@ -51,7 +67,7 @@ export async function world(over: Partial<Host> = {}) {
   const app = createSutna(host);
   let n = 0;
 
-  const call = async (key: string | null, method: string, path: string, body?: unknown, headers: Record<string, string> = {}) => {
+  const ask = async (key: string | null, method: string, path: string, body?: unknown, headers: Record<string, string> = {}) => {
     clock += 30_000;
     const answer = await app.request(`${ORIGIN}${path}`, {
       method,
@@ -87,7 +103,7 @@ export async function world(over: Partial<Host> = {}) {
     const who = row as Who;
     const key = await asOwner(db, (sql) => openSession(sql, who.id, "test"));
     const must = async (method: string, path: string, body?: unknown) => {
-      const answer = await call(key, method, `/api${path}`, body);
+      const answer = await ask(key, method, `/api${path}`, body);
       if (answer.status !== 200)
         throw new Error(
           `${name}: ${method} ${path} → ${answer.status} ${JSON.stringify(answer.body)} ${answer.status === 500 ? JSON.stringify(log.at(-1)) : ""}`,
@@ -103,7 +119,7 @@ export async function world(over: Partial<Host> = {}) {
       put: (path: string, body?: unknown) => must("PUT", path, body),
       patch: (path: string, body?: unknown) => must("PATCH", path, body),
       del: (path: string, body?: unknown) => must("DELETE", path, body),
-      try: (method: string, path: string, body?: unknown) => call(key, method, `/api${path}`, body),
+      try: (method: string, path: string, body?: unknown) => ask(key, method, `/api${path}`, body),
       picture: async () => (await must("POST", "/pictures?words=a", new Uint8Array([1, nth]))) as { id: string },
       /** Straight to the database as this person, past everything above it. */
       sql: <T>(work: (sql: Sql) => Promise<T>) => asPerson(db, who, work),

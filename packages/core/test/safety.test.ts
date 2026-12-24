@@ -65,7 +65,7 @@ test("a suspended person is out at once, and may be let back", async () => {
   const troll = await w.person("Troll");
   const p = await troll.post("/posts", { words: "سبام سبام" });
   await mona.post("/reports", { kind: "person", target: troll.id, reason: "spam" });
-  const [report] = (await adam.get("/desk")).reports.filter((r: { kind: string }) => r.kind === "person");
+  const report = (await adam.get("/desk")).reports.find((r: { kind: string }) => r.kind === "person");
   await adam.put(`/desk/reports/${report.id}`, { remove: true, why: "إعلانات متكررة" });
   expect((await troll.try("GET", "/me")).status).toBe(401);
   // What a suspended person wrote goes with them, and comes back with them.
@@ -75,7 +75,7 @@ test("a suspended person is out at once, and may be let back", async () => {
   expect((await mona.get(`/posts/${p.id}`)).words).toBe("سبام سبام");
   // A moderator is not suspended by another.
   await mona.post("/reports", { kind: "person", target: nour.id, reason: "other" });
-  const [other] = (await adam.get("/desk")).reports.filter((r: { target: string }) => r.target === nour.id);
+  const other = (await adam.get("/desk")).reports.find((r: { target: string }) => r.target === nour.id);
   expect((await adam.try("PUT", `/desk/reports/${other.id}`, { remove: true, why: "خلاف" })).status).toBe(403);
 });
 
