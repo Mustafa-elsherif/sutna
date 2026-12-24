@@ -8,6 +8,7 @@ do $$ begin
   if not exists (select from pg_roles where rolname = 'sutna_app') then
     create role sutna_app nologin;
   end if;
+exception when duplicate_object or unique_violation then null;  -- another database's start was quicker
 end $$;
 
 create schema app;
