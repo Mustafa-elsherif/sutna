@@ -14,7 +14,8 @@
   ],
   "scripts": {
     "dev": "npm run dev -w apps/server",
-    "build": "npm run build -w apps/web && npm run build -w apps/server",
+    "start": "npm start -w apps/server",
+    "build": "npm run build -w apps/web",
     "check": "npm run types && npm run lint && npm test",
     "types": "tsc -p packages/core && tsc -p packages/core/test && tsc -p apps/server && tsc -p apps/web",
     "lint": "oxlint --deny-warnings . && prettier --check --log-level warn .",

@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "node --watch src/main.ts",
-    "build": "echo 'node runs the sources as they are'",
     "start": "node src/main.ts",
+    "push-keys": "node src/push-keys.ts",
     "test": "vitest run"
   },
   "dependencies": {
