@@ -1,0 +1,99 @@
+# Sutna on one machine of the university's own: the server, its database, the door to the world, and
+# a copy of everything each night. Read deploy/README.md first.
+name: sutna
+
+services:
+  sutna:
+    build: { context: .., dockerfile: Dockerfile }
+    image: sutna
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      SUTNA_ORIGIN: https://${SUTNA_HOST:?the name of the site, such as sutna.sut.edu.eg}
+      DATABASE_URL_FILE: /run/secrets/database_url
+      SUTNA_TENANT: ${SUTNA_TENANT:-}
+      SUTNA_CLIENT: ${SUTNA_CLIENT:-}
+      SUTNA_SECRET_FILE: /run/secrets/entra_secret
+      SUTNA_DOMAINS: ${SUTNA_DOMAINS:-}
+      SUTNA_ADMINS: ${SUTNA_ADMINS:-}
+      SUTNA_PUSH_PUBLIC: ${SUTNA_PUSH_PUBLIC:-}
+      SUTNA_PUSH_PRIVATE_FILE: /run/secrets/push_private
+      SUTNA_PUSH_CONTACT: ${SUTNA_PUSH_CONTACT:-}
+      SUTNA_DEMO: ${SUTNA_DEMO:-false}
+      SUTNA_PROXIES: 1
+    secrets: [database_url, entra_secret, push_private]
+    volumes: [pictures:/data]
+    networks: [inside, outside]
+    # It writes in one folder, and can become nothing more than it is.
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 1g
+    pids_limit: 200
+
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: sutna
+      POSTGRES_DB: sutna
+      POSTGRES_PASSWORD_FILE: /run/secrets/database_password
+      POSTGRES_INITDB_ARGS: --data-checksums --auth-host=scram-sha-256
+      TZ: Africa/Cairo
+    secrets: [database_password]
+    volumes: [database:/var/lib/postgresql]
+    # The database has no way out, and no port that can be reached from outside.
+    networks: [inside]
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U sutna -d sutna"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    security_opt: [no-new-privileges:true]
+    shm_size: 256mb
+
+  door:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: { sutna: { condition: service_healthy } }
+    environment: { SUTNA_HOST: "${SUTNA_HOST}" }
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+      - door:/config
+    networks: [outside]
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: [no-new-privileges:true]
+
+  copies:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy } }
+    entrypoint: [/bin/sh, /copy.sh]
+    environment: { TZ: Africa/Cairo, KEEP: "${SUTNA_COPIES:-14}" }
+    secrets: [database_password]
+    volumes:
+      - ./copy.sh:/copy.sh:ro
+      - pictures:/pictures:ro
+      - ${SUTNA_COPIES_AT:-./copies}:/copies
+    networks: [inside]
+    security_opt: [no-new-privileges:true]
+
+networks:
+  inside: { internal: true }
+  outside:
+
+volumes:
+  database:
+  pictures:
+  certificates:
+  door:
+
+secrets:
+  database_password: { file: ./secrets/database_password }
+  database_url: { file: ./secrets/database_url }
+  entra_secret: { file: ./secrets/entra_secret }
+  push_private: { file: ./secrets/push_private }

@@ -10,3 +10,6 @@ test-results/
 playwright-report/
 .DS_Store
 /apps/mobile/ios/App/CapApp-SPM/symlinks/
+/deploy/.env
+/deploy/secrets/
+/deploy/copies/

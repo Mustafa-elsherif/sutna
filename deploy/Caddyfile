@@ -1,0 +1,24 @@
+# Certificates come and renew by themselves. The server sends its own policy and packs its own files.
+{$SUTNA_HOST} {
+	reverse_proxy sutna:8080 {
+		health_uri /healthz
+		health_interval 15s
+	}
+	request_body {
+		max_size 16MB
+	}
+	log {
+		output stdout
+		format filter {
+			wrap json
+			fields {
+				# A log says that something was asked, and never by whom or for what.
+				request>headers delete
+				request>uri regexp \?.* ""
+				request>remote_ip ip_mask 24 48
+				request>client_ip ip_mask 24 48
+				resp_headers delete
+			}
+		}
+	}
+}
