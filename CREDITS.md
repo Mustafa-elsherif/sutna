@@ -10,8 +10,10 @@ mark. None of them shows this university or anyone in the demo, whose people are
 | benban | Benban solar park, 26 September 2026, cut from an open [Sentinel-2](https://registry.opendata.aws/sentinel-2-l2a-cogs/) scene | Contains modified Copernicus Sentinel data 2026 | [Free with this credit](https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice) |
 | board | [Lavagna con il calcolo di un limite col teorema del confronto (2025)](https://commons.wikimedia.org/wiki/File:Lavagna_con_il_calcolo_di_un_limite_col_teorema_del_confronto_(2025).jpg) | Giuseppe Basile 99 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
 | books | [Books (5078338903)](https://commons.wikimedia.org/wiki/File:Books_(5078338903).jpg) | Matt @ PEK | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
+| calculator | [Calculator-scientific (24218253912)](https://commons.wikimedia.org/wiki/File:Calculator-scientific_(24218253912).jpg) | www.Pixel.la Free Stock Photos | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) |
 | camera | [Zenith (184736829)](https://commons.wikimedia.org/wiki/File:Zenith_(184736829).jpeg) | Espectro Azul | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
 | caps | [Square academic cap (graduation hats)](https://commons.wikimedia.org/wiki/File:Square_academic_cap_(graduation_hats).JPG) | AKS.9955 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| cat | [A cat roaming the Citadel of Qaitbay](https://commons.wikimedia.org/wiki/File:A_cat_roaming_the_Citadel_of_Qaitbay.jpg) | Slyronit | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | desk | [A quiet, productive evening. (43199265951)](https://commons.wikimedia.org/wiki/File:A_quiet,_productive_evening._(43199265951).jpg) | Billie Grace Ward | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |
 | dunes | [Great Sand Sea48](https://commons.wikimedia.org/wiki/File:Great_Sand_Sea48.jpg) | ولاء | Public domain |
 | felucca | [El Nilo a su paso por Asuán, Egipto, 2022-04-01, DD 175-177 HDR](https://commons.wikimedia.org/wiki/File:El_Nilo_a_su_paso_por_Asu%C3%A1n,_Egipto,_2022-04-01,_DD_175-177_HDR.jpg) | Diego Delso | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
@@ -20,6 +22,7 @@ mark. None of them shows this university or anyone in the demo, whose people are
 | hall | [Gfp-lecture-hall](https://commons.wikimedia.org/wiki/File:Gfp-lecture-hall.jpg) | Yinan Chen | Public domain |
 | koshary | [Koshary in Khan el Khalili](https://commons.wikimedia.org/wiki/File:Koshary_in_Khan_el_Khalili.jpg) | Fred Cherrygarden | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | lab | [Chemical test tubes 2013](https://commons.wikimedia.org/wiki/File:Chemical_test_tubes_2013.jpg) | Vis M | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| lantern | [فوانيس رمضان النحاسية](https://commons.wikimedia.org/wiki/File:%D9%81%D9%88%D8%A7%D9%86%D9%8A%D8%B3_%D8%B1%D9%85%D8%B6%D8%A7%D9%86_%D8%A7%D9%84%D9%86%D8%AD%D8%A7%D8%B3%D9%8A%D8%A9.jpg) | Alaazzpov | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | laptop | [Dell Latitude 7400 Keyboard](https://commons.wikimedia.org/wiki/File:Dell_Latitude_7400_Keyboard.jpg) | Jackedak | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) |
 | library | [Main Reading Hall (5078941486)](https://commons.wikimedia.org/wiki/File:Main_Reading_Hall_(5078941486).jpg) | Matt @ PEK | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
 | network | [Sdtpa wmf-7](https://commons.wikimedia.org/wiki/File:Sdtpa_wmf-7.jpg) | RobH | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
