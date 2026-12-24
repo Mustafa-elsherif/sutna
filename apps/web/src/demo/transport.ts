@@ -4,6 +4,8 @@ import { openingAt } from "../lib/opening.ts";
 import { refusedBy, type Transport } from "../lib/transport.ts";
 import { vouch } from "../lib/worker.ts";
 import type { FromWorker, ToWorker } from "./post.ts";
+// The bundler gives the address of the worker that it made.
+// oxlint-disable-next-line import/default
 import place from "./worker.ts?worker&url";
 
 export function inside(): Transport {
