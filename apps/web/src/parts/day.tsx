@@ -1,0 +1,84 @@
+import type { Day } from "@sutna/core/types";
+import { Link } from "wouter";
+import { useAsk } from "../lib/api.ts";
+import { say } from "../lib/say.ts";
+import { dayNumber, monthOnly, weekday } from "../lib/time.ts";
+import { Shape } from "../ui/bits.tsx";
+import { Icon } from "../ui/icon.tsx";
+import { Photo } from "../ui/picture.tsx";
+import { EventCard, EventTile } from "./event.tsx";
+
+const yearsAgo = (day: string): string => {
+  const years = new Date().getFullYear() - Number(day.slice(0, 4));
+  return years === 1
+    ? say("من سنة", "A year ago")
+    : years === 2
+      ? say("من سنتين", "Two years ago")
+      : say(`من ${years} سنين`, `${years} years ago`);
+};
+
+/** What today is like at the university, before what anyone says about it. */
+export function DayStrip() {
+  const { data } = useAsk<Day>("/day");
+  const rides = data ? data.rides.to + data.rides.from : 0;
+  return (
+    <section className="strip" aria-label={say("النهارده في الجامعة", "Today at the university")}>
+      <Link href="/campus" className="tile today">
+        <span className="shapes" aria-hidden>
+          <Shape of="s" tint="#e98a70" />
+          <Shape of="u" tint="#ffffff" />
+          <Shape of="t" tint="#62bccb" />
+        </span>
+        <span className="tile-top">{weekday(new Date())}</span>
+        <strong>
+          <span className="number">{dayNumber(new Date())}</span>
+          {monthOnly(new Date())}
+        </strong>
+      </Link>
+      {data?.letters.map((l) => (
+        <Link href={`/letters/${l.id}`} className={`tile ${l.tint}`} key={l.id}>
+          <Icon name="envelope-simple-open" full />
+          <span className="tile-top">{say("رسالة اتفتحت", "A letter opened")}</span>
+          <strong dir="auto">{l.title}</strong>
+        </Link>
+      ))}
+      {data?.events.map((e) => (
+        <EventTile of={e} key={e.id} />
+      ))}
+      {rides > 0 && (
+        <Link href="/campus/rides" className="tile teal">
+          <Icon name="car-profile" full />
+          <span className="tile-top">{say("فيها أماكن", "With free seats")}</span>
+          <strong>
+            {rides === 1
+              ? say("مشوار واحد", "One ride")
+              : rides === 2
+                ? say("مشوارين", "Two rides")
+                : say(`${rides} مشاوير`, `${rides} rides`)}
+          </strong>
+        </Link>
+      )}
+      {data?.before.map((m) => (
+        <Link href={`/memories/${m.class_of}`} className="tile" key={m.id}>
+          <Photo of={m.picture} ratio="auto" sizes="160px" />
+          <span className="tile-top">{yearsAgo(m.taken_on)}</span>
+          <strong dir="auto">{m.words}</strong>
+        </Link>
+      ))}
+    </section>
+  );
+}
+
+/** The same, as a list beside the page on a wide screen. */
+export function DaySide() {
+  const { data } = useAsk<Day>("/day");
+  if (!data || data.events.length === 0) return null;
+  return (
+    <section className="card">
+      <h2 className="card-title">{say("النهارده وبكرة", "Today and tomorrow")}</h2>
+      {data.events.slice(0, 3).map((e) => (
+        <EventCard of={{ ...e, cover: null }} key={e.id} />
+      ))}
+    </section>
+  );
+}
