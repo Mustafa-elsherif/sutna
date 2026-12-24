@@ -1,12 +1,13 @@
 import type { CampusEvent, Card, Post, RoomCard } from "@sutna/core/types";
 import { useEffect, useState } from "react";
-import { Link, useLocation, useSearch } from "wouter";
-import { useAsk, useAskOn } from "../lib/api.ts";
+import { useLocation, useSearch } from "wouter";
+import { useAskOn } from "../lib/api.ts";
 import { memory, say } from "../lib/say.ts";
 import { EventCard } from "../parts/event.tsx";
 import { MayKnow, PersonRow } from "../parts/person.tsx";
 import { PostCard } from "../parts/post.tsx";
 import { RoomRow } from "../parts/room.tsx";
+import { LivelyTags } from "../parts/tags.tsx";
 import { Empty, Spin, Trouble } from "../ui/bits.tsx";
 import { Icon } from "../ui/icon.tsx";
 import { back } from "../ui/top.tsx";
@@ -156,22 +157,5 @@ export function Search() {
         </>
       )}
     </>
-  );
-}
-
-export function LivelyTags({ card = false }: { card?: boolean }) {
-  const { data } = useAsk<{ tag: string; people: number }[]>("/tags");
-  if (!data || data.length === 0) return null;
-  return (
-    <section className={card ? "card" : "block"}>
-      <h2 className={card ? "card-title" : ""}>{say("الناس بتتكلم عن", "People talk about")}</h2>
-      <div className="chips">
-        {data.map((t) => (
-          <Link className="chip purple" key={t.tag} href={`/tag/${encodeURIComponent(t.tag)}`}>
-            <bdi>#{t.tag}</bdi>
-          </Link>
-        ))}
-      </div>
-    </section>
   );
 }

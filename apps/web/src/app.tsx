@@ -12,7 +12,7 @@ import { DaySide } from "./parts/day.tsx";
 import { MayKnow } from "./parts/person.tsx";
 import { Home, Posts } from "./pages/home.tsx";
 import { PostPage } from "./pages/post.tsx";
-import { LivelyTags } from "./pages/search.tsx";
+import { LivelyTags } from "./parts/tags.tsx";
 import { Welcome } from "./pages/welcome.tsx";
 import { Avatar } from "./ui/avatar.tsx";
 import { Bones, Empty, Spin, Trouble } from "./ui/bits.tsx";
