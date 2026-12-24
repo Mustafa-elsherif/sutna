@@ -28,7 +28,7 @@ export function Settle({ me, begun, done }: { me: Me; begun: () => void; done: (
           <span key={n} className={n <= step ? "on" : ""} />
         ))}
       </span>
-      {step === 1 && <WhoAmI me={me} next={() => (begun(), setStep(2))} />}
+      {step === 1 && <WhoAmI me={me} next={() => (begun(), stale("/me"), setStep(2))} />}
       {step === 2 && <MyPhoto me={me} next={() => setStep(3)} />}
       {step === 3 && <Around done={done} />}
     </main>
