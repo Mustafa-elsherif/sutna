@@ -174,7 +174,7 @@ export function door(app: Hono, host: Host): void {
       const cast = await asOwner(
         host.db,
         (sql) => sql<Card & { headline: string }>`
-          select id, name, role, program, class_of, photo, headline from people where state = 'active' and headline <> '' order by admin desc, id limit 60`,
+          select id, name, role, program, class_of, photo, headline from people where state = 'active' and headline <> '' order by id limit 60`,
       );
       return c.json(cast);
     });

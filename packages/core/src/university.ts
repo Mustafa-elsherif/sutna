@@ -5,7 +5,8 @@ export interface School {
   id: string;
   ar: string;
   en: string;
-  programs: { id: string; ar: string; en: string }[];
+  /** `short` is what people call it, for the line under a name. */
+  programs: { id: string; ar: string; en: string; short: { ar: string; en: string } }[];
 }
 
 export const SCHOOLS: School[] = [
@@ -14,14 +15,34 @@ export const SCHOOLS: School[] = [
     ar: "تكنولوجيا الهندسة",
     en: "Engineering Technology",
     programs: [
-      { id: "ai-data", ar: "الذكاء الاصطناعي وعلوم البيانات", en: "AI and Data Science" },
-      { id: "cs", ar: "علوم الحاسب", en: "Computer Science" },
-      { id: "it", ar: "تكنولوجيا المعلومات", en: "Information Technology" },
-      { id: "cyber", ar: "الشبكات والأمن السيبراني", en: "Network and Cyber Security" },
-      { id: "games", ar: "هندسة برمجيات الألعاب", en: "Software Engineering, Game Development" },
-      { id: "electrical", ar: "الكهرباء والإلكترونيات", en: "Electrical and Electronic" },
-      { id: "energy", ar: "الطاقة", en: "Energy" },
-      { id: "water", ar: "إدارة المياه الذكية", en: "AI Smart Water Management" },
+      {
+        id: "ai-data",
+        ar: "الذكاء الاصطناعي وعلوم البيانات",
+        en: "AI and Data Science",
+        short: { ar: "ذكاء اصطناعي", en: "AI and data" },
+      },
+      { id: "cs", ar: "علوم الحاسب", en: "Computer Science", short: { ar: "علوم حاسب", en: "CS" } },
+      { id: "it", ar: "تكنولوجيا المعلومات", en: "Information Technology", short: { ar: "تكنولوجيا معلومات", en: "IT" } },
+      {
+        id: "cyber",
+        ar: "الشبكات والأمن السيبراني",
+        en: "Network and Cyber Security",
+        short: { ar: "أمن سيبراني", en: "Cyber security" },
+      },
+      {
+        id: "games",
+        ar: "هندسة برمجيات الألعاب",
+        en: "Software Engineering, Game Development",
+        short: { ar: "ألعاب", en: "Game dev" },
+      },
+      {
+        id: "electrical",
+        ar: "الكهرباء والإلكترونيات",
+        en: "Electrical and Electronic",
+        short: { ar: "كهربا", en: "Electrical" },
+      },
+      { id: "energy", ar: "الطاقة", en: "Energy", short: { ar: "طاقة", en: "Energy" } },
+      { id: "water", ar: "إدارة المياه الذكية", en: "AI Smart Water Management", short: { ar: "مياه ذكية", en: "Smart water" } },
     ],
   },
   {
@@ -29,15 +50,27 @@ export const SCHOOLS: School[] = [
     ar: "تكنولوجيا الفنون والتصميم",
     en: "Arts and Design Technology",
     programs: [
-      { id: "animation", ar: "التحريك والميديا والتصميم المرئي", en: "Animation, Media and Visual Design" },
-      { id: "product", ar: "تصميم المنتجات", en: "Product Design" },
+      {
+        id: "animation",
+        ar: "التحريك والميديا والتصميم المرئي",
+        en: "Animation, Media and Visual Design",
+        short: { ar: "تحريك", en: "Animation" },
+      },
+      { id: "product", ar: "تصميم المنتجات", en: "Product Design", short: { ar: "تصميم منتجات", en: "Product design" } },
     ],
   },
   {
     id: "business",
     ar: "تكنولوجيا الأعمال الذكية",
     en: "Smart Business Technology",
-    programs: [{ id: "bis", ar: "نظم معلومات الأعمال وذكاؤها", en: "Business Information Systems and Intelligence" }],
+    programs: [
+      {
+        id: "bis",
+        ar: "نظم معلومات الأعمال وذكاؤها",
+        en: "Business Information Systems and Intelligence",
+        short: { ar: "نظم أعمال", en: "BIS" },
+      },
+    ],
   },
 ];
 

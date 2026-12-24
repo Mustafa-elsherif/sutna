@@ -19,6 +19,8 @@ export interface Host {
   directory?: Directory;
   /** True only where every person is invented. It lets anyone enter as any of them. */
   demo?: boolean;
+  /** True when the page and this code are one program, with no network and no other site between. */
+  inside?: boolean;
   log(line: Record<string, unknown>): void;
 }
 

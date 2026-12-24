@@ -39,6 +39,7 @@ export function createSutna(host: Host): Hono<Env> {
   });
 
   app.use("/api/*", async (c, next) => {
+    if (host.inside) return next();
     const origin = c.req.header("origin");
     const theirs = origin !== undefined && origin !== host.origin;
     if (theirs && !host.apps?.includes(origin)) throw new Refusal(403, "wrong-door");
