@@ -2,7 +2,7 @@ import { mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import { join } from "node:path";
 import { getRequestListener } from "@hono/node-server";
-import { createSutna, daily, type Db, embedded, type Host, Limits, Live, migrate } from "@sutna/core";
+import { createSutna, daily, type Db, embedded, type Host, Limits, Live, migrate, Patience } from "@sutna/core";
 import { seed } from "@sutna/core/demo";
 import { entra } from "@sutna/core/entra";
 import { Hono } from "hono";
@@ -57,6 +57,7 @@ export async function start(s: Settings, log: Log = toOutput): Promise<{ server:
     apps: APPS,
     pictures: s.SUTNA_DEMO ? withInvented(kept, INVENTED) : kept,
     limits: new Limits(),
+    patience: new Patience(),
     log,
     demo: s.SUTNA_DEMO,
     ...(s.SUTNA_TENANT && s.SUTNA_CLIENT && s.SUTNA_SECRET

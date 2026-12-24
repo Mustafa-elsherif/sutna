@@ -1,15 +1,15 @@
 import type { Hono } from "hono";
 import { z } from "zod";
 import { part, type Sql } from "../db.ts";
-import { byId, type Doing, type Env, id, moment, one, Refusal, text } from "../kit.ts";
+import { byId, type Doing, type Env, id, moment, one, Refusal, said } from "../kit.ts";
 import { tell } from "../notify.ts";
 import type { Hours } from "../types.ts";
 
 const LONGEST = 8 * 60;
 const NewHours = z
   .object({
-    place: text(2, 120),
-    words: text(0, 300).default(""),
+    place: said(2, 120),
+    words: said(0, 300).default(""),
     starts_at: moment,
     ends_at: moment,
     minutes: z.literal([10, 15, 20, 30, 45, 60]),
@@ -85,7 +85,7 @@ export function officeHours(app: Hono<Env>, doing: Doing): void {
   );
   app.put(
     "/hours/:id/turns/:n",
-    doing("meet", Turn.extend({ words: text(0, 300).default("") }), async (a) => {
+    doing("meet", Turn.extend({ words: said(0, 300, { contact: true }).default("") }), async (a) => {
       const { sql, input } = a;
       // Taking another turn gives back the one that was held.
       const [held] = await sql`delete from turns where hour = ${input.id} and person = app.me() returning n`;

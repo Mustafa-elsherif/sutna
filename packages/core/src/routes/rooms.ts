@@ -1,14 +1,14 @@
 import type { Hono } from "hono";
 import { z } from "zod";
 import { part } from "../db.ts";
-import { type Act, byId, type Doing, type Env, id, nothingMore, one, Refusal, text, tint } from "../kit.ts";
+import { type Act, byId, type Doing, type Env, id, nothingMore, one, Refusal, said, tint } from "../kit.ts";
 import { tell } from "../notify.ts";
 import type { Member, Room } from "../types.ts";
 import { pageOfPosts } from "./posts.ts";
 
 const NewRoom = z.object({
-  name: text(2, 80),
-  about: text(0, 1200).default(""),
+  name: said(2, 80),
+  about: said(0, 1200, { long: true }).default(""),
   kind: z.enum(["course", "club", "class", "project", "interest", "office"]),
   door: z.enum(["open", "ask", "hidden"]).default("open"),
   tint: tint.default("purple"),

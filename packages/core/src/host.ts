@@ -12,6 +12,8 @@ export interface Host {
   pictures: Pictures;
   live: Live;
   limits: Limits;
+  /** Counts refused writing and pauses somebody who keeps breaking the rules. */
+  patience?: Patience;
   /** Send one notice to a phone or a browser that asked for it. "gone" when it no longer listens. */
   push?(to: PushAddress, note: PushNote): Promise<"sent" | "gone">;
   /** The key that browsers need before they can ask to be told. */
@@ -113,6 +115,45 @@ const ALLOWED = {
   door: { many: 20, minutes: 10 },
 } as const;
 export type Measure = keyof typeof ALLOWED;
+
+/** Writing that breaks the rules in manners.ts is refused one piece at a time. Somebody who keeps
+ * going is asked to stop for a while: three refusals inside ten minutes pause their writing for a
+ * quarter of an hour. Nothing is hidden and nothing is deleted; suspending an account stays a
+ * decision for a moderator, in the open, with a reason. */
+const REFUSALS = 3;
+const WINDOW_MS = 10 * 60_000;
+const PAUSE_MS = 15 * 60_000;
+
+export class Patience {
+  readonly #seen = new Map<string, { refusals: number; since: number; until: number }>();
+  readonly #now: () => number;
+  constructor(now: () => number = Date.now) {
+    this.#now = now;
+  }
+
+  /** Seconds left of a pause, or 0 when the person may write. */
+  left(whose: string): number {
+    const was = this.#seen.get(whose);
+    const now = this.#now();
+    return was && was.until > now ? Math.ceil((was.until - now) / 1000) : 0;
+  }
+
+  /** Counts one refusal and returns the seconds of any pause it brings on. */
+  note(whose: string): number {
+    const now = this.#now();
+    const was = this.#seen.get(whose);
+    const fresh = !was || now - was.since > WINDOW_MS;
+    const refusals = (fresh ? 0 : was.refusals) + 1;
+    const until = refusals >= REFUSALS ? now + PAUSE_MS : 0;
+    this.#seen.set(whose, { refusals: until ? 0 : refusals, since: fresh ? now : was.since, until });
+    if (this.#seen.size > 50_000) {
+      for (const [key, { since, until: u }] of this.#seen) {
+        if (now - since > WINDOW_MS && u < now) this.#seen.delete(key);
+      }
+    }
+    return until ? Math.ceil(PAUSE_MS / 1000) : 0;
+  }
+}
 
 export class Limits {
   readonly #left = new Map<string, { left: number; at: number }>();

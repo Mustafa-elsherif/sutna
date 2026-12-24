@@ -2,7 +2,7 @@ import type { Hono } from "hono";
 import { z } from "zod";
 import { asOwner, nothing, part, type Sql } from "../db.ts";
 import type { PushAddress } from "../host.ts";
-import { type Act, byId, type Doing, type Env, id, nothingMore, one, Refusal, text } from "../kit.ts";
+import { type Act, byId, type Doing, type Env, id, nothingMore, one, Refusal, said } from "../kit.ts";
 import { push } from "../notify.ts";
 import type { ChatCard, Message, Page } from "../types.ts";
 import { readable } from "../writing.ts";
@@ -58,7 +58,7 @@ export function chats(app: Hono<Env>, doing: Doing): void {
   );
   app.post(
     "/chats",
-    doing("meet", z.object({ people: z.array(id).min(1).max(49), title: text(1, 60).optional() }), async ({ sql, input }) => {
+    doing("meet", z.object({ people: z.array(id).min(1).max(49), title: said(1, 60).optional() }), async ({ sql, input }) => {
       const [first] = input.people;
       if (input.people.length > 1 && !input.title) throw new Refusal(400, "name-needed");
       const { chat } = input.title
@@ -80,7 +80,7 @@ export function chats(app: Hono<Env>, doing: Doing): void {
     "/chats/:id",
     doing(
       "write",
-      z.object({ id, title: text(1, 60).optional(), hushed: z.boolean().optional(), known: z.literal(true).optional() }),
+      z.object({ id, title: said(1, 60).optional(), hushed: z.boolean().optional(), known: z.literal(true).optional() }),
       async ({ sql, input }) => {
         if (input.title) one(await sql`update chats set title = ${input.title} where id = ${input.id} returning id`);
         if (input.hushed !== undefined)
@@ -128,22 +128,28 @@ export function chats(app: Hono<Env>, doing: Doing): void {
   );
   app.post(
     "/chats/:id/messages",
-    doing("message", z.object({ id, words: text(0, 4000).default(""), picture: id.nullable().default(null) }), async (a) => {
-      const { sql, input, host } = a;
-      if (!input.words && !input.picture) throw new Refusal(400, "nothing-written");
-      const { id: made } = one(
-        await sql<{
-          id: string;
-        }>`insert into messages (chat, words, picture) values (${input.id}, ${input.words}, ${input.picture}) returning id`,
-      );
-      const message = one(await sql<{ item: Message }>`select app.message(m) as item from messages m where m.id = ${made}`).item;
-      const to = await others(sql, input.id);
-      a.after(async () => {
-        host.live.tell([...to, a.who.id], { kind: "message", chat: input.id });
-        await ring(a, input.id, message);
-      });
-      return message;
-    }),
+    doing(
+      "message",
+      z.object({ id, words: said(0, 4000, { long: true, contact: true }).default(""), picture: id.nullable().default(null) }),
+      async (a) => {
+        const { sql, input, host } = a;
+        if (!input.words && !input.picture) throw new Refusal(400, "nothing-written");
+        const { id: made } = one(
+          await sql<{
+            id: string;
+          }>`insert into messages (chat, words, picture) values (${input.id}, ${input.words}, ${input.picture}) returning id`,
+        );
+        const message = one(
+          await sql<{ item: Message }>`select app.message(m) as item from messages m where m.id = ${made}`,
+        ).item;
+        const to = await others(sql, input.id);
+        a.after(async () => {
+          host.live.tell([...to, a.who.id], { kind: "message", chat: input.id });
+          await ring(a, input.id, message);
+        });
+        return message;
+      },
+    ),
   );
   app.delete(
     "/messages/:id",

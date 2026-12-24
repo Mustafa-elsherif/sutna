@@ -1,6 +1,6 @@
 import type { Hono } from "hono";
 import { z } from "zod";
-import { byId, classYear, day, type Doing, type Env, id, nothingMore, one, text, tint } from "../kit.ts";
+import { byId, classYear, day, type Doing, type Env, id, nothingMore, one, said, tint } from "../kit.ts";
 import { nothing, part } from "../db.ts";
 import { tell } from "../notify.ts";
 import type { CampusEvent, Day, Hours, Letter, Moment, Page } from "../types.ts";
@@ -42,7 +42,7 @@ export function memories(app: Hono<Env>, doing: Doing): void {
       z.object({
         class_of: classYear,
         picture: id,
-        words: text(0, 300).default(""),
+        words: said(0, 300).default(""),
         taken_on: day,
         event: id.nullable().default(null),
       }),
@@ -103,8 +103,8 @@ export function memories(app: Hono<Env>, doing: Doing): void {
       "write",
       z.object({
         class_of: classYear,
-        title: text(2, 80),
-        words: text(1, 4000),
+        title: said(2, 80),
+        words: said(1, 4000, { long: true }),
         picture: id.nullable().default(null),
         opens_on: day,
         tint: tint.default("teal"),

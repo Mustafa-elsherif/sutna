@@ -1,7 +1,7 @@
 import type { Hono } from "hono";
 import { z } from "zod";
 import { nothing, part, type Part, type Sql } from "../db.ts";
-import { type Act, byId, type Doing, type Env, flag, id, one, Refusal, text } from "../kit.ts";
+import { type Act, byId, type Doing, type Env, flag, id, one, Refusal, said, text } from "../kit.ts";
 import { tell, tellMentioned, tellWriter } from "../notify.ts";
 import type { Page, Post, Remark } from "../types.ts";
 import { settleMentions, tagsIn } from "../writing.ts";
@@ -32,20 +32,20 @@ const Kind = z.enum(["post", "question", "team", "lost", "found", "notice"]);
 const Details = z
   .object({
     seats: z.number().int().min(1).max(12).optional(),
-    skills: z.array(text(2, 40)).max(8).optional(),
+    skills: z.array(said(2, 40)).max(8).optional(),
     until: z.iso.date().optional(),
-    place: text(2, 80).optional(),
+    place: said(2, 80).optional(),
   })
   .default({});
 
 const NewPost = z.object({
   kind: Kind.default("post"),
-  words: text(0, 5000).default(""),
+  words: said(0, 5000, { long: true }).default(""),
   audience: Audience.default("everyone"),
   room: id.optional(),
   pictures: z.array(id).max(10).default([]),
   details: Details,
-  poll: z.object({ choices: z.array(text(1, 80)).min(2).max(6), days: z.number().int().min(1).max(14) }).optional(),
+  poll: z.object({ choices: z.array(said(1, 80)).min(2).max(6), days: z.number().int().min(1).max(14) }).optional(),
   hidden: z.boolean().default(false),
 });
 
@@ -165,7 +165,12 @@ export function posts(app: Hono<Env>, doing: Doing): void {
     "/posts/:id",
     doing(
       "write",
-      z.object({ id, words: text(0, 5000).optional(), details: Details.optional(), settled: z.boolean().optional() }),
+      z.object({
+        id,
+        words: said(0, 5000, { long: true }).optional(),
+        details: Details.optional(),
+        settled: z.boolean().optional(),
+      }),
       async ({ sql, input }) => {
         if (input.words !== undefined) {
           const { words } = await settleMentions(sql, input.words);
@@ -264,7 +269,7 @@ export function posts(app: Hono<Env>, doing: Doing): void {
   );
   app.post(
     "/posts/:id/remarks",
-    doing("write", z.object({ id, words: text(1, 2000), parent: id.optional() }), async (a) => {
+    doing("write", z.object({ id, words: said(1, 2000, { long: true }), parent: id.optional() }), async (a) => {
       const { sql, who, input } = a;
       const { words, people } = await settleMentions(sql, input.words);
       // Whoever asked without a name also answers without one. Nobody has to remember to.
@@ -283,7 +288,7 @@ export function posts(app: Hono<Env>, doing: Doing): void {
   );
   app.patch(
     "/remarks/:id",
-    doing("write", z.object({ id, words: text(1, 2000) }), async ({ sql, input }) => {
+    doing("write", z.object({ id, words: said(1, 2000, { long: true }) }), async ({ sql, input }) => {
       const { words } = await settleMentions(sql, input.words);
       one(await sql`update remarks set words = ${words}, changed_at = now() where id = ${input.id} returning id`);
       return one(await sql<{ item: Remark }>`select app.remark(r) as item from remarks r where r.id = ${input.id}`).item;

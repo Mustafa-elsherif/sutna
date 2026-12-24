@@ -116,6 +116,38 @@ export function troubleIn(e: unknown): string {
       return say("الكود ده مش لحد حاضر، أو دخل قبل كده.", "This code is not a guest's, or was used already.");
     case "already":
       return say("عملتها قبل كده.", "That is done already.");
+    case "paused":
+      return say(
+        `تم رفض ما كتبته أكثر من مرة، لذلك تم إيقاف الكتابة ${Math.ceil(wait / 60)} دقيقة. المنشورات والرسائل السابقة لم تتغير.`,
+        `Your writing was refused more than once, so writing is paused for ${Math.ceil(wait / 60)} minutes. Nothing you posted before has changed.`,
+      );
+    case "manners-insult":
+      return say(
+        "فيه كلمة مسيئة في اللي كتبته. صوتنا بأسماء حقيقية داخل الجامعة، فمن فضلك أعد صياغتها.",
+        "There is an insult in what you wrote. Sutna carries real names inside the university, so please put it another way.",
+      );
+    case "manners-sexual":
+      return say(
+        "اللي كتبته فيه لفظ جنسي، وده غير مسموح به هنا.",
+        "What you wrote contains sexual language, which is not allowed here.",
+      );
+    case "manners-slur":
+      return say(
+        "فيه كلمة فيها إهانة لدين أحد أو أصله أو شكله أو إعاقته، وهذا غير مقبول.",
+        "That word insults somebody's religion, origin, body or disability, and it is not accepted.",
+      );
+    case "manners-contact":
+      return say(
+        "لا تنشر رقم هاتف أو رقم قومي أو بريدًا إلكترونيًا في مكان عام. أرسله في رسالة خاصة.",
+        "Do not publish a phone number, a national number or an email in public. Send it in a private message.",
+      );
+    case "manners-emoji":
+      return say("رموز كثيرة أو رمز غير لائق. استخدم كلماتك.", "Too many faces, or one that is not decent. Use your words.");
+    case "manners-shouting":
+      return say(
+        "الكتابة بحروف كبيرة أو بعلامات كثيرة تُقرأ كصياح. اكتبها عاديًا.",
+        "Capitals and rows of marks read as shouting. Write it plainly.",
+      );
     case "not-understood":
       return say("فيه حاجة ناقصة أو مكتوبة غلط.", "Something is missing or not written right.");
     case "suspended":

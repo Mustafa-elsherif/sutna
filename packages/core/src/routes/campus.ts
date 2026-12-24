@@ -1,14 +1,14 @@
 import type { Hono } from "hono";
 import { z } from "zod";
 import { part, type Sql } from "../db.ts";
-import { byId, type Doing, type Env, id, moment, one, Refusal, text, tint } from "../kit.ts";
+import { byId, type Doing, type Env, id, moment, one, Refusal, said, tint } from "../kit.ts";
 import { tell } from "../notify.ts";
 import type { CampusEvent, Card, Ride } from "../types.ts";
 
 const EventForm = z.object({
-  title: text(3, 120),
-  about: text(0, 3000).default(""),
-  place: text(2, 120),
+  title: said(3, 120),
+  about: said(0, 3000, { long: true }).default(""),
+  place: said(2, 120),
   starts_at: moment,
   ends_at: moment,
   seats: z.number().int().min(1).max(5000).nullable().default(null),
@@ -19,12 +19,12 @@ const NewEvent = EventForm.extend({ room: id.nullable().default(null) });
 
 const NewRide = z.object({
   way: z.enum(["to", "from"]),
-  area: text(2, 60),
-  spot: text(0, 120).default(""),
+  area: said(2, 60),
+  spot: said(0, 120).default(""),
   leaves_at: moment,
   seats: z.number().int().min(1).max(14),
   for_women: z.boolean().default(false),
-  words: text(0, 300).default(""),
+  words: said(0, 300).default(""),
 });
 
 const event = async (sql: Sql, which: string) =>
@@ -219,7 +219,7 @@ export function campus(app: Hono<Env>, doing: Doing): void {
   );
   app.put(
     "/rides/:id/me",
-    doing("meet", z.object({ id, words: text(0, 200).default("") }), async (a) => {
+    doing("meet", z.object({ id, words: said(0, 200).default("") }), async (a) => {
       const { sql, input } = a;
       await sql`insert into riders (ride, words) values (${input.id}, ${input.words})`;
       const found = await ride(sql, input.id);

@@ -9,6 +9,7 @@ import {
   type Host,
   Limits,
   Live,
+  Patience,
   type MadePicture,
   migrate,
   openSession,
@@ -49,6 +50,7 @@ export async function world(over: Partial<Host> = {}) {
     origin: ORIGIN,
     live: new Live(),
     limits: new Limits(() => clock),
+    patience: new Patience(() => clock),
     log: (line) => log.push(line),
     pictures: {
       make: async (bytes) => {

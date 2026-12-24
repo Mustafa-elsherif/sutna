@@ -1,6 +1,7 @@
 import type { Context, Handler } from "hono";
 import { z } from "zod";
 import { asPerson, type Sql, type Who } from "./db.ts";
+import { look, type Manners } from "./manners.ts";
 import type { Host, Measure } from "./host.ts";
 
 export type Env = { Variables: { who: Who; session: string } };
@@ -21,7 +22,10 @@ export class Refusal extends Error {
 /** What the database says no with, in the page's words. */
 export function refusalOf(e: unknown): Refusal | null {
   if (e instanceof Refusal) return e;
-  if (e instanceof z.ZodError) return new Refusal(400, "not-understood");
+  if (e instanceof z.ZodError) {
+    const manners = e.issues.find((i) => i.message.startsWith("manners:"));
+    return new Refusal(400, manners ? manners.message.replace(":", "-") : "not-understood");
+  }
   const state = (e as { code?: unknown } | null)?.code;
   switch (state) {
     case "42501":
@@ -67,11 +71,25 @@ export function doing(host: Host): Doing {
     const who = c.get("who");
     const wait = host.limits.take(who.id, measure);
     if (wait) throw new Refusal(429, "slow-down", wait);
+    const writing = measure === "write" || measure === "post" || measure === "message";
+    const paused = writing ? (host.patience?.left(who.id) ?? 0) : 0;
+    if (paused) throw new Refusal(429, "paused", paused);
     const reading = c.req.method === "GET";
     const sent = !reading && c.req.header("content-type")?.startsWith("application/json");
     const body = reading ? c.req.query() : sent ? await c.req.json<unknown>().catch(() => null) : {};
     if (typeof body !== "object" || body === null || Array.isArray(body)) throw new Refusal(400, "not-understood");
-    const input = shape.parse({ ...body, ...c.req.param() });
+    let input: z.output<typeof shape>;
+    try {
+      input = shape.parse({ ...body, ...c.req.param() }) as z.output<typeof shape>;
+    } catch (e) {
+      const refusal = refusalOf(e);
+      if (refusal?.code.startsWith("manners-")) {
+        const now = host.patience?.note(who.id) ?? 0;
+        host.log({ level: "info", at: "manners", breach: refusal.code.slice(8), paused: now });
+        if (now) throw new Refusal(429, "paused", now);
+      }
+      throw refusal ?? e;
+    }
     const later: (() => unknown)[] = [];
     const result = await asPerson(host.db, who, (sql) => work({ input, who, sql, host, c, after: (w) => later.push(w) }));
     for (const w of later) {
@@ -106,6 +124,13 @@ export const text = (min: number, max: number) =>
         .trim(),
     )
     .pipe(z.string().min(min).max(max));
+/** Text that other people will read. Refused, with the reason, when it breaks the rules in
+ * manners.ts. Nothing is rewritten: the writer is told what to change. */
+export const said = (min: number, max: number, how: Manners = {}) =>
+  text(min, max).superRefine((written, ctx) => {
+    const verdict = look(written, how);
+    if (!verdict.ok) ctx.addIssue({ code: "custom", message: `manners:${verdict.breach}` });
+  });
 export const link = z.url({ protocol: /^https$/, hostname: z.regexes.domain }).max(300);
 export const tint = z.enum(["purple", "coral", "teal"]);
 export const day = z.iso.date();

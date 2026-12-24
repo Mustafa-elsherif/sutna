@@ -1,5 +1,16 @@
 import { PGlite } from "@electric-sql/pglite";
-import { asOwner, createSutna, embedded, type Host, Limits, Live, type LiveEvent, type MadePicture, migrate } from "@sutna/core";
+import {
+  asOwner,
+  createSutna,
+  embedded,
+  type Host,
+  Limits,
+  Patience,
+  Live,
+  type LiveEvent,
+  type MadePicture,
+  migrate,
+} from "@sutna/core";
 import { seed } from "@sutna/core/demo";
 import { gone, type FromWorker, type ToWorker } from "./post.ts";
 
@@ -98,6 +109,7 @@ async function open(): Promise<{ host: Host; ask: (r: Request) => Promise<Respon
     origin: self.location.origin,
     live: new Live(),
     limits: new Limits(),
+    patience: new Patience(),
     demo: true,
     inside: true,
     log: (line) => console.warn(line),

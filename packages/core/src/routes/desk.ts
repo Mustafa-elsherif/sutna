@@ -1,6 +1,6 @@
 import type { Hono } from "hono";
 import { z } from "zod";
-import { type Act, byId, type Doing, type Env, id, nothingMore, one, Refusal, text } from "../kit.ts";
+import { type Act, byId, type Doing, type Env, id, nothingMore, one, Refusal, said, text } from "../kit.ts";
 import type { Card, Report } from "../types.ts";
 
 const Role = z.enum(["student", "assistant", "professor", "staff", "graduate"]);
@@ -20,7 +20,7 @@ export function desk(app: Hono<Env>, doing: Doing): void {
         kind: z.enum(["post", "remark", "person", "message", "event", "ride", "room", "moment", "letter"]),
         target: id,
         reason: z.enum(["harassment", "hate", "sexual", "violence", "self-harm", "privacy", "spam", "false", "other"]),
-        words: text(0, 1000).default(""),
+        words: said(0, 1000, { long: true, contact: true }).default(""),
       }),
       async (a) => {
         const { sql, input, host } = a;

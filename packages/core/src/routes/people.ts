@@ -1,7 +1,7 @@
 import type { Hono } from "hono";
 import { z } from "zod";
 import { nothing, part } from "../db.ts";
-import { byId, classYear, type Doing, type Env, id, link, nothingMore, one, Refusal, text } from "../kit.ts";
+import { byId, classYear, type Doing, type Env, id, link, nothingMore, one, Refusal, said, text } from "../kit.ts";
 import { tell } from "../notify.ts";
 import type { Card, Me, Person } from "../types.ts";
 import { isProgram, isSchool, schoolOf } from "../university.ts";
@@ -17,8 +17,8 @@ const Place = z.object({
 const settle = (p: z.output<typeof Place>) => ({ ...p, school: schoolOf(p.program) ?? p.school });
 
 const Project = z.object({
-  title: text(2, 100),
-  about: text(0, 1200).default(""),
+  title: said(2, 100),
+  about: said(0, 1200, { long: true }).default(""),
   link: link.nullable().default(null),
   picture: id.nullable().default(null),
   year: z.number().int().min(2000).max(2100),
@@ -56,9 +56,9 @@ export function people(app: Hono<Env>, doing: Doing): void {
       z
         .object({
           name: text(2, 80),
-          headline: text(0, 120),
-          about: text(0, 1200),
-          skills: z.array(text(2, 40)).max(24),
+          headline: said(0, 120),
+          about: said(0, 1200, { long: true }),
+          skills: z.array(said(2, 40)).max(24),
           links: z.array(link).max(6),
           photo: id.nullable(),
           cover: id.nullable(),
@@ -157,7 +157,7 @@ export function people(app: Hono<Env>, doing: Doing): void {
 
   app.post(
     "/people/:id/thanks",
-    doing("write", z.object({ id, words: text(3, 240), skill: text(2, 40).nullable().default(null) }), async (a) => {
+    doing("write", z.object({ id, words: said(3, 240), skill: said(2, 40).nullable().default(null) }), async (a) => {
       const { sql, input, who } = a;
       await sql`insert into thanks (giver, taker, words, skill) values (${who.id}, ${input.id}, ${input.words}, ${input.skill})`;
       await tell(a, [input.id], "thanks", { words: input.words });
