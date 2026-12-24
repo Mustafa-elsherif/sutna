@@ -1,0 +1,13 @@
+**/node_modules
+**/dist
+**/dist-demo
+.git
+.github
+docs
+deploy
+data
+apps/mobile
+apps/web/e2e
+apps/web/test-results
+apps/web/playwright-report
+**/*.test.ts
