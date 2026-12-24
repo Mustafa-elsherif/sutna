@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The camera may write its photo in this one folder of ours, and sees nothing else. -->
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <external-files-path
+        name="taken"
+        path="Pictures" />
+</paths>
