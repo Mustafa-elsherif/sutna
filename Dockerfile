@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # The page is built once, and what runs holds only what running needs.
-FROM node:24-trixie-slim AS build
+FROM node:26-trixie-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY packages/core/package.json packages/core/
@@ -12,14 +12,14 @@ COPY apps/server apps/server
 COPY apps/web apps/web
 RUN npm run build -w apps/web
 
-FROM node:24-trixie-slim AS needs
+FROM node:26-trixie-slim AS needs
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY packages/core/package.json packages/core/
 COPY apps/server/package.json apps/server/
 RUN npm ci --omit=dev --no-audit --no-fund -w packages/core -w apps/server
 
-FROM node:24-trixie-slim
+FROM node:26-trixie-slim
 ENV NODE_ENV=production SUTNA_DATA=/data
 WORKDIR /app
 COPY --from=needs /app/node_modules node_modules
