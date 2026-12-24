@@ -1,0 +1,72 @@
+import { expect, type Page } from "@playwright/test";
+import { axe } from "./axe.ts";
+import { DEMO } from "./places.ts";
+
+/** Everything a browser may grumble about while a page is used. */
+export function grumbles(page: Page): string[] {
+  const heard: string[] = [];
+  page.on("console", (m) => ["error", "warning"].includes(m.type()) && heard.push(m.text()));
+  page.on("pageerror", (e) => heard.push(String(e)));
+  return heard;
+}
+
+/** Open the demo and come in as one of its people. */
+export async function enter(page: Page, name: string, at = DEMO): Promise<void> {
+  await page.goto(at);
+  await choose(page, name);
+}
+
+async function choose(page: Page, name: string): Promise<void> {
+  const cast = page.locator(".cast");
+  await expect(cast.getByRole("button").first()).toBeVisible({ timeout: 45_000 });
+  const one = cast.getByRole("button").filter({ hasText: new RegExp(name) });
+  if ((await one.count()) === 0) await cast.locator(".rest").click();
+  await one.click();
+  await expect(page.locator(".post").first()).toBeVisible();
+}
+
+/** All that was asked for has come, and nothing is still moving. */
+export async function still(page: Page): Promise<void> {
+  await expect(page.locator(".bone, .spin")).toHaveCount(0);
+  await page.waitForFunction(() =>
+    document.getAnimations().every((a) => a.playState !== "running" || a.effect?.getComputedTiming().endTime === Infinity),
+  );
+}
+
+export async function go(page: Page, path: string): Promise<void> {
+  await page.evaluate((to) => (location.hash = to), path);
+  await still(page);
+}
+
+/** Out by the door of the demo, and in again as another. What was written stays. */
+export async function comeInAs(page: Page, name: string): Promise<void> {
+  await go(page, "/settings");
+  await page.getByRole("button", { name: "ادخل كحد تاني" }).click();
+  await choose(page, name);
+}
+
+/** Nothing may be wider than the screen. */
+export async function fits(page: Page): Promise<void> {
+  const over = await page.evaluate(() => {
+    const wide = document.documentElement.clientWidth;
+    if (document.documentElement.scrollWidth <= wide) return [];
+    return [...document.querySelectorAll("body *")]
+      .filter((e) => e.getBoundingClientRect().right > wide + 1 || e.getBoundingClientRect().left < -1)
+      .slice(0, 5)
+      .map((e) => `${e.tagName}.${e.className}`);
+  });
+  expect.soft(over, page.url()).toEqual([]);
+}
+
+export async function reachable(page: Page): Promise<void> {
+  const { violations } = await axe(page);
+  expect
+    .soft(
+      violations.map(
+        (v) =>
+          `${v.id}: ${v.nodes.map((n) => `${n.html.slice(0, 120)} (${n.failureSummary?.split("\n").slice(1).join(";")})`).join(" | ")}`,
+      ),
+      page.url(),
+    )
+    .toEqual([]);
+}
