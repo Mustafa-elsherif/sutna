@@ -1,0 +1,133 @@
+name: checks
+
+on:
+  push: { branches: [main] }
+  pull_request:
+
+permissions: { contents: read }
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  code:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - run: npm run types
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build && npm run demo -w apps/web
+      - name: The page is still light
+        run: node apps/web/scripts/weight.mjs
+
+  postgres:
+    name: postgres ${{ matrix.version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      matrix: { version: [16, 18] }
+    services:
+      postgres:
+        image: postgres:${{ matrix.version }}-alpine
+        env: { POSTGRES_PASSWORD: only-for-the-tests }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 3s --health-timeout 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - run: npm test -w packages/core
+        env: { TEST_DATABASE_URL: "postgres://postgres:only-for-the-tests@localhost:5432/postgres" }
+
+  browsers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build && npm run demo -w apps/web
+      - run: npx playwright install --with-deps firefox webkit
+      - run: npm run test:browsers -w apps/web
+        env: { EVERY_ENGINE: "1" }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with: { name: browsers, path: apps/web/playwright-report, retention-days: 7 }
+
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: The machine as the university would set it up, with invented people
+        run: |
+          deploy/prepare.sh
+          printf 'SUTNA_HOST=localhost\nSUTNA_DEMO=true\nSUTNA_DOMAINS=\n' > deploy/.env
+          docker compose -f deploy/compose.yaml up -d --build --wait --wait-timeout 240
+      - name: It answers over https, with its policy, from a user with no powers
+        run: |
+          curl -fsS --insecure --retry 10 --retry-connrefused --retry-delay 2 https://localhost/healthz
+          curl -fsSI --insecure https://localhost/ | grep -i "content-security-policy: default-src 'none'"
+          curl -fsS --insecure https://localhost/api/session/cast | grep -q headline
+          test "$(docker compose -f deploy/compose.yaml exec -T sutna id -un)" = node
+          ! docker compose -f deploy/compose.yaml exec -T sutna touch /app/x
+      - name: A copy is made, and comes back whole
+        run: |
+          c="docker compose -f deploy/compose.yaml"
+          $c exec -T copies /copy.sh now
+          dump="$(basename "$(ls deploy/copies/sutna-*.dump)")"
+          $c exec -T copies sh -c 'export PGPASSWORD="$(cat /run/secrets/database_password)"; createdb -h db -U sutna again && pg_restore -h db -U sutna -d again --exit-on-error "/copies/'"$dump"'"'
+          count() { $c exec -T db psql -U sutna -d "$1" -Atc 'select count(*) from posts'; }
+          test "$(count sutna)" = "$(count again)" && test "$(count again)" -gt 10
+      - if: failure()
+        run: docker compose -f deploy/compose.yaml logs --tail 80
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - run: npm ci --no-audit --no-fund
+      - run: npm run page -w apps/mobile -- demo
+      - run: npx cap sync android
+        working-directory: apps/mobile
+      - run: ./gradlew --no-daemon assembleDebug lintDebug
+        working-directory: apps/mobile/android
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          { name: sutna-demo-android, path: apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk, retention-days: 30 }
+
+  iphone:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - run: npm run page -w apps/mobile -- demo
+      - run: npx cap sync ios
+        working-directory: apps/mobile
+      - run: >-
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator
+          -destination 'generic/platform=iOS Simulator' -derivedDataPath build
+          CODE_SIGNING_ALLOWED=NO -quiet build
+        working-directory: apps/mobile/ios/App
