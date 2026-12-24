@@ -45,6 +45,7 @@ export function audienceName(p: Pick<Post, "audience" | "audience_is">): { icon:
 
 export function PostCard({ post, whole = false }: { post: Post; whole?: boolean }) {
   const [menu, setMenu] = useState(false);
+  const [just, setJust] = useState(false);
   const [, go] = useLocation();
   const kind = KINDS[post.kind];
   const seen = audienceName(post);
@@ -149,10 +150,11 @@ export function PostCard({ post, whole = false }: { post: Post; whole?: boolean 
         </button>
         <button
           type="button"
-          className={post.saved ? "act given" : "act"}
+          className={post.saved ? `act given${just ? " just" : ""}` : "act"}
           aria-pressed={post.saved}
           aria-label={say("احفظ", "Save")}
           onClick={() => {
+            setJust(!post.saved);
             mendPost(post.id, (p) => ({ ...p, saved: !post.saved }));
             keep.mutate(!post.saved);
           }}
@@ -259,7 +261,7 @@ function PollBox({ post }: { post: Post }) {
       {poll.choices.map((c) => {
         const share = all ? Math.round((c.votes / all) * 100) : 0;
         return poll.told || over ? (
-          <div className={poll.mine === c.place ? "bar mine" : "bar"} key={c.place}>
+          <div className={poll.mine === c.place ? "choice mine" : "choice"} key={c.place}>
             <span className="fill" style={{ width: `${share}%` }} />
             <span className="grow" dir="auto">
               {c.words}
@@ -268,7 +270,7 @@ function PollBox({ post }: { post: Post }) {
             <span className="strong">{number(share)}%</span>
           </div>
         ) : (
-          <button type="button" className="bar" key={c.place} onClick={() => vote.mutate(c.place)} disabled={vote.isPending}>
+          <button type="button" className="choice" key={c.place} onClick={() => vote.mutate(c.place)} disabled={vote.isPending}>
             <span className="grow" dir="auto">
               {c.words}
             </span>

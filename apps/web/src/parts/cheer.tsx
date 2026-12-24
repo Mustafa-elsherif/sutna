@@ -29,6 +29,8 @@ const change = (p: Post, to: CheerKind | null): Post => {
 /** One touch likes. Holding it, resting the pointer on it, or the up arrow offers the six ways. */
 export function Cheer({ post }: { post: Post }) {
   const [open, setOpen] = useState(false);
+  // The mark jumps when it is given, and not each time the page is opened.
+  const [just, setJust] = useState(false);
   const timer = useRef(0);
   const held = useRef(false);
   const before = useRef(post);
@@ -40,6 +42,7 @@ export function Cheer({ post }: { post: Post }) {
   );
   const give = (to: CheerKind | null) => {
     setOpen(false);
+    setJust(to !== null);
     before.current = post;
     mendPost(post.id, (p) => change(p, to));
     cheer.mutate(to);
@@ -91,7 +94,7 @@ export function Cheer({ post }: { post: Post }) {
       )}
       <button
         type="button"
-        className={mine ? `act given ${mine}` : "act"}
+        className={mine ? `act given ${mine}${just ? " just" : ""}` : "act"}
         aria-pressed={mine !== null}
         aria-haspopup="menu"
         onPointerDown={(e) => {
