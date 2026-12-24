@@ -39,7 +39,8 @@ test("anyone may come in as any of them, and every place opens", async () => {
       expect(answer.status, `${name}: ${place} ${JSON.stringify(answer.body).slice(0, 200)}`).toBe(200);
     }
   }
-});
+  // Four hundred and fifty-nine questions, on whatever machine this is.
+}, 60_000);
 
 test("Nour finds a day worth opening", async () => {
   const day: Day = (await w.ask(keys.get("نور حسام") ?? "", "GET", "/api/day")).body;
