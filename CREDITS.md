@@ -1,0 +1,28 @@
+# Credits
+
+The photos in the demo are real, and they are other people's work. Each one keeps its own licence, for the
+copy here too. They were made smaller and saved as WebP, and those at the door were cut to the shapes of the
+mark. None of them shows this university or anyone in the demo, whose people are invented.
+
+| In the demo | Photo | By | Licence |
+|---|---|---|---|
+| alex | [A day in the winter](https://commons.wikimedia.org/wiki/File:A_day_in_the_winter.jpg) | Mona Hassan Abo-Abda | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| benban | Benban solar park, 26 September 2026, cut from an open [Sentinel-2](https://registry.opendata.aws/sentinel-2-l2a-cogs/) scene | Contains modified Copernicus Sentinel data 2026 | [Free with this credit](https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice) |
+| caps | [Square academic cap (graduation hats)](https://commons.wikimedia.org/wiki/File:Square_academic_cap_(graduation_hats).JPG) | AKS.9955 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| dunes | [Great Sand Sea48](https://commons.wikimedia.org/wiki/File:Great_Sand_Sea48.jpg) | ولاء | Public domain |
+| guitar | [Gypsy Acoustic Guitar Neck (31059483008)](https://commons.wikimedia.org/wiki/File:Gypsy_Acoustic_Guitar_Neck_(31059483008).jpg) | Dejan Krsmanovic | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |
+| hall | [Gfp-lecture-hall](https://commons.wikimedia.org/wiki/File:Gfp-lecture-hall.jpg) | Yinan Chen | Public domain |
+| koshary | [Koshary in Khan el Khalili](https://commons.wikimedia.org/wiki/File:Koshary_in_Khan_el_Khalili.jpg) | Fred Cherrygarden | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| laptop | [Dell Latitude 7400 Keyboard](https://commons.wikimedia.org/wiki/File:Dell_Latitude_7400_Keyboard.jpg) | Jackedak | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) |
+| library | [Main Reading Hall (5078941486)](https://commons.wikimedia.org/wiki/File:Main_Reading_Hall_(5078941486).jpg) | Matt @ PEK | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
+| network | [Sdtpa wmf-7](https://commons.wikimedia.org/wiki/File:Sdtpa_wmf-7.jpg) | RobH | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+| printer | [3D printer EAC (close-up)](https://commons.wikimedia.org/wiki/File:3D_printer_EAC_(close-up).jpg) | ESA | [CC BY-SA 3.0 igo](https://creativecommons.org/licenses/by-sa/3.0/igo/deed.en) |
+| scope | [Modern Digital Oscilloscope](https://commons.wikimedia.org/wiki/File:Modern_Digital_Oscilloscope.jpg) | Wilson Monse | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| stars | [الصحراء البيضاء](https://commons.wikimedia.org/wiki/File:%D8%A7%D9%84%D8%B5%D8%AD%D8%B1%D8%A7%D8%A1_%D8%A7%D9%84%D8%A8%D9%8A%D8%B6%D8%A7%D8%A1.jpg) | Ahmed abd elkader mohamed | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| street | [El moez street](https://commons.wikimedia.org/wiki/File:El_moez_street_..jpg) | Maro tharwat | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+
+## Everything else
+
+- The shapes of the mark, and the logo in the page's foot, belong to [ELSEWEDY University of Technology](https://www.sut.edu.eg).
+- Typeface: [Zain](https://fonts.google.com/specimen/Zain) by Boutros Fonts, SIL Open Font License 1.1.
+- Icons: [Phosphor](https://phosphoricons.com), MIT.
