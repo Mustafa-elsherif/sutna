@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="sutna_purple">#58286E</color>
+    <color name="sutna_ground">#F5F3F7</color>
+    <color name="colorPrimary">@color/sutna_purple</color>
+    <color name="colorPrimaryDark">@color/sutna_purple</color>
+    <color name="colorAccent">#257988</color>
+</resources>
