@@ -129,7 +129,7 @@ export async function world(over: Partial<Host> = {}) {
     db,
     host,
     app,
-    call,
+    ask,
     person,
     log,
     files,
