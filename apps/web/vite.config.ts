@@ -10,19 +10,49 @@ const withoutInvented = (): Plugin => ({
   closeBundle: () => rmSync(new URL("dist/demo", import.meta.url), { recursive: true, force: true }),
 });
 
+/** The server sends a policy with the page. Where there is none to send it, in the demo and inside the
+ * phone apps, the page carries its own: nothing but what is ours, and one address to ask. */
+const carriesPolicy = (server: string): Plugin => {
+  const ours = "'self' capacitor://localhost";
+  const policy = [
+    "default-src 'none'",
+    `script-src ${ours}`,
+    `style-src ${ours}`,
+    `font-src ${ours}`,
+    `img-src ${ours} blob: data:`,
+    `media-src ${ours} blob:`,
+    `connect-src ${ours}${server && ` ${server}`}`,
+    `worker-src ${ours}`,
+    `manifest-src ${ours}`,
+    "base-uri 'none'",
+    "form-action 'none'",
+    "require-trusted-types-for 'script'",
+    "trusted-types sutna",
+  ].join("; ");
+  return {
+    name: "carries-policy",
+    apply: "build",
+    transformIndexHtml: () => [
+      { tag: "meta", attrs: { "http-equiv": "content-security-policy", content: policy }, injectTo: "head-prepend" },
+      { tag: "meta", attrs: { name: "referrer", content: "no-referrer" }, injectTo: "head-prepend" },
+    ],
+  };
+};
+
 /** One page, built three ways: `vite build` for the university's server, `--mode demo` with a
  * database inside the page and invented people, and either of them again inside the phone apps. */
 export default defineConfig(({ mode }) => {
   const demo = mode === "demo";
+  // Where the phone app finds the university's server. The website is served by it and needs none.
+  const server = process.env.SUTNA_SERVER ?? "";
   return {
     base: demo ? "./" : "/",
     publicDir: "public",
-    plugins: [react(), demo ? packedDatabase() : withoutInvented()],
+    plugins: [react(), demo ? packedDatabase() : withoutInvented(), (demo || server) && carriesPolicy(server)],
     optimizeDeps: { exclude: ["@electric-sql/pglite"] },
     define: {
       __DEMO__: JSON.stringify(demo),
-      // Where the phone app finds the university's server. The website is served by it and needs none.
-      __SERVER__: JSON.stringify(process.env.SUTNA_SERVER ?? ""),
+      __SERVER__: JSON.stringify(server),
     },
     build: {
       target: "es2022",
