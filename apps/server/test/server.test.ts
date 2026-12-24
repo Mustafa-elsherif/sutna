@@ -70,6 +70,23 @@ test("a real photo goes in, comes back as one of ours, and is not shown to who h
   expect((await mona.ask("POST", "/pictures", new Uint8Array([60, 115, 118, 103]))).status).toBe(400);
 });
 
+test("a demo opens full of people, and anyone may come in as one of them", async () => {
+  const cast = await (await fetch(`${base}/api/session/cast`)).json();
+  expect(cast.length).toBeGreaterThan(3);
+  const { token } = await (
+    await fetch(`${base}/api/session/demo`, {
+      method: "POST",
+      headers: { "content-type": "application/json", origin: "http://localhost:8080" },
+      body: JSON.stringify({ person: cast[0].id }),
+    })
+  ).json();
+  const ask = (path: string) => fetch(`${base}/api${path}`, { headers: { authorization: `Bearer ${token}` } });
+  const { items } = await (await ask("/feed")).json();
+  const { id } = items.flatMap((p: { pictures: { id: string }[] }) => p.pictures)[0];
+  const picture = await ask(`/pictures/${id}/small`);
+  expect([picture.status, picture.headers.get("content-type")]).toEqual([200, "image/webp"]);
+});
+
 test("a message rings on the open line of the other, and says nothing of itself", async () => {
   const [omar, sara] = [await someone("omar"), await someone("sara")];
   const line = await sara.ask("GET", "/live");

@@ -3,16 +3,18 @@ import { createServer, type Server } from "node:http";
 import { join } from "node:path";
 import { getRequestListener } from "@hono/node-server";
 import { createSutna, daily, type Db, embedded, type Host, Limits, Live, migrate } from "@sutna/core";
+import { seed } from "@sutna/core/demo";
 import { entra } from "@sutna/core/entra";
 import { Hono } from "hono";
 import { sendNotification } from "web-push";
 import type { Settings } from "./config.ts";
-import { folder } from "./pictures.ts";
+import { folder, withInvented } from "./pictures.ts";
 import { postgres } from "./postgres.ts";
 import { HEADERS, site } from "./site.ts";
 
 const CORE = new URL("../../../packages/core/migrations/", import.meta.url);
 const DIST = new URL("../../web/dist", import.meta.url).pathname;
+const INVENTED = new URL("../../web/public/demo", import.meta.url).pathname;
 /** The pages of the phone apps, which come from inside the phone. */
 const APPS = ["https://localhost", "capacitor://localhost"];
 
@@ -38,17 +40,22 @@ export async function start(s: Settings, log: Log = toOutput): Promise<{ server:
     readdirSync(CORE).map((name) => ({ name, text: readFileSync(new URL(name, CORE), "utf8") })),
   );
   if (steps.length > 0) log({ level: "info", say: "migrated", steps });
+  if (s.SUTNA_DEMO) {
+    await seed(db);
+    log({ level: "warn", say: "SUTNA_DEMO: the people are invented, and anyone may come in as any of them." });
+  }
 
   const vapid =
     s.SUTNA_PUSH_PUBLIC && s.SUTNA_PUSH_PRIVATE
       ? { subject: s.SUTNA_PUSH_CONTACT ?? s.SUTNA_ORIGIN, publicKey: s.SUTNA_PUSH_PUBLIC, privateKey: s.SUTNA_PUSH_PRIVATE }
       : null;
+  const kept = folder(join(s.SUTNA_DATA, "pictures"));
   const host: Host = {
     db,
     live,
     origin: s.SUTNA_ORIGIN,
     apps: APPS,
-    pictures: folder(join(s.SUTNA_DATA, "pictures")),
+    pictures: s.SUTNA_DEMO ? withInvented(kept, INVENTED) : kept,
     limits: new Limits(),
     log,
     demo: s.SUTNA_DEMO,

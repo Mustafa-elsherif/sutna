@@ -1,6 +1,7 @@
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { MadePicture, Pictures } from "@sutna/core";
+import { inventedPicture } from "@sutna/core/invented";
 import sharp from "sharp";
 
 /** Formats that are pixels. An SVG is a program, and is not one of them. */
@@ -57,6 +58,20 @@ export function folder(root: string): Pictures {
     },
     async drop(ids) {
       await Promise.all(ids.flatMap((id) => ["large", "small"].map((size) => rm(place(id, size), { force: true }))));
+    },
+  };
+}
+
+/** The pictures of the invented people came with the code, in the folder of the demo. They are read
+ * from there, and everything new goes where it always does. */
+export function withInvented(pictures: Pictures, demo: string): Pictures {
+  return {
+    ...pictures,
+    async get(id, size) {
+      const at = inventedPicture(id);
+      if (!at) return pictures.get(id, size);
+      const body = await readFile(join(demo, `${at}-${size}.webp`)).catch(() => null);
+      return body && { body, type: "image/webp" };
     },
   };
 }
