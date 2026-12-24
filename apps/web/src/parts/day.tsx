@@ -1,8 +1,8 @@
-import type { Day } from "@sutna/core/types";
+import type { Day, Hours } from "@sutna/core/types";
 import { Link } from "wouter";
 import { useAsk } from "../lib/api.ts";
 import { say } from "../lib/say.ts";
-import { dayNumber, monthOnly, weekday } from "../lib/time.ts";
+import { coming, dayNumber, monthOnly, weekday } from "../lib/time.ts";
 import { Shape } from "../ui/bits.tsx";
 import { Icon } from "../ui/icon.tsx";
 import { Photo } from "../ui/picture.tsx";
@@ -42,6 +42,9 @@ export function DayStrip() {
           <strong dir="auto">{l.title}</strong>
         </Link>
       ))}
+      {data?.hours.map((h) => (
+        <HoursTile of={h} key={h.id} />
+      ))}
       {data?.events.map((e) => (
         <EventTile of={e} key={e.id} />
       ))}
@@ -66,6 +69,23 @@ export function DayStrip() {
         </Link>
       ))}
     </section>
+  );
+}
+
+/** A turn that I hold today or tomorrow, or how many hold one of mine. */
+function HoursTile({ of: h }: { of: Hours }) {
+  const taken = h.turns.filter((t) => t.taken).length;
+  const at = (h.my_turn === null ? undefined : h.turns[h.my_turn]?.at) ?? h.starts_at;
+  return (
+    <Link href={h.mine ? "/campus/hours" : `/people/${h.owner.id}`} className="tile purple">
+      <Icon name="clock" full />
+      <span className="tile-top">{coming(at)}</span>
+      <strong dir="auto">
+        {h.mine
+          ? say(`${taken} في ساعاتك المكتبية`, `${taken} in your office hours`)
+          : say(`ميعادك مع ${h.owner.name}`, `Your turn with ${h.owner.name}`)}
+      </strong>
+    </Link>
   );
 }
 
