@@ -1,4 +1,4 @@
--- The day on campus: events and rides.
+-- The day on campus: events, rides and office hours.
 
 create table events (
   id          uuid primary key default uuidv7(),
@@ -181,3 +181,59 @@ begin
   return null;
 end $$;
 create trigger count_riders after insert or delete or update on riders for each row execute function app.count_riders();
+
+-- Office hours. Whoever teaches or works here says when and where they are free, cut into equal
+-- turns, and someone takes one. That a turn is taken is seen by all; by whom, and to talk about
+-- what, is between the two.
+create table hours (
+  id          uuid primary key default uuidv7(),
+  owner       uuid not null references people on delete cascade default app.me(),
+  place       text not null check (char_length(place) between 2 and 120),
+  words       text not null default '' check (char_length(words) <= 300),
+  starts_at   timestamptz not null,
+  ends_at     timestamptz not null,
+  minutes     smallint not null check (minutes in (10, 15, 20, 30, 45, 60)),
+  off_at      timestamptz,
+  check (ends_at > starts_at and ends_at <= starts_at + interval '8 hours'),
+  check (extract(epoch from ends_at - starts_at)::int % (minutes * 60) = 0)
+);
+create index hours_owner on hours (owner, starts_at) where off_at is null;
+
+create table turns (
+  hour        uuid not null references hours on delete cascade,
+  n           smallint not null check (n >= 0),
+  person      uuid not null references people on delete cascade default app.me(),
+  words       text not null default '' check (char_length(words) <= 300),
+  primary key (hour, n),
+  unique (hour, person)
+);
+create index turns_person on turns (person);
+
+create function app.teaches() returns boolean
+  language sql stable security definer set search_path = public, pg_temp as
+  $$ select exists (select from people where id = app.me() and state = 'active' and role in ('professor', 'assistant', 'staff')) $$;
+create function app.keeps(h uuid) returns boolean
+  language sql stable security definer set search_path = public, pg_temp as
+  $$ select exists (select from hours where id = h and owner = app.me()) $$;
+create function app.turns_in(h hours) returns int
+  language sql immutable as $$ select extract(epoch from h.ends_at - h.starts_at)::int / (h.minutes * 60) $$;
+create function app.turn_at(h hours, n int) returns timestamptz
+  language sql immutable as $$ select h.starts_at + n * h.minutes * interval '1 minute' $$;
+create function app.taken(h uuid) returns int[]
+  language sql stable security definer set search_path = public, pg_temp as
+  $$ select coalesce(array_agg(t.n::int), '{}') from turns t join hours o on o.id = t.hour where t.hour = h and app.seen(o.owner) $$;
+
+alter table hours enable row level security;
+alter table turns enable row level security;
+
+grant select, insert (id, place, words, starts_at, ends_at, minutes), update (off_at) on hours to sutna_app;
+create policy see on hours for select to sutna_app using (app.seen(owner));
+create policy offer on hours for insert to sutna_app with check (owner = app.me() and app.teaches());
+create policy run on hours for update to sutna_app using (owner = app.me()) with check (owner = app.me());
+
+grant select, insert (hour, n, words), delete on turns to sutna_app;
+create policy see on turns for select to sutna_app using (person = app.me() or app.keeps(hour));
+create policy take on turns for insert to sutna_app with check (
+  person = app.me() and app.active() and not app.keeps(hour)
+  and exists (select from hours h where h.id = hour and h.off_at is null and n < app.turns_in(h) and app.turn_at(h, n) > now()));
+create policy leave on turns for delete to sutna_app using (person = app.me() or app.keeps(hour));

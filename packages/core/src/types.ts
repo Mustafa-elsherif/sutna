@@ -27,6 +27,8 @@ export type NoticeKind =
   | "ride-in"
   | "ride-no"
   | "ride-off"
+  | "hours-taken"
+  | "hours-off"
   | "moment-love"
   | "letter-open"
   | "removed";
@@ -213,6 +215,23 @@ export interface Ride {
   riders: (Card & { state: "asked" | "in" | "no"; words: string })[];
 }
 
+/** Office hours of someone who teaches or works here, cut into equal turns. */
+export interface Hours {
+  id: string;
+  owner: Card;
+  mine: boolean;
+  place: string;
+  words: string;
+  starts_at: string;
+  ends_at: string;
+  minutes: number;
+  off: boolean;
+  /** Which turn is mine, counted from 0. */
+  my_turn: number | null;
+  /** `by` is told only to the one who keeps the hours. */
+  turns: { at: string; taken: boolean; by: (Card & { words: string }) | null }[];
+}
+
 export interface Moment {
   id: string;
   class_of: number;
@@ -292,6 +311,8 @@ export interface Report {
 export interface Day {
   events: CampusEvent[];
   rides: { to: number; from: number };
+  /** Hours that I keep, or have a turn in. */
+  hours: Hours[];
   letters: Letter[];
   before: Moment[];
 }

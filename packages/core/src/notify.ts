@@ -106,6 +106,7 @@ export const pathOf = (n: Pick<Outgoing, "post" | "room" | "event" | "ride" | "k
   if (n.post) return `/post/${n.post}`;
   if (n.event) return `/events/${n.event}`;
   if (n.ride) return "/campus/rides";
+  if (n.kind.startsWith("hours")) return "/campus/hours";
   if (n.room) return `/rooms/${n.room}`;
   return "/notices";
 };
@@ -130,6 +131,8 @@ const SENTENCES: Record<NoticeKind, { ar: string; en: string }> = {
   "ride-in": { ar: "{who} حجزلك مكان: {words}", en: "{who} saved you a seat: {words}" },
   "ride-no": { ar: "المشوار اكتمل: {words}", en: "The ride is full: {words}" },
   "ride-off": { ar: "المشوار اتلغى: {words}", en: "The ride is off: {words}" },
+  "hours-taken": { ar: "{who} حجز معاد معاك: {words}", en: "{who} took a turn in your office hours: {words}" },
+  "hours-off": { ar: "{who} لغى معاد كان معاك: {words}", en: "{who} called off a turn you had: {words}" },
   "moment-love": { ar: "{who} حب ذكرى ضفتها", en: "{who} loved a memory you added" },
   "letter-open": { ar: "رسالة من زمان اتفتحت: {words}", en: "A letter from the past has opened: {words}" },
   removed: { ar: "المشرفين شالوا حاجة كتبتها: {words}", en: "The moderators removed something you wrote: {words}" },

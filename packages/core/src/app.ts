@@ -8,6 +8,7 @@ import { campus } from "./routes/campus.ts";
 import { chats } from "./routes/chats.ts";
 import { desk } from "./routes/desk.ts";
 import { COOKIE, door, leave, whoHolds } from "./routes/door.ts";
+import { officeHours } from "./routes/hours.ts";
 import { memories } from "./routes/memories.ts";
 import { notices } from "./routes/notices.ts";
 import { people } from "./routes/people.ts";
@@ -120,6 +121,7 @@ export function createSutna(host: Host): Hono<Env> {
   posts(api, does);
   rooms(api, does);
   campus(api, does);
+  officeHours(api, does);
   memories(api, does);
   chats(api, does);
   notices(api, does);

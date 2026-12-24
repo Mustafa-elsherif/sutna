@@ -131,6 +131,21 @@ create function app.ride(which uuid) returns jsonb language sql stable as $$
   from rides r where r.id = which
 $$;
 
+-- Who took a turn, and about what, is given only to the one who keeps the hours.
+create function app.hours(h hours) returns jsonb language sql stable as $$
+  select jsonb_build_object(
+    'id', h.id, 'owner', app.card(h.owner), 'mine', h.owner = app.me(),
+    'place', h.place, 'words', h.words, 'starts_at', h.starts_at, 'ends_at', h.ends_at, 'minutes', h.minutes,
+    'off', h.off_at is not null,
+    'my_turn', (select t.n from turns t where t.hour = h.id and t.person = app.me()),
+    'turns', (
+      select jsonb_agg(jsonb_build_object(
+        'at', app.turn_at(h, n), 'taken', n = any (x.taken),
+        'by', (select app.card(t.person) || jsonb_build_object('words', t.words)
+               from turns t where t.hour = h.id and t.n = s.n and h.owner = app.me())) order by n)
+      from generate_series(0, app.turns_in(h) - 1) s(n), (select app.taken(h.id) as taken) x))
+$$;
+
 create function app.moment(m moments) returns jsonb language sql stable as $$
   select jsonb_build_object(
     'id', m.id, 'class_of', m.class_of, 'taken_on', m.taken_on, 'words', m.words,

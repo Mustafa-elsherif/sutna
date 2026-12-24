@@ -29,6 +29,8 @@ create function app.take_out() returns jsonb
     'events', (select jsonb_agg(to_jsonb(x) || jsonb_build_object('title', e.title)) from guests x join events e on e.id = x.event where person = app.me()),
     'rides_offered', (select jsonb_agg(to_jsonb(x)) from rides x where driver = app.me()),
     'rides_asked', (select jsonb_agg(to_jsonb(x)) from riders x where person = app.me()),
+    'hours', (select jsonb_agg(to_jsonb(x)) from hours x where owner = app.me()),
+    'turns', (select jsonb_agg(to_jsonb(x)) from turns x where person = app.me()),
     'moments', (select jsonb_agg(to_jsonb(x)) from moments x where adder = app.me()),
     'letters', (select jsonb_agg(to_jsonb(x) || jsonb_build_object('words', case when opens_on <= current_date then w.words else 'sealed' end))
                 from letters x join letter_words w on w.letter = x.id where author = app.me()),
@@ -70,6 +72,7 @@ begin
     'moments', (select count(*) from moments where removed_at is null),
     'guests', (select count(*) from guests where came_at is not null),
     'rides', (select coalesce(sum(taken), 0) from rides where off_at is null),
+    'turns', (select count(*) from turns),
     'weeks', (
       select jsonb_agg(jsonb_build_object('week', w::date,
         'posts', (select count(*) from posts where id >= app.since(w) and id < app.since(w + interval '7 days')),

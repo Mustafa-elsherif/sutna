@@ -200,6 +200,7 @@ create function app.sweep() returns void language sql security definer set searc
   delete from posts where removed_at < now() - interval '90 days';
   delete from remarks where removed_at < now() - interval '90 days';
   delete from rides where leaves_at < now() - interval '30 days';
+  delete from hours where ends_at < now() - interval '30 days';
   delete from notices where uuid_extract_timestamp(id) < now() - interval '120 days';
   delete from reports where state <> 'open' and judged_at < now() - interval '1 year';
 $$;

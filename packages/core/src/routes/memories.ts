@@ -3,7 +3,7 @@ import { z } from "zod";
 import { byId, classYear, day, type Doing, type Env, id, nothingMore, one, text, tint } from "../kit.ts";
 import { nothing, part } from "../db.ts";
 import { tell } from "../notify.ts";
-import type { CampusEvent, Day, Letter, Moment, Page } from "../types.ts";
+import type { CampusEvent, Day, Hours, Letter, Moment, Page } from "../types.ts";
 
 export function memories(app: Hono<Env>, doing: Doing): void {
   app.get(
@@ -138,6 +138,11 @@ export function memories(app: Hono<Env>, doing: Doing): void {
           select count(*) filter (where way = 'to')::int as "to", count(*) filter (where way = 'from')::int as "from"
           from rides where off_at is null and leaves_at > now() and leaves_at < current_date + 2 and taken < seats`,
       );
+      const hours = await sql<{ item: Hours }>`
+        select app.hours(h) as item from hours h
+        where h.off_at is null and h.ends_at > now() and h.starts_at < current_date + 2
+          and exists (select from turns t where t.hour = h.id and (t.person = app.me() or h.owner = app.me()))
+        order by h.starts_at limit 4`;
       const letters = await sql<{ item: Letter }>`
         select app.letter(l) as item from letters l
         where l.opens_on between current_date - 2 and current_date and (l.class_of = ${who.class_of}::int or l.author = app.me())
@@ -148,7 +153,13 @@ export function memories(app: Hono<Env>, doing: Doing): void {
           where to_char(taken_on, 'MM-DD') = to_char(current_date, 'MM-DD') and taken_on < current_date - 300
           order by class_of = ${who.class_of}::int desc nulls last, loves desc limit 6
         ) m`;
-      return { events: events.map((r) => r.item), rides, letters: letters.map((r) => r.item), before: before.map((r) => r.item) };
+      return {
+        events: events.map((r) => r.item),
+        rides,
+        hours: hours.map((r) => r.item),
+        letters: letters.map((r) => r.item),
+        before: before.map((r) => r.item),
+      };
     }),
   );
 }
