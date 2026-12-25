@@ -1,4 +1,4 @@
-import type { NoticeKind } from "@sutna/core/types";
+import type { Card, NoticeKind, Whom } from "@sutna/core/types";
 import { type ReactNode, useEffect, useState } from "react";
 import { Link } from "wouter";
 import { ask, reach, stale, tellTrouble, useAsk, useDo } from "../lib/api.ts";
@@ -10,12 +10,13 @@ import { type Language, languageNow, say, speak } from "../lib/say.ts";
 import { download } from "../lib/share.ts";
 import { ago } from "../lib/time.ts";
 import { redraw } from "../lib/redraw.ts";
-import { PersonRow } from "../parts/person.tsx";
+import { PeoplePicker, PersonRow } from "../parts/person.tsx";
 import { Empty, Spin, Switch } from "../ui/bits.tsx";
 import { Icon, type IconName } from "../ui/icon.tsx";
 import { Radios } from "../ui/radios.tsx";
 import { toast } from "../ui/toast.tsx";
 import { Top } from "../ui/top.tsx";
+import { Tokens } from "./edit.tsx";
 
 const Way = ({ to, icon, title, children }: { to: string; icon: IconName; title: string; children?: ReactNode }) => (
   <Link href={to} className="way">
@@ -34,6 +35,10 @@ export function Settings({ part }: { part?: string }) {
       return <NoticeSettings />;
     case "privacy":
       return <Privacy />;
+    case "data":
+      return <Data />;
+    case "close":
+      return <CloseFriends />;
     case "sessions":
       return <Sessions />;
     case "blocked":
@@ -98,8 +103,12 @@ function All() {
         <Way to="/settings/notices" icon="bell" title={say("الإشعارات", "Notifications")}>
           {say("ما يصلك وما لا يصلك", "Choose what you're notified about")}
         </Way>
-        <Way to="/settings/privacy" icon="fingerprint" title={say("الخصوصية وبياناتك", "Privacy and data")}>
-          {say("من يرى ماذا، ونسخة من كل بياناتك", "Visibility, data export and account deletion")}
+        <Way to="/settings/privacy" icon="lock-simple" title={say("الخصوصية والأمان", "Privacy and safety")}>
+          {say("من يراك، ومن يراسلك ويعلّق عندك", "Who can see you, message you and comment")}
+        </Way>
+        <Way to="/settings/close" icon="star" title={say("الأصدقاء المقربون", "Close friends")} />
+        <Way to="/settings/data" icon="fingerprint" title={say("بياناتك", "Your data")}>
+          {say("ما نحفظه، ونسخة منه، وحذف الحساب", "What is kept, a copy of it, and account deletion")}
         </Way>
         <Way to="/settings/sessions" icon="device-mobile" title={say("الأجهزة المسجَّل دخولها", "Active sessions")} />
         <Way to="/settings/blocked" icon="prohibit" title={say("المحظورون", "Blocked accounts")} />
@@ -120,11 +129,11 @@ const GROUPS: [string, string, NoticeKind[]][] = [
   ["التفاعل مع منشوراتي", "Reactions to my posts", ["cheer", "remark-cheer", "moment-love"]],
   ["تعليقات وردود", "Comments and replies", ["remark", "reply", "answer"]],
   ["الإشارات والشكر", "Mentions and thanks", ["mention", "thanks"]],
-  ["متابعون جدد", "New followers", ["follow"]],
+  ["المتابعة وطلباتها", "Followers and requests", ["follow", "follow-ask", "follow-yes"]],
+  ["الإعجاب بقصصي", "Likes on my stories", ["story-love"]],
   ["إعلانات المجموعات", "Group announcements", ["room-post"]],
   ["دعوات وطلبات المجموعات", "Group invitations and requests", ["room-invited", "room-asked", "room-in"]],
   ["فعاليات جديدة", "New events", ["event-new"]],
-  ["رسائل من الماضي", "Letters from the past", ["letter-open"]],
 ];
 
 function NoticeSettings() {
@@ -180,17 +189,164 @@ function NoticeSettings() {
           <Switch key={en} label={say(ar, en)} on={kinds.some((k) => !quiet.has(k))} set={(on) => turn(kinds, on)} />
         ))}
         <p className="dim small">
-          {say(
-            "إلغاء فعالية أو مشوار سجّلت فيه يصلك دائمًا.",
-            "You'll always be notified when an event or ride you joined is cancelled.",
-          )}
+          {say("إلغاء فعالية تنوي حضورها يصلك دائمًا.", "You'll always be notified when an event you're going to is cancelled.")}
         </p>
       </section>
     </>
   );
 }
 
+const WHOM: { value: Whom; ar: string; en: string }[] = [
+  { value: "everyone", ar: "كل أفراد الجامعة", en: "Everyone at the university" },
+  { value: "followed", ar: "من أتابعهم فقط", en: "Only people I follow" },
+  { value: "nobody", ar: "لا أحد", en: "No one" },
+];
+
+/** Who may reach a person, and how. Each change is kept at once. */
 function Privacy() {
+  const me = useMe();
+  const [now, setNow] = useState({
+    private: me.private,
+    receipts: me.receipts,
+    may_message: me.may_message,
+    may_remark: me.may_remark,
+    may_mention: me.may_mention,
+    unwelcome: me.unwelcome,
+  });
+  const save = useDo((change: Partial<typeof now>) => ask("PATCH", "/me", change), { done: () => stale("/me", "/people") });
+  const set = (change: Partial<typeof now>) => {
+    setNow((n) => ({ ...n, ...change }));
+    save.mutate(change);
+  };
+  const choose = (key: "may_message" | "may_remark" | "may_mention", icon: IconName, title: string, help: string) => (
+    <label className="choose">
+      <Icon name={icon} />
+      <span className="grow">
+        <span className="strong">{title}</span>
+        <small className="dim small">{help}</small>
+      </span>
+      <select value={now[key]} onChange={(e) => set({ [key]: e.target.value as Whom })}>
+        {WHOM.map((w) => (
+          <option key={w.value} value={w.value}>
+            {say(w.ar, w.en)}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+  return (
+    <>
+      <Top title={say("الخصوصية والأمان", "Privacy and safety")} />
+      <section className="block">
+        <Switch
+          label={say("حساب خاص", "Private account")}
+          help={say(
+            "لا يرى منشوراتك وقصصك إلا من تقبل متابعته. تبقى منشورات المجموعات لأعضائها.",
+            "Only followers you approve see your posts and stories. Group posts stay visible to their members.",
+          )}
+          on={now.private}
+          set={(on) => set({ private: on })}
+        />
+        <Switch
+          label={say("إظهار قراءة الرسائل", "Read receipts")}
+          help={say("يعرف من يراسلك أنك قرأت رسالته", "People you talk to can see when you've read their messages")}
+          on={now.receipts}
+          set={(on) => set({ receipts: on })}
+        />
+      </section>
+      <section className="block">
+        <h2>{say("من يصل إليك", "Who can reach you")}</h2>
+        {choose(
+          "may_message",
+          "chat-circle-dots",
+          say("بدء محادثة معك", "Message you first"),
+          say(
+            "من لا تتابعه يرسل رسالة نصية واحدة حتى تقبل",
+            "Someone you don't follow can send one text message until you accept",
+          ),
+        )}
+        {choose(
+          "may_remark",
+          "chat-circle",
+          say("التعليق على منشوراتك", "Comment on your posts"),
+          say("ويمكنك دائمًا إزالة أي تعليق من منشورك", "You can always remove any comment from your post"),
+        )}
+        {choose(
+          "may_mention",
+          "hash",
+          say("الإشارة إليك", "Mention you"),
+          say("من غيرهم لا يصلك منه إشعار", "Others won't trigger a notification"),
+        )}
+      </section>
+      <section className="block stack">
+        <h2>{say("كلمات لا أريدها في التعليقات", "Words I don't want in comments")}</h2>
+        <p className="dim small">
+          {say(
+            "الشتائم والتهديد ممنوعة في صوتنا كله. أضف هنا ما يضايقك أنت، ولن يُقبل تعليق يتضمنه عندك. لا يرى القائمة أحد غيرك.",
+            "Insults and threats are already blocked everywhere. Add words that bother you, and comments containing them won't be accepted on your posts. Only you can see this list.",
+          )}
+        </p>
+        <Tokens
+          of={now.unwelcome}
+          set={(to) => set({ unwelcome: to })}
+          most={60}
+          label={say("كلمة", "Word")}
+          placeholder={say("اكتب كلمة ثم اضغط Enter", "Type a word and press Enter")}
+        />
+      </section>
+      <section className="block way-list">
+        <Way to="/settings/close" icon="star" title={say("الأصدقاء المقربون", "Close friends")} />
+        <Way to="/settings/blocked" icon="prohibit" title={say("المحظورون", "Blocked accounts")} />
+        <Way to="/about" icon="shield-check" title={say("ميثاق صوتنا", "Community guidelines")} />
+      </section>
+    </>
+  );
+}
+
+/** The few that a story may be kept to. Nobody is told. */
+function CloseFriends() {
+  const { data } = useAsk<Card[]>("/me/close");
+  const [adding, setAdding] = useState<Card[]>([]);
+  const change = useDo(({ id, on }: { id: string; on: boolean }) => ask(on ? "PUT" : "DELETE", `/people/${id}/close`), {
+    done: () => stale("/me/close", "/people/"),
+  });
+  return (
+    <>
+      <Top title={say("الأصدقاء المقربون", "Close friends")} />
+      <section className="block stack">
+        <p className="dim small">
+          {say(
+            "انشر قصة لهم وحدهم. لا يعرف أحد أنه في القائمة أو أُزيل منها.",
+            "Share stories with just them. No one is told they were added or removed.",
+          )}
+        </p>
+        {!data && <Spin />}
+        {data?.map((c) => (
+          <PersonRow
+            of={c}
+            key={c.id}
+            end={
+              <button type="button" className="btn little" onClick={() => change.mutate({ id: c.id, on: false })}>
+                {say("إزالة", "Remove")}
+              </button>
+            }
+          />
+        ))}
+        <h2>{say("إضافة", "Add")}</h2>
+        <PeoplePicker
+          chosen={adding}
+          set={(to) => {
+            const fresh = to.find((c) => !data?.some((d) => d.id === c.id));
+            setAdding([]);
+            if (fresh) change.mutate({ id: fresh.id, on: true });
+          }}
+        />
+      </section>
+    </>
+  );
+}
+
+function Data() {
   const [busy, setBusy] = useState(false);
   const take = async () => {
     setBusy(true);
@@ -208,16 +364,20 @@ function Privacy() {
       "كلمة مرورك لدى مايكروسوفت والجامعة، ولا يطّلع عليها صوتنا.",
       "Your password stays with Microsoft and the university. Sutna never sees it.",
     ],
-    ["envelope-simple", "بريدك الجامعي لا يظهر لأحد من المستخدمين.", "Your university email is never shown to other members."],
+    [
+      "envelope-simple",
+      "بريدك الجامعي لا يظهر لأي عضو. يراه المشرفون وحدهم للتحقق من هوية صاحب الحساب، ويُدوَّن اطلاعهم في السجل.",
+      "Members never see your university email. Only moderators can, to know who is behind an account, and it is recorded when they look.",
+    ],
     [
       "map-pin",
       "نزيل من كل صورة ترفعها بيانات الموقع والهاتف.",
       "Location and device details are removed from every photo you upload.",
     ],
     [
-      "eye-slash",
-      "يبقى السؤال دون اسم إلا عند وقوع أذى واتفاق مشرفَين اثنين، ويُدوَّن ذلك باسميهما.",
-      "Anonymous questions stay anonymous. An identity is revealed only in cases of harm, with two moderators' approval, and it is always logged.",
+      "shield-check",
+      "ما يُمنع قبل إرساله لا يُحفظ في أي مكان. يُحفظ عدد المرات فقط، ليعرف المشرفون من يكرر الإساءة.",
+      "Text that is stopped before sending is never stored. Only the number of attempts is kept, so moderators can spot repeated abuse.",
     ],
     [
       "chat-circle-dots",
@@ -233,7 +393,7 @@ function Privacy() {
   ];
   return (
     <>
-      <Top title={say("الخصوصية وبياناتك", "Privacy and data")} />
+      <Top title={say("بياناتك", "Your data")} />
       <section className="block stack">
         {FACTS.map(([icon, ar, en]) => (
           <p className="row start" key={en}>
@@ -243,7 +403,7 @@ function Privacy() {
         ))}
       </section>
       <section className="block stack">
-        <h2>{say("بياناتك ملك لك", "Your data")}</h2>
+        <h2>{say("بياناتك ملك لك", "It belongs to you")}</h2>
         <button type="button" className="btn wide" onClick={() => void take()} disabled={busy}>
           <Icon name="download-simple" />
           {say("تنزيل نسخة من كل بياناتك", "Download your data")}
@@ -343,8 +503,8 @@ function LeaveSutna() {
       >
         <p>
           {say(
-            "يُحذف فورًا: صفحتك ومنشوراتك وتعليقاتك وأسئلتك التي دون اسم، وكل صورة رفعتها، بما فيها صور كتاب الدفعة.",
-            "Deleted immediately: your profile, posts, comments, anonymous questions and every photo you uploaded, including class book photos.",
+            "يُحذف فورًا: صفحتك ومنشوراتك وتعليقاتك وقصصك، وكل صورة رفعتها، بما فيها صور كتاب الدفعة.",
+            "Deleted immediately: your profile, posts, comments, stories and every photo you uploaded, including class book photos.",
           )}
         </p>
         <p>

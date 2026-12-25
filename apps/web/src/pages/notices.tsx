@@ -1,9 +1,10 @@
 import type { Card, Notice, NoticeKind } from "@sutna/core/types";
 import { useEffect } from "react";
 import { Link } from "wouter";
-import { ask, stale, usePages } from "../lib/api.ts";
+import { ask, stale, useAsk, useDo, usePages } from "../lib/api.ts";
 import { say } from "../lib/say.ts";
 import { ago, daysAway } from "../lib/time.ts";
+import { PersonRow } from "../parts/person.tsx";
 import { Avatar } from "../ui/avatar.tsx";
 import { Bones, Empty, More, Trouble } from "../ui/bits.tsx";
 import { Icon, type IconName } from "../ui/icon.tsx";
@@ -17,22 +18,17 @@ const MARKS: Record<NoticeKind, { icon: IconName; tint: string }> = {
   mention: { icon: "hash", tint: "purple" },
   answer: { icon: "check", tint: "teal" },
   follow: { icon: "user-plus", tint: "teal" },
+  "follow-ask": { icon: "user-plus", tint: "purple" },
+  "follow-yes": { icon: "user-check", tint: "teal" },
+  "story-love": { icon: "heart", tint: "coral" },
   thanks: { icon: "star", tint: "coral" },
   "room-asked": { icon: "door", tint: "purple" },
   "room-in": { icon: "door", tint: "teal" },
   "room-invited": { icon: "users-three", tint: "purple" },
   "room-post": { icon: "megaphone-simple", tint: "coral" },
   "event-new": { icon: "calendar-dots", tint: "coral" },
-  "event-in": { icon: "ticket", tint: "teal" },
   "event-off": { icon: "calendar-dots", tint: "coral" },
-  "ride-asked": { icon: "car-profile", tint: "purple" },
-  "ride-in": { icon: "car-profile", tint: "teal" },
-  "ride-no": { icon: "car-profile", tint: "coral" },
-  "ride-off": { icon: "car-profile", tint: "coral" },
-  "hours-taken": { icon: "clock", tint: "purple" },
-  "hours-off": { icon: "clock", tint: "coral" },
   "moment-love": { icon: "heart", tint: "coral" },
-  "letter-open": { icon: "envelope-simple-open", tint: "teal" },
   removed: { icon: "shield-check", tint: "coral" },
 };
 
@@ -59,9 +55,15 @@ function sentence(n: Notice): [string, string] {
     case "mention":
       return [who(n.actor, 0), say(`ذكرك${quote}`, `mentioned you${quote}`)];
     case "answer":
-      return ["", say(`اختير تعليقك إجابةً للسؤال${quote}`, `Your comment was marked as the answer${quote}`)];
+      return [who(n.actor, 0), say(`اختار تعليقك إجابةً لسؤاله${quote}`, `marked your comment as the answer${quote}`)];
     case "follow":
       return [who(n.actor, n.others), say(some ? "يتابعونك" : "يتابعك", some ? "follow you" : "follows you")];
+    case "follow-ask":
+      return [who(n.actor, 0), say("يطلب متابعتك", "asked to follow you")];
+    case "follow-yes":
+      return [who(n.actor, 0), say("قبل طلب متابعتك", "accepted your follow request")];
+    case "story-love":
+      return [who(n.actor, n.others), say(`${some ? "أعجبتهم" : "أعجبته"} قصتك`, "liked your story")];
     case "thanks":
       return [who(n.actor, 0), say(`شكرك${quote}`, `recommended you${quote}`)];
     case "room-asked":
@@ -77,26 +79,10 @@ function sentence(n: Notice): [string, string] {
       return [who(n.actor, 0), say(`نشر إعلانًا${quote}`, `announced${quote}`)];
     case "event-new":
       return ["", say(`فعالية جديدة${quote}`, `New event${quote}`)];
-    case "event-in":
-      return ["", say(`توفر لك مقعد في ${n.words}`, `You got a seat: ${n.words}`)];
     case "event-off":
       return ["", say(`أُلغيت الفعالية${quote}`, `Event cancelled${quote}`)];
-    case "ride-asked":
-      return [who(n.actor, 0), say(`يطلب مقعدًا في مشوارك (${n.words})`, `requested a seat in your ride (${n.words})`)];
-    case "ride-in":
-      return [who(n.actor, 0), say(`حجز لك مقعدًا في مشوار ${n.words}`, `confirmed your seat (${n.words})`)];
-    case "ride-no":
-      return ["", say(`لا يوجد مقعد في مشوار ${n.words}`, `No seat available (${n.words})`)];
-    case "ride-off":
-      return ["", say(`أُلغي مشوار ${n.words}`, `The ride was cancelled (${n.words})`)];
-    case "hours-taken":
-      return [who(n.actor, 0), say(`حجز موعدًا في ساعاتك المكتبية${quote}`, `booked a slot in your office hours${quote}`)];
-    case "hours-off":
-      return [who(n.actor, 0), say(`ألغى موعدًا كان معك${quote}`, `cancelled your booking${quote}`)];
     case "moment-love":
       return [who(n.actor, n.others), say(`${some ? "أعجبتهم" : "أعجبته"} ذكرى أضفتها`, "loved your photo")];
-    case "letter-open":
-      return ["", say(`فُتحت اليوم رسالة${quote}`, `A letter opened today${quote}`)];
     case "removed":
       return ["", say(`أزال المشرفون محتوى كتبته${quote}`, `Moderators removed your content${quote}`)];
   }
@@ -105,10 +91,8 @@ function sentence(n: Notice): [string, string] {
 const pathOf = (n: Notice): string => {
   if (n.post) return `/post/${n.post}`;
   if (n.event) return `/events/${n.event}`;
-  if (n.ride) return "/campus/rides";
-  if (n.kind.startsWith("hours")) return "/campus/hours";
   if (n.room) return `/rooms/${n.room}`;
-  if (n.kind === "letter-open" || n.kind === "moment-love") return "/memories";
+  if (n.kind === "moment-love") return "/memories";
   if (n.kind === "removed") return "/about";
   return n.actor ? `/people/${n.actor.id}` : "/";
 };
@@ -136,6 +120,7 @@ export function Notices() {
           </Link>
         }
       />
+      <FollowAsks />
       {isPending && <Bones />}
       {error && <Trouble of={error} again={() => void refetch()} />}
       {today.length > 0 && <h2 className="part">{say("اليوم", "Today")}</h2>}
@@ -153,6 +138,36 @@ export function Notices() {
       )}
       <More when={hasNextPage} load={() => void fetchNextPage()} busy={isFetchingNextPage} />
     </>
+  );
+}
+
+/** Those who ask to follow a private account. */
+function FollowAsks() {
+  const { data } = useAsk<Card[]>("/me/follow-asks");
+  const answer = useDo(({ id, yes }: { id: string; yes: boolean }) => ask("PUT", `/me/follow-asks/${id}`, { yes }), {
+    done: () => stale("/me/follow-asks", "/counts", "/people"),
+  });
+  if (!data || data.length === 0) return null;
+  return (
+    <section className="block">
+      <h2>{say("طلبات المتابعة", "Follow requests")}</h2>
+      {data.map((c) => (
+        <PersonRow
+          of={c}
+          key={c.id}
+          end={
+            <>
+              <button type="button" className="btn main little" onClick={() => answer.mutate({ id: c.id, yes: true })}>
+                {say("قبول", "Confirm")}
+              </button>
+              <button type="button" className="btn little" onClick={() => answer.mutate({ id: c.id, yes: false })}>
+                {say("رفض", "Delete")}
+              </button>
+            </>
+          }
+        />
+      ))}
+    </section>
   );
 }
 
