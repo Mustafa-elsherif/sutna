@@ -12,15 +12,17 @@ const chatsWhere = async (sql: Sql, only?: string) =>
     await sql<{ item: ChatCard }>`
       select jsonb_build_object(
         'id', c.id, 'title', c.title, 'known', t.known, 'hushed', t.hushed, 'open', app.chat_open(c.id),
+        'waits', c.pair is not null and exists (select from messages w where w.chat = c.id and w.author = app.me())
+                 and app.not_yet(c.id),
         'people', coalesce((select jsonb_agg(app.card(o.person) order by o.since)
                             from talkers o where o.chat = c.id and o.person <> app.me() and app.seen(o.person)), '[]'),
-        'last', (select jsonb_build_object('words', m.words, 'at', m.at, 'mine', coalesce(m.author = app.me(), false), 'picture', m.picture is not null)
+        'last', (select jsonb_build_object('words', m.words, 'at', m.at, 'mine', coalesce(m.author = app.me(), false), 'picture', m.picture is not null, 'post', m.post is not null)
                  from messages m where m.chat = c.id order by m.id desc limit 1),
         'unread', (select count(*) from (
                      select from messages m where m.chat = c.id and m.at > t.read_at and m.author is distinct from app.me() limit 100) u)
       ) as item
       from talkers t join chats c on c.id = t.chat
-      where t.person = app.me() ${only ? part`and c.id = ${only}` : part`and (c.title is not null or exists (select from messages m where m.chat = c.id))`}
+      where t.person = app.me() ${only ? part`and c.id = ${only}` : part`and not app.declined(c.id) and (c.title is not null or exists (select from messages m where m.chat = c.id))`}
       order by c.last_at desc limit 200`
   ).map((r) => r.item);
 
@@ -44,7 +46,15 @@ async function ring(a: Act<unknown>, chat: string, message: Message): Promise<vo
     if (host.live.isHere(t.person)) continue;
     await push(host, t.pushes, {
       title: t.title ? `${t.actor} · ${t.title}` : t.actor,
-      body: message.words ? readable(message.words) : t.language === "ar" ? "أرسل صورة" : "Sent a photo",
+      body: message.words
+        ? readable(message.words)
+        : message.post
+          ? t.language === "ar"
+            ? "أرسل منشورًا"
+            : "Shared a post"
+          : t.language === "ar"
+            ? "أرسل صورة"
+            : "Sent a photo",
       path: `/messages/${chat}`,
       tag: `chat ${chat}`,
     });
@@ -72,7 +82,7 @@ export function chats(app: Hono<Env>, doing: Doing): void {
     doing("read", byId, async ({ sql, input }) => {
       const chat = one(await chatsWhere(sql, input.id));
       const read = await sql<{ person: string; at: string }>`
-        select person, read_at as at from talkers where chat = ${input.id} and person <> app.me() and read_at > '-infinity' and known`;
+        select person, read_at as at from talkers where chat = ${input.id} and person <> app.me() and read_at > '-infinity' and known and app.shows_reading(person)`;
       return { ...chat, read };
     }),
   );
@@ -130,14 +140,22 @@ export function chats(app: Hono<Env>, doing: Doing): void {
     "/chats/:id/messages",
     doing(
       "message",
-      z.object({ id, words: said(0, 4000, { long: true, contact: true }).default(""), picture: id.nullable().default(null) }),
+      z.object({
+        id,
+        words: said(0, 4000, { long: true, contact: true }).default(""),
+        picture: id.nullable().default(null),
+        post: id.optional(),
+        story: id.optional(),
+        answers: id.optional(),
+      }),
       async (a) => {
         const { sql, input, host } = a;
-        if (!input.words && !input.picture) throw new Refusal(400, "nothing-written");
+        if (!input.words && !input.picture && !input.post) throw new Refusal(400, "nothing-written");
         const { id: made } = one(
           await sql<{
             id: string;
-          }>`insert into messages (chat, words, picture) values (${input.id}, ${input.words}, ${input.picture}) returning id`,
+          }>`insert into messages (chat, words, picture, post, story, answers)
+               values (${input.id}, ${input.words}, ${input.picture}, ${input.post}, ${input.story}, ${input.answers}) returning id`,
         );
         const message = one(
           await sql<{ item: Message }>`select app.message(m) as item from messages m where m.id = ${made}`,
@@ -160,14 +178,29 @@ export function chats(app: Hono<Env>, doing: Doing): void {
     }),
   );
   app.put(
+    "/messages/:id/heart",
+    doing("react", z.object({ id, on: z.boolean() }), async ({ sql, input, host, after }) => {
+      if (input.on) await sql`insert into message_hearts (message) values (${input.id}) on conflict do nothing`;
+      else await sql`delete from message_hearts where message = ${input.id} and person = app.me()`;
+      const { chat } = one(await sql<{ chat: string }>`select chat from messages where id = ${input.id}`);
+      const to = await others(sql, chat);
+      after(() => host.live.tell(to, { kind: "message", chat }));
+    }),
+  );
+  /** A stranger's message that is not wanted. The conversation closes, and they are not told. */
+  app.put(
+    "/chats/:id/declined",
+    doing("react", byId, async ({ sql, input }) => void (await sql`select app.decline_chat(${input.id})`)),
+  );
+  app.put(
     "/chats/:id/read",
     doing("message", byId, async ({ sql, input, host, who, after }) => {
       const { at, known } = one(
         await sql<{ at: string; known: boolean }>`
-          update talkers set read_at = clock_timestamp() where chat = ${input.id} and person = app.me() returning read_at as at, known`,
+          update talkers set read_at = clock_timestamp() where chat = ${input.id} and person = app.me() returning read_at as at, known and app.shows_reading(app.me()) as known`,
       );
-      // Reading a stranger's first message does not tell the stranger that it was read.
-      if (!known) return;
+      // A stranger is not told that their first message was read, and nobody is when one has turned it off.
+      if (!known) return after(() => host.live.tell([who.id], { kind: "counts" }));
       const to = await others(sql, input.id);
       after(() => {
         host.live.tell(to, { kind: "read", chat: input.id, person: who.id, at });

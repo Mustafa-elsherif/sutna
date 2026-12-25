@@ -9,11 +9,7 @@ export interface About {
   remark?: string | null;
   room?: string | null;
   event?: string | null;
-  ride?: string | null;
   words?: string;
-  nameless?: boolean;
-  /** An item whose writer has been told already. */
-  already?: string | undefined;
 }
 
 /** Put a notice before some people, and call them once everything is written. The database leaves
@@ -22,16 +18,8 @@ export async function tell(a: Act<unknown>, whom: string[], kind: NoticeKind, ab
   if (whom.length === 0) return;
   const rows = await a.sql<{ id: string | null }>`
     select app.tell(whom, ${kind}, ${about.post}::uuid, ${about.remark}::uuid, ${about.room}::uuid, ${about.event}::uuid,
-                    ${about.ride}::uuid, ${readable(about.words ?? "")}, ${about.nameless ?? false}) as id
+                    ${readable(about.words ?? "")}) as id
     from unnest(${whom}::uuid[]) whom`;
-  deliverLater(a, rows);
-}
-
-/** The same for whoever wrote a post or a remark, without learning who that is. */
-export async function tellWriter(a: Act<unknown>, kind: NoticeKind, item: string, about: About): Promise<void> {
-  const rows = await a.sql<{ id: string | null }>`
-    select app.tell_writer(${kind}, ${about.post}::uuid, ${about.remark}::uuid, ${item}::uuid,
-                           ${readable(about.words ?? "")}, ${about.nameless ?? false}, ${about.already}::uuid) as id`;
   deliverLater(a, rows);
 }
 
@@ -61,7 +49,6 @@ interface Outgoing {
   post: string | null;
   room: string | null;
   event: string | null;
-  ride: string | null;
   pushes: PushAddress[];
 }
 
@@ -69,7 +56,7 @@ export async function deliver(host: Host, ids: string[]): Promise<void> {
   const notes = await asOwner(
     host.db,
     (sql) => sql<Outgoing>`
-      select n.person, n.kind, a.name as actor, n.words, p.language, n.post, n.room, n.event, n.ride,
+      select n.person, n.kind, a.name as actor, n.words, p.language, n.post, n.room, n.event,
              coalesce((select jsonb_agg(jsonb_build_object('endpoint', u.endpoint, 'keys', u.keys))
                        from pushes u where u.person = n.person), '[]') as pushes
       from notices n join people p on p.id = n.person left join people a on a.id = n.actor
@@ -86,7 +73,7 @@ export async function deliver(host: Host, ids: string[]): Promise<void> {
       title: "Sutna · صوتنا",
       body: sentence(n),
       path: pathOf(n),
-      tag: `${n.kind} ${n.post ?? n.room ?? n.event ?? n.ride ?? ""}`,
+      tag: `${n.kind} ${n.post ?? n.room ?? n.event ?? ""}`,
     });
   }
 }
@@ -102,11 +89,9 @@ export async function push(
   if (gone.length > 0) await asOwner(host.db, (sql) => sql`delete from pushes where endpoint = any(${gone})`);
 }
 
-export const pathOf = (n: Pick<Outgoing, "post" | "room" | "event" | "ride" | "kind">): string => {
+export const pathOf = (n: Pick<Outgoing, "post" | "room" | "event">): string => {
   if (n.post) return `/post/${n.post}`;
   if (n.event) return `/events/${n.event}`;
-  if (n.ride) return "/campus/rides";
-  if (n.kind.startsWith("hours")) return "/campus/hours";
   if (n.room) return `/rooms/${n.room}`;
   return "/notices";
 };
@@ -117,28 +102,23 @@ const SENTENCES: Record<NoticeKind, { ar: string; en: string }> = {
   reply: { ar: "رد عليك {who}: {words}", en: "{who} replied: {words}" },
   "remark-cheer": { ar: "أعجب {who} بتعليقك", en: "{who} liked your comment" },
   mention: { ar: "{who} ذكرك: {words}", en: "{who} mentioned you: {words}" },
-  answer: { ar: "اختير تعليقك إجابةً للسؤال", en: "Your comment was marked as the answer" },
+  answer: { ar: "اختار {who} تعليقك إجابةً لسؤاله", en: "{who} marked your comment as the answer" },
   follow: { ar: "بدأ {who} متابعتك", en: "{who} started following you" },
+  "follow-ask": { ar: "يطلب {who} متابعتك", en: "{who} asked to follow you" },
+  "follow-yes": { ar: "قبل {who} طلب متابعتك", en: "{who} accepted your follow request" },
+  "story-love": { ar: "أعجبت {who} قصتك", en: "{who} liked your story" },
   thanks: { ar: "{who} شكرك: {words}", en: "{who} recommended you: {words}" },
   "room-asked": { ar: "يطلب {who} الانضمام إلى {words}", en: "{who} asks to join {words}" },
   "room-in": { ar: "أصبحت عضوًا في {words}", en: "You joined {words}" },
   "room-invited": { ar: "دعاك {who} إلى {words}", en: "{who} invited you to {words}" },
   "room-post": { ar: "إعلان: {words}", en: "Announcement: {words}" },
   "event-new": { ar: "فعالية جديدة: {words}", en: "New event: {words}" },
-  "event-in": { ar: "توفر لك مقعد في {words}", en: "You got a seat at {words}" },
   "event-off": { ar: "أُلغيت: {words}", en: "Event cancelled: {words}" },
-  "ride-asked": { ar: "يطلب {who} مقعدًا في مشوارك: {words}", en: "{who} requested a seat in your ride: {words}" },
-  "ride-in": { ar: "حجز لك {who} مقعدًا: {words}", en: "{who} confirmed your seat: {words}" },
-  "ride-no": { ar: "المشوار اكتمل: {words}", en: "The ride is full: {words}" },
-  "ride-off": { ar: "أُلغي المشوار: {words}", en: "Ride cancelled: {words}" },
-  "hours-taken": { ar: "حجز {who} موعدًا معك: {words}", en: "{who} booked a slot in your office hours: {words}" },
-  "hours-off": { ar: "ألغى {who} موعدًا كان معك: {words}", en: "{who} cancelled your booking: {words}" },
   "moment-love": { ar: "أعجبت {who} ذكرى أضفتها", en: "{who} loved your photo" },
-  "letter-open": { ar: "فُتحت رسالة من الماضي: {words}", en: "A letter from the past has opened: {words}" },
-  removed: { ar: "المشرفين شالوا حاجة كتبتها: {words}", en: "The moderators removed something you wrote: {words}" },
+  removed: { ar: "أزال المشرفون شيئًا نشرته: {words}", en: "The moderators removed something you posted: {words}" },
 };
 
 export function sentence(n: { kind: NoticeKind; actor: string | null; words: string; language: "ar" | "en" }): string {
-  const who = n.actor ?? (n.language === "ar" ? "حد" : "Someone");
+  const who = n.actor ?? (n.language === "ar" ? "أحد الأعضاء" : "Someone");
   return SENTENCES[n.kind][n.language].replace("{who}", who).replace("{words}", n.words);
 }

@@ -11,6 +11,7 @@ create table talkers (
   chat        uuid not null references chats on delete cascade,
   person      uuid not null references people on delete cascade,
   known       boolean not null default true,  -- false: a first message from someone one does not follow
+  declined    boolean not null default false,  -- it was not wanted, and nothing more can be sent into it
   hushed      boolean not null default false,
   read_at     timestamptz not null default '-infinity',
   since       timestamptz not null default now(),
@@ -24,10 +25,19 @@ create table messages (
   author      uuid references people on delete set null default app.me(),
   words       text not null default '' check (char_length(words) <= 4000),
   picture     uuid references pictures on delete set null,
-  at          timestamptz not null default clock_timestamp(),
-  check (words <> '' or picture is not null)
+  post        uuid references posts on delete set null,  -- one that was passed on
+  story       uuid references stories on delete set null,  -- the one this answers
+  answers     uuid references messages on delete set null,  -- the message this answers
+  at          timestamptz not null default clock_timestamp()
 );
 create index messages_chat on messages (chat, id desc);
+create index messages_author on messages (author, id desc);
+
+create table message_hearts (
+  message     uuid not null references messages on delete cascade,
+  person      uuid not null references people on delete cascade default app.me(),
+  primary key (message, person)
+);
 
 create function app.talks(c uuid) returns boolean
   language sql stable security definer set search_path = public, pg_temp as
@@ -42,27 +52,78 @@ create function app.chat_open(c uuid) returns boolean
   )
 $$;
 
+-- Whether the other one of two has not answered a first message yet.
+create function app.not_yet(c uuid) returns boolean
+  language sql stable security definer set search_path = public, pg_temp as
+  $$ select app.talks(c) and exists (select from talkers where chat = c and person <> app.me() and not known) $$;
+create function app.declined(c uuid) returns boolean
+  language sql stable security definer set search_path = public, pg_temp as
+  $$ select exists (select from talkers where chat = c and person = app.me() and declined) $$;
+create function app.shows_reading(who uuid) returns boolean
+  language sql stable security definer set search_path = public, pg_temp as
+  $$ select coalesce((select receipts from people where id = who), false) $$;
+
 alter table chats enable row level security;
 alter table talkers enable row level security;
 alter table messages enable row level security;
+alter table message_hearts enable row level security;
 
 grant select, update (title) on chats to sutna_app;
 create policy see on chats for select to sutna_app using (app.talks(id));
 create policy name on chats for update to sutna_app using (app.talks(id) and pair is null) with check (pair is null);
 
-grant select, update (known, hushed, read_at), delete on talkers to sutna_app;
+grant select (chat, person, known, hushed, read_at, since), update (known, hushed, read_at), delete on talkers to sutna_app;
 create policy see on talkers for select to sutna_app using (app.talks(chat));
 create policy own on talkers for update to sutna_app using (person = app.me()) with check (person = app.me());
 create policy leave on talkers for delete to sutna_app
   using (person = app.me() and exists (select from chats c where c.id = chat and c.pair is null));
 
-grant select, insert (id, chat, words, picture), delete on messages to sutna_app;
+grant select, insert (id, chat, words, picture, post, story, answers), delete on messages to sutna_app;
 create policy see on messages for select to sutna_app
   using (app.talks(chat) and (author is null or app.seen(author)));
 create policy say on messages for insert to sutna_app with check (
   author = app.me() and app.active() and app.talks(chat) and app.chat_open(chat)
-  and (picture is null or app.my_picture(picture)));
+  and (words <> '' or picture is not null or post is not null)
+  and (picture is null or app.my_picture(picture))
+  and (post is null or exists (select from posts p where p.id = post))
+  and (story is null or exists (select from stories s where s.id = story))
+  and (answers is null or exists (select from messages m where m.id = messages.answers and m.chat = messages.chat)));
 create policy unsay on messages for delete to sutna_app using (author = app.me());
+
+grant select, insert (message), delete on message_hearts to sutna_app;
+create policy see on message_hearts for select to sutna_app using (exists (select from messages m where m.id = message));
+create policy heart on message_hearts for insert to sutna_app
+  with check (person = app.me() and app.active() and exists (select from messages m where m.id = message));
+create policy unheart on message_hearts for delete to sutna_app using (person = app.me());
+
+-- Someone who has not accepted a conversation hears one message, in words: no picture, no link and no
+-- second message until they answer or accept. This is what keeps a stranger from insisting.
+create function app.mind_message() returns trigger language plpgsql security definer set search_path = public, pg_temp as $$
+declare them talkers;
+begin
+  if new.author is distinct from app.me() then return new; end if;
+  perform app.once_is_enough(new.words);
+  select t.* into them from talkers t join chats c on c.id = t.chat
+    where t.chat = new.chat and c.pair is not null and t.person <> app.me() and not t.known;
+  if them is null then return new; end if;
+  if not app.lets_me(them.person, 'message') then raise exception 'not taking messages' using errcode = '55000'; end if;
+  if exists (select from messages where chat = new.chat and author = app.me()) then
+    raise exception 'wait for them' using errcode = '55000';
+  end if;
+  if new.picture is not null or new.words ~* '(https?://|www\.|[a-z0-9-]+\.(com|net|org|me|ly|gg|io)(/|\s|$))' then
+    raise exception 'words first' using errcode = '55000';
+  end if;
+  return new;
+end $$;
+create trigger mind_message before insert on messages for each row execute function app.mind_message();
+
+-- "No, thank you": the conversation closes and the sender is not told.
+create function app.decline_chat(c uuid) returns void
+  language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  update talkers set declined = true, read_at = now() where chat = c and person = app.me() and not known;
+  if not found then raise exception 'nothing to decline' using errcode = 'P0002'; end if;
+end $$;
 
 create function app.open_chat(other uuid) returns uuid
   language plpgsql security definer set search_path = public, pg_temp as $$
@@ -74,7 +135,13 @@ begin
     raise exception 'no' using errcode = '42501';
   end if;
   insert into chats (pair) values (two) on conflict (pair) do nothing returning id into c;
-  if c is null then return (select id from chats where pair = two); end if;
+  if c is null then
+    c := (select id from chats where pair = two);
+    -- Whoever once said no and now writes first has changed their mind.
+    update talkers set declined = false, known = true where chat = c and person = app.me() and declined;
+    return c;
+  end if;
+  if not app.lets_me(other, 'message') then raise exception 'not taking messages' using errcode = '55000'; end if;
   insert into talkers (chat, person, known) values
     (c, app.me(), true),
     (c, other, exists (select from follows where follower = other and followed = app.me()));
@@ -89,7 +156,7 @@ begin
   insert into chats (title) values (named) returning id into c;
   insert into talkers (chat, person, known)
     select c, p.id, p.id = app.me() or exists (select from follows where follower = p.id and followed = app.me())
-    from people p where p.id = any (others || app.me()) and app.seen(p.id);
+    from people p where p.id = any (others || app.me()) and app.seen(p.id) and app.lets_me(p.id, 'message');
   return c;
 end $$;
 
@@ -103,7 +170,7 @@ begin
   end if;
   insert into talkers (chat, person, known)
     select c, p.id, exists (select from follows where follower = p.id and followed = app.me())
-    from people p where p.id = any (others) and app.seen(p.id)
+    from people p where p.id = any (others) and app.seen(p.id) and app.lets_me(p.id, 'message')
     on conflict do nothing;
   get diagnostics n = row_count;
   return n;
@@ -126,7 +193,6 @@ create table notices (
   remark      uuid references remarks on delete cascade,
   room        uuid references rooms on delete cascade,
   event       uuid references events on delete cascade,
-  ride        uuid references rides on delete cascade,
   words       text not null default '',
   seen_at     timestamptz
 );
@@ -148,43 +214,27 @@ create policy own on notices for all to sutna_app using (person = app.me()) with
 grant select, insert (endpoint, keys), delete on pushes to sutna_app;
 create policy own on pushes for all to sutna_app using (person = app.me()) with check (person = app.me());
 
--- The only way to put a notice before someone. It always says who really sent it, or that nobody is
--- to be named, and gives nothing to people who blocked each other or asked not to be told.
+-- The only way to put a notice before someone. It always says who really sent it, and gives nothing to people who blocked each other or asked not to be told.
 create function app.tell(
   whom uuid, what text, p uuid default null, r uuid default null, ro uuid default null,
-  e uuid default null, ri uuid default null, w text default '', nameless boolean default false
+  e uuid default null, w text default ''
 ) returns uuid
   language plpgsql security definer set search_path = public, pg_temp as $$
 declare n uuid;
 begin
   if whom is null or whom = app.me() or app.apart(whom) then return null; end if;
+  if exists (select from mutes where person = whom and muted = app.me()) and what <> 'removed' then return null; end if;
   if exists (select from people where id = whom and (what = any (quiet) or state <> 'active')) then return null; end if;
   -- Taking a cheer back and giving it again is not news.
   if exists (
     select from notices
-    where person = whom and kind = what and actor is not distinct from (case when nameless then null else app.me() end)
+    where person = whom and kind = what and actor = app.me()
       and post is not distinct from p and remark is not distinct from r and room is not distinct from ro
-      and event is not distinct from e and ride is not distinct from ri
-      and what in ('cheer', 'follow', 'join', 'remark-cheer', 'moment-love') and uuid_extract_timestamp(id) > now() - interval '1 day'
+      and event is not distinct from e
+      and what in ('cheer', 'follow', 'follow-ask', 'join', 'remark-cheer', 'moment-love') and uuid_extract_timestamp(id) > now() - interval '1 day'
   ) then return null; end if;
-  insert into notices (person, kind, actor, post, remark, room, event, ride, words)
-    values (whom, what, case when nameless then null else app.me() end, p, r, ro, e, ri, left(w, 140))
+  insert into notices (person, kind, actor, post, remark, room, event, words)
+    values (whom, what, app.me(), p, r, ro, e, left(w, 140))
     returning id into n;
   return n;
 end $$;
-
--- Tells whoever wrote a post or a remark, without telling the caller who that is. `already` names an
--- item whose writer has been told: one remark is not two pieces of news.
-create function app.writer_of(item uuid) returns uuid
-  language sql stable security definer set search_path = public, pg_temp as $$
-  select coalesce(
-    (select author from posts where id = item), (select author from remarks where id = item),
-    (select person from hidden_authors h where h.item = writer_of.item))
-$$;
-revoke execute on function app.writer_of(uuid) from public;
-
-create function app.tell_writer(what text, p uuid, r uuid, about uuid, w text default '', nameless boolean default false, already uuid default null)
-  returns uuid language sql security definer set search_path = public, pg_temp as $$
-  select case when already is null or app.writer_of(already) is distinct from app.writer_of(about)
-    then app.tell(app.writer_of(about), what, p, r, null, null, null, w, nameless) end
-$$;

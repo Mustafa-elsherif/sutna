@@ -114,12 +114,90 @@ test("a phone is called only for whoever is away, has accepted, and wants to hea
 
 test("what is taken back is gone, and a block closes a chat of two", async () => {
   const chat = await mona.post("/chats", { people: [omar.id] });
+  await omar.post(`/chats/${chat.id}/messages`, { words: "تعالى" });
   const m: Message = await mona.post(`/chats/${chat.id}/messages`, { words: "غلط" });
   await mona.del(`/messages/${m.id}`);
-  expect((await omar.get(`/chats/${chat.id}/messages`)).items.map((x: Message) => x.words)).toEqual(["فاضي نذاكر؟"]);
+  expect((await omar.get(`/chats/${chat.id}/messages`)).items.map((x: Message) => x.words)).toEqual(["تعالى", "فاضي نذاكر؟"]);
   await omar.put(`/people/${mona.id}/block`);
   expect((await mona.try("POST", `/chats/${chat.id}/messages`, { words: "ليه؟" })).status).toBe(403);
-  expect((await omar.get(`/chats/${chat.id}/messages`)).items).toEqual([]);
+  expect((await omar.get(`/chats/${chat.id}/messages`)).items.map((x: Message) => x.words)).toEqual(["تعالى"]);
+});
+
+test("a stranger says one thing, in words, and then waits", async () => {
+  const [rana, hany, lina] = [await w.person("Rana"), await w.person("Hany"), await w.person("Lina")];
+  const chat = await hany.post("/chats", { people: [rana.id] });
+  const say = (who: Someone, more: object) => who.try("POST", `/chats/${chat.id}/messages`, more);
+  const photo = await hany.picture();
+  expect((await say(hany, { picture: photo.id })).body.error).toBe("words-first");
+  expect((await say(hany, { words: "بص هنا https://example.com" })).body.error).toBe("words-first");
+  expect((await say(hany, { words: "مساء الخير، عندي سؤال عن المقرر" })).status).toBe(200);
+  expect((await hany.get(`/chats/${chat.id}`)).waits).toBe(true);
+  expect((await say(hany, { words: "ليه مش بتردي؟" })).body.error).toBe("wait-for-them");
+  // Not by going round the page either.
+  await expect(hany.sql((sql) => sql`insert into messages (chat, words) values (${chat.id}, 'تاني')`)).rejects.toMatchObject({
+    code: "55000",
+  });
+
+  // She declines. He is not told, nothing more reaches her, and it is gone from her list.
+  await rana.put(`/chats/${chat.id}/declined`);
+  expect(await rana.get("/chats")).toEqual([]);
+  expect((await say(hany, { words: "طيب" })).body.error).toBe("wait-for-them");
+  expect((await hany.get("/chats"))[0]).toMatchObject({ id: chat.id, open: true, waits: true });
+  expect((await hany.get("/notices")).items).toEqual([]);
+
+  // Another who is accepted goes on as anybody does.
+  const other = await lina.post("/chats", { people: [rana.id] });
+  await lina.post(`/chats/${other.id}/messages`, { words: "أهلا يا رنا" });
+  await rana.patch(`/chats/${other.id}`, { known: true });
+  expect((await lina.get(`/chats/${other.id}`)).waits).toBe(false);
+  await lina.post(`/chats/${other.id}/messages`, { words: "تمام" });
+});
+
+test("who may write first is for each to say", async () => {
+  const [sara, tamer] = [await w.person("Sara"), await w.person("Tamer")];
+  await sara.patch("/me", { may_message: "followed" });
+  expect((await tamer.get(`/people/${sara.id}`)).takes_messages).toBe(false);
+  expect((await tamer.try("POST", "/chats", { people: [sara.id] })).body.error).toBe("not-taking-messages");
+  const circle = await tamer.post("/chats", { people: [sara.id, omar.id], title: "شلة" });
+  expect(circle.people.map((p: { name: string }) => p.name)).not.toContain("Sara");
+  await sara.put(`/people/${tamer.id}/follow`);
+  expect((await tamer.post("/chats", { people: [sara.id] })).id).toBeTruthy();
+  await sara.patch("/me", { may_message: "nobody" });
+  const late = await w.person("Late");
+  await sara.put(`/people/${late.id}/follow`);
+  expect((await late.try("POST", "/chats", { people: [sara.id] })).body.error).toBe("not-taking-messages");
+  // One who takes no messages may still write.
+  const chat = await sara.post("/chats", { people: [late.id] });
+  await sara.post(`/chats/${chat.id}/messages`, { words: "أهلا" });
+  await late.post(`/chats/${chat.id}/messages`, { words: "أهلا بيكي" });
+});
+
+test("a post is passed on, a message is answered and liked, and nobody sees through a message what they may not open", async () => {
+  const [aya, basma] = [await w.person("Aya B"), await w.person("Basma", { class_of: 2027 })];
+  const chat = await aya.post("/chats", { people: [basma.id] });
+  await basma.patch(`/chats/${chat.id}`, { known: true });
+  const ours = await aya.post("/posts", { words: "للدفعة فقط", audience: "class" });
+  await aya.post(`/chats/${chat.id}/messages`, { post: ours.id });
+  const [got]: Message[] = (await basma.get(`/chats/${chat.id}/messages`)).items;
+  expect(got).toMatchObject({ words: "", post: null });
+  const open = await aya.post("/posts", { words: "للجميع" });
+  const sent: Message = await aya.post(`/chats/${chat.id}/messages`, { post: open.id, words: "شوفي" });
+  expect(sent.post).toMatchObject({ id: open.id, words: "للجميع", author: { name: "Aya B" } });
+  const back: Message = await basma.post(`/chats/${chat.id}/messages`, { words: "حلو", answers: sent.id });
+  expect(back.answers).toMatchObject({ id: sent.id, words: "شوفي", mine: false });
+  await basma.put(`/messages/${sent.id}/heart`, { on: true });
+  expect((await aya.get(`/chats/${chat.id}/messages`)).items[1]).toMatchObject({ hearts: 1, hearted: false });
+  expect((await omar.try("PUT", `/messages/${sent.id}/heart`, { on: true })).status).toBe(403);
+});
+
+test("one who turns read receipts off is not told of", async () => {
+  const [mai, noor] = [await w.person("Mai"), await w.person("Noor")];
+  const chat = await mai.post("/chats", { people: [noor.id] });
+  await mai.post(`/chats/${chat.id}/messages`, { words: "صباح الخير" });
+  await noor.patch(`/chats/${chat.id}`, { known: true });
+  await noor.patch("/me", { receipts: false });
+  await noor.put(`/chats/${chat.id}/read`);
+  expect((await mai.get(`/chats/${chat.id}`)).read).toEqual([]);
 });
 
 test("many cheers are one line", async () => {
