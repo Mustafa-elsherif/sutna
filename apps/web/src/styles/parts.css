@@ -60,7 +60,6 @@
   }
   .post-when {
     min-height: 24px;
-    margin-block-start: -2px;
     display: flex;
     align-items: center;
     font-size: 12.5px;
