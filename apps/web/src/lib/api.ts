@@ -120,12 +120,6 @@ export function troubleIn(e: unknown): string {
       return say("الصورة صغيرة جدًا لتكون صورة حقيقية.", "This image is too small. Please upload a larger one.");
     case "too-big":
       return say("حجم الصورة كبير جدًا.", "This image is too large.");
-    case "full":
-      return say("المشوار اكتمل.", "The ride is full.");
-    case "turn-taken":
-      return say("سبقك أحدهم إلى هذا الموعد. اختر موعدًا آخر.", "This slot was just booked. Please choose another.");
-    case "hours-crossed":
-      return say("لديك ساعات أخرى في الوقت نفسه.", "You already have office hours at that time.");
     case "already-past":
     case "already-left":
       return say("هذا الوقت قد مضى.", "This time has already passed.");
@@ -135,8 +129,6 @@ export function troubleIn(e: unknown): string {
       return say("هذه المجموعة مغلقة.", "This group is closed.");
     case "owner-stays":
       return say("سلّم المجموعة إلى شخص آخر أولًا.", "Transfer ownership of the group first.");
-    case "not-on-the-list":
-      return say("هذا الرمز ليس لأحد الحضور، أو استُخدم من قبل.", "This code isn't valid for this event, or it was already used.");
     case "already":
       return say("سبق أن فعلت ذلك.", "You've already done this.");
     case "restricted": {
@@ -156,6 +148,38 @@ export function troubleIn(e: unknown): string {
         "يتضمن النص عبارة مسيئة. يُرجى إعادة الصياغة بما يليق بمجتمع الجامعة.",
         "Your text contains offensive language. Please rephrase it respectfully.",
       );
+    case "manners-threat":
+      return say(
+        "يتضمن النص تهديدًا أو تمنيًا للأذى، ولا يُسمح به هنا بأي صورة.",
+        "Your text contains a threat or wishes someone harm. That is never allowed here.",
+      );
+    case "wait-for-them":
+      return say(
+        "وصلت رسالتك الأولى. يمكنك المتابعة حين يرد أو يقبل المحادثة.",
+        "Your first message was delivered. You can write again once they reply or accept.",
+      );
+    case "words-first":
+      return say("الرسالة الأولى نص فقط، دون صور أو روابط.", "A first message can only be text, without photos or links.");
+    case "not-taking-messages":
+      return say("هذا الشخص لا يستقبل رسائل جديدة.", "This person isn't accepting new messages.");
+    case "said-already":
+      return say("كررت هذا النص أكثر من مرة خلال ساعة.", "You've already sent this several times in the last hour.");
+    case "let-them-be":
+      return say(
+        "علّقت كثيرًا عند هذا الشخص في وقت قصير. انتظر حتى يرد.",
+        "You've left many comments for this person in a short time. Give them a chance to reply.",
+      );
+    case "not-welcome-there":
+      return say(
+        "يتضمن تعليقك كلمة لا يسمح بها صاحب المنشور.",
+        "Your comment contains a word the author doesn't allow on their posts.",
+      );
+    case "many-mentions":
+      return say("يمكنك الإشارة إلى ٨ أشخاص بحد أقصى.", "You can mention up to 8 people.");
+    case "three-pins":
+      return say("يمكنك تثبيت ٣ منشورات. ألغِ تثبيت أحدها أولًا.", "You can pin up to 3 posts. Unpin one first.");
+    case "enough-stories":
+      return say("نشرت ٣٠ قصة خلال يوم، وهذا هو الحد.", "You've reached the limit of 30 stories a day.");
     case "manners-sexual":
       return say(
         "يتضمن النص لفظًا غير لائق، وهو غير مسموح به هنا.",

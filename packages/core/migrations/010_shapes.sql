@@ -158,7 +158,7 @@ $$;
 create function app.person(who uuid) returns jsonb language sql stable as $$
   select app.card(p.id) || jsonb_build_object(
     'school', p.school, 'headline', p.headline, 'about', p.about, 'skills', p.skills, 'links', p.links,
-    'cover', app.picture(p.cover), 'joined_at', p.joined_at,
+    'joined_at', p.joined_at,
     'listed_as', case when p.listed_as <> p.name then p.listed_as else '' end,
     'followers', (select count(*) from follows f where f.followed = p.id),
     'following', (select count(*) from follows f where f.follower = p.id),

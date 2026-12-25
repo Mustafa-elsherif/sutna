@@ -74,7 +74,6 @@ export interface Me extends Card {
   about: string;
   skills: string[];
   links: string[];
-  cover: string | null;
   language: "ar" | "en";
   quiet: string[];
   private: boolean;
@@ -97,7 +96,6 @@ export interface Person extends Card {
   about: string;
   skills: string[];
   links: string[];
-  cover: Picture | null;
   joined_at: string;
   followers: number;
   following: number;

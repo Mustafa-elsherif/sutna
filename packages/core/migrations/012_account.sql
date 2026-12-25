@@ -92,7 +92,7 @@ create function app.loose_pictures() returns setof uuid
   language sql security definer set search_path = public, pg_temp as $$
   delete from pictures i
   where uuid_extract_timestamp(i.id) < now() - interval '1 day'
-    and not exists (select from people where photo = i.id or cover = i.id)
+    and not exists (select from people where photo = i.id)
     and not exists (select from projects where picture = i.id)
     and not exists (select from post_pictures where picture = i.id)
     and not exists (select from rooms where cover = i.id)

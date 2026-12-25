@@ -86,22 +86,3 @@ export function guessClass(email: string): number | null {
   const entered = 2000 + Number(number[1]);
   return entered >= 2020 && entered <= 2099 ? entered + 4 : null;
 }
-
-/** Where people come from in the morning, for the rides board. Any other place can be typed. */
-export const AREAS = [
-  { ar: "مدينة نصر", en: "Nasr City" },
-  { ar: "مصر الجديدة", en: "Heliopolis" },
-  { ar: "التجمع", en: "New Cairo" },
-  { ar: "الشروق", en: "El Shorouk" },
-  { ar: "العبور", en: "El Obour" },
-  { ar: "بدر", en: "Badr City" },
-  { ar: "العاشر من رمضان", en: "10th of Ramadan" },
-  { ar: "عين شمس", en: "Ain Shams" },
-  { ar: "المعادي", en: "Maadi" },
-  { ar: "الدقي", en: "Dokki" },
-  { ar: "٦ أكتوبر", en: "6th of October" },
-  { ar: "شبرا", en: "Shubra" },
-  { ar: "بلبيس", en: "Belbeis" },
-  { ar: "الزقازيق", en: "Zagazig" },
-  { ar: "الإسماعيلية", en: "Ismailia" },
-];

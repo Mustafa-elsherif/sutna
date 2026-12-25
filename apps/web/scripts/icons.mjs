@@ -2,15 +2,15 @@
 import { readFileSync, writeFileSync } from "node:fs";
 
 const USED = `
-house users-three plus compass images-square magnifying-glass chat-circle chat-circle-dots bell bell-slash bell-ringing
-heart hands-clapping thumbs-up smiley smiley-sad lightbulb share-network paper-plane-tilt bookmark-simple dots-three
-caret-left caret-right caret-down x check checks camera image chart-bar-horizontal question handshake binoculars package
-megaphone-simple calendar-dots calendar-plus ticket qr-code scan car-profile map-pin clock envelope-simple envelope-simple-open
-lock-simple eye-slash globe-simple graduation-cap student chalkboard-teacher pencil-simple trash flag prohibit shield-check
-sign-out gear-six moon sun circle-half translate download-simple device-mobile link-simple funnel hash user-plus user-check
-users user-circle buildings book-open info warning-circle copy seal-check key hand-waving hourglass-medium arrow-bend-up-left
-arrow-clockwise identification-card briefcase door sliders-horizontal note-pencil list-checks steering-wheel gender-female star
-push-pin soccer-ball wrench armchair fingerprint scroll arrow-up arrow-left arrow-right wifi-slash
+arrow-bend-up-left arrow-clockwise arrow-left arrow-right bell bell-ringing bell-slash book-open bookmark-simple
+briefcase buildings calendar-dots calendar-plus camera caret-down caret-left caret-right chart-bar-horizontal
+chat-circle chat-circle-dots check checks circle-half clock compass copy device-mobile door dots-three download-simple
+envelope-simple eye eye-slash fingerprint flag gear-six globe-simple graduation-cap hand-waving hands-clapping hash
+heart hourglass-medium house identification-card image images-square info key lightbulb link-simple list-checks
+lock-simple magnifying-glass map-pin megaphone-simple moon note-pencil paper-plane-tilt pause pencil-simple play plus
+prohibit push-pin qr-code question scan scroll seal-check share-network shield-check sign-out sliders-horizontal
+smiley smiley-sad soccer-ball squares-four star student sun thumbs-up translate trash user-check user-circle user-plus
+users-three warning-circle wifi-slash wrench x
 `
   .trim()
   .split(/\s+/);

@@ -45,6 +45,10 @@ export function findLanguage(): Language {
 
 export const say = (ar: string, en: string): string => (language === "ar" ? ar : en);
 
+/** A few short things in one line, with the comma of the language. */
+export const listed = (...of: (string | false | null | undefined | 0)[]): string =>
+  of.filter(Boolean).join(language === "ar" ? "، " : ", ");
+
 const plain = { ar: new Intl.NumberFormat("ar-EG-u-nu-latn"), en: new Intl.NumberFormat("en-EG") };
 const short = {
   ar: new Intl.NumberFormat("ar-EG-u-nu-latn", { notation: "compact", maximumFractionDigits: 1 }),
@@ -81,10 +85,6 @@ export const MEMBERS: Counted = [
 export const VOTES: Counted = [
   ["صوت", "صوتان", "أصوات", "صوت"],
   ["vote", "votes"],
-];
-export const SEATS: Counted = [
-  ["مقعد", "مقعدان", "مقاعد", "مقعد"],
-  ["seat", "seats"],
 ];
 export const DAYS: Counted = [
   ["يوم", "يومان", "أيام", "يوم"],

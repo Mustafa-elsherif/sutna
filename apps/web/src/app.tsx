@@ -8,8 +8,8 @@ import { useOpening } from "./lib/opening.ts";
 import { memory, number, say } from "./lib/say.ts";
 import { Refused } from "./lib/transport.ts";
 import { Composer } from "./parts/composer.tsx";
-import { DaySide } from "./parts/day.tsx";
 import { MayKnow } from "./parts/person.tsx";
+import { DaySide, Events } from "./pages/events.tsx";
 import { Home, Posts } from "./pages/home.tsx";
 import { PostPage } from "./pages/post.tsx";
 import { LivelyTags } from "./parts/tags.tsx";
@@ -26,12 +26,11 @@ import { Top } from "./ui/top.tsx";
 const pages = {
   rooms: () => import("./pages/rooms.tsx"),
   room: () => import("./pages/room.tsx"),
-  campus: () => import("./pages/campus.tsx"),
   event: () => import("./pages/event.tsx"),
   memories: () => import("./pages/memories.tsx"),
   messages: () => import("./pages/messages.tsx"),
   notices: () => import("./pages/notices.tsx"),
-  search: () => import("./pages/search.tsx"),
+  explore: () => import("./pages/explore.tsx"),
   person: () => import("./pages/person.tsx"),
   edit: () => import("./pages/edit.tsx"),
   settings: () => import("./pages/settings.tsx"),
@@ -42,13 +41,11 @@ const pages = {
 };
 const Rooms = lazy(() => pages.rooms().then((m) => ({ default: m.Rooms })));
 const RoomPage = lazy(() => pages.room().then((m) => ({ default: m.RoomPage })));
-const Campus = lazy(() => pages.campus().then((m) => ({ default: m.Campus })));
 const EventPage = lazy(() => pages.event().then((m) => ({ default: m.EventPage })));
 const Memories = lazy(() => pages.memories().then((m) => ({ default: m.Memories })));
-const LetterPage = lazy(() => pages.memories().then((m) => ({ default: m.LetterPage })));
 const Messages = lazy(() => pages.messages().then((m) => ({ default: m.Messages })));
 const Notices = lazy(() => pages.notices().then((m) => ({ default: m.Notices })));
-const Search = lazy(() => pages.search().then((m) => ({ default: m.Search })));
+const Explore = lazy(() => pages.explore().then((m) => ({ default: m.Explore })));
 const PersonPage = lazy(() => pages.person().then((m) => ({ default: m.PersonPage })));
 const EditPage = lazy(() => pages.edit().then((m) => ({ default: m.EditPage })));
 const Settings = lazy(() => pages.settings().then((m) => ({ default: m.Settings })));
@@ -146,6 +143,22 @@ function useScroll(): void {
 
 const Dot = ({ n }: { n: number }) => (n > 0 ? <span className="dot">{n > 99 ? "99+" : number(n)}</span> : null);
 
+const isAt = (path: string, to: string) => (to === "/" ? path === "/" : path === to || path.startsWith(`${to}/`));
+
+function Go({ to, icon, ar, en, dot = 0 }: { to: string; icon: IconName; ar: string; en: string; dot?: number }) {
+  const [path] = useLocation();
+  const here = isAt(path, to);
+  return (
+    <Link href={to} aria-current={here ? "page" : undefined}>
+      <span className="with-dot">
+        <Icon name={icon} full={here} />
+        <Dot n={dot} />
+      </span>
+      <span>{say(ar, en)}</span>
+    </Link>
+  );
+}
+
 function Shell() {
   const me = useMe();
   const [path] = useLocation();
@@ -158,7 +171,7 @@ function Shell() {
     // What comes next is fetched while nothing else is happening.
     const later = setTimeout(() => {
       for (const page of [
-        pages.campus,
+        pages.explore,
         pages.rooms,
         pages.memories,
         pages.notices,
@@ -171,29 +184,18 @@ function Shell() {
     }, 2500);
     return () => clearTimeout(later);
   }, []);
-  const unread = (counts?.notices ?? 0) + (counts?.chats ?? 0) + (counts?.requests ?? 0);
+  const unread = (counts?.notices ?? 0) + (counts?.chats ?? 0) + (counts?.requests ?? 0) + (counts?.asks ?? 0);
   useEffect(() => {
     const nav = navigator as Navigator & { setAppBadge?: (n: number) => Promise<void>; clearAppBadge?: () => Promise<void> };
     void (unread > 0 ? nav.setAppBadge?.(unread) : nav.clearAppBadge?.())?.catch(() => {});
   }, [unread]);
 
+  const news = (counts?.notices ?? 0) + (counts?.asks ?? 0);
+  const talks = (counts?.chats ?? 0) + (counts?.requests ?? 0);
   const inTalk = path.startsWith("/messages/");
-  const at = (to: string) =>
-    (to === "/" ? path === "/" : path === to || path.startsWith(`${to}/`)) ||
-    (to === "/campus" && path.startsWith("/events/")) ||
-    (to === "/memories" && path.startsWith("/letters/"));
-  const MAIN: [string, IconName, string, string][] = [
-    ["/", "house", "الرئيسية", "Home"],
-    ["/rooms", "users-three", "المجموعات", "Groups"],
-    ["/campus", "compass", "الجامعة", "Campus"],
-    ["/memories", "images-square", "الذكريات", "Memories"],
-  ];
-  const [first, second, third, fourth] = MAIN.map(([to, icon, ar, en]) => (
-    <Link href={to} key={to} aria-current={at(to) ? "page" : undefined}>
-      <Icon name={icon} full={at(to)} />
-      <span>{say(ar, en)}</span>
-    </Link>
-  ));
+  const at = (to: string) => isAt(path, to);
+  const community = at("/rooms") || at("/events") || at("/memories");
+  const profile = `/people/${me.id}`;
 
   return (
     <div className={`shell${path.startsWith("/messages") ? " wide" : ""}${inTalk ? " talking" : ""}`}>
@@ -209,28 +211,13 @@ function Shell() {
           <Mark size={26} />
           {say("صوتنا", "Sutna")}
         </Link>
-        {first}
-        <Link href="/search" aria-current={at("/search") ? "page" : undefined}>
-          <Icon name="magnifying-glass" full={at("/search")} />
-          <span>{say("ابحث", "Search")}</span>
-        </Link>
-        {second}
-        {third}
-        {fourth}
-        <Link href="/messages" aria-current={at("/messages") ? "page" : undefined}>
-          <span className="with-dot">
-            <Icon name="chat-circle-dots" full={at("/messages")} />
-            <Dot n={(counts?.chats ?? 0) + (counts?.requests ?? 0)} />
-          </span>
-          <span>{say("الرسائل", "Messages")}</span>
-        </Link>
-        <Link href="/notices" aria-current={at("/notices") ? "page" : undefined}>
-          <span className="with-dot">
-            <Icon name="bell" full={at("/notices")} />
-            <Dot n={counts?.notices ?? 0} />
-          </span>
-          <span>{say("الإشعارات", "Notifications")}</span>
-        </Link>
+        <Go to="/" icon="house" ar="الرئيسية" en="Home" />
+        <Go to="/explore" icon="compass" ar="استكشف" en="Explore" />
+        <Go to="/messages" icon="chat-circle-dots" ar="الرسائل" en="Messages" dot={talks} />
+        <Go to="/notices" icon="heart" ar="الإشعارات" en="Notifications" dot={news} />
+        <Go to="/rooms" icon="users-three" ar="المجموعات" en="Groups" />
+        <Go to="/events" icon="calendar-dots" ar="الفعاليات" en="Events" />
+        <Go to="/memories" icon="images-square" ar="كتب الدفعات" en="Class books" />
         {watches(me) && (
           <Link href="/desk" aria-current={at("/desk") ? "page" : undefined}>
             <Icon name="shield-check" full={at("/desk")} />
@@ -239,7 +226,7 @@ function Shell() {
         )}
         <button type="button" className="btn main" onClick={() => setWriting(path)}>
           <Icon name="plus" />
-          {say("اكتب", "Create")}
+          {say("إنشاء", "Create")}
         </button>
         <span className="grow" />
         <Link href={`/people/${me.id}`} className="rail-me" aria-current={at(`/people/${me.id}`) ? "page" : undefined}>
@@ -254,23 +241,17 @@ function Shell() {
 
       {path === "/" && (
         <header className="bar">
-          <Link href={`/people/${me.id}`} aria-label={say("صفحتي", "Profile")}>
-            <Avatar of={me} size={34} />
-          </Link>
           <Link href="/" className="wordmark grow">
             <Mark size={23} />
             {say("صوتنا", "Sutna")}
           </Link>
-          <Link href="/search" className="round" aria-label={say("ابحث", "Search")}>
-            <Icon name="magnifying-glass" />
+          <Link href="/notices" className="round">
+            <Icon name="heart" label={say("الإشعارات", "Notifications")} />
+            <Dot n={news} />
           </Link>
           <Link href="/messages" className="round">
             <Icon name="chat-circle-dots" label={say("الرسائل", "Messages")} />
-            <Dot n={(counts?.chats ?? 0) + (counts?.requests ?? 0)} />
-          </Link>
-          <Link href="/notices" className="round">
-            <Icon name="bell" label={say("الإشعارات", "Notifications")} />
-            <Dot n={counts?.notices ?? 0} />
+            <Dot n={talks} />
           </Link>
         </header>
       )}
@@ -287,13 +268,12 @@ function Shell() {
             <Route path="/" component={Home} />
             <Route path="/rooms" component={Rooms} />
             <Route path="/rooms/:id">{({ id }) => <RoomPage id={id} key={id} />}</Route>
-            <Route path="/campus/:part?">{({ part }) => <Campus part={part} />}</Route>
+            <Route path="/events" component={Events} />
             <Route path="/events/:id">{({ id }) => <EventPage id={id} key={id} />}</Route>
             <Route path="/memories/:year?">{({ year }) => <Memories year={year} />}</Route>
-            <Route path="/letters/:id">{({ id }) => <LetterPage id={id} key={id} />}</Route>
             <Route path="/messages/:id?">{({ id }) => <Messages id={id} />}</Route>
             <Route path="/notices" component={Notices} />
-            <Route path="/search" component={Search} />
+            <Route path="/explore" component={Explore} />
             <Route path="/post/:id">{({ id }) => <PostPage id={id} key={id} />}</Route>
             <Route path="/tag/:tag">{({ tag }) => <Tag tag={decodeURIComponent(tag)} key={tag} />}</Route>
             <Route path="/people/:id">{({ id }) => <PersonPage id={id} key={id} />}</Route>
@@ -323,13 +303,19 @@ function Shell() {
 
       {!inTalk && (
         <nav className="dock" aria-label={say("الأقسام", "Sections")}>
-          {first}
-          {second}
-          <button type="button" className="write" onClick={() => setWriting(path)} aria-label={say("اكتب", "Create")}>
+          <Go to="/" icon="house" ar="الرئيسية" en="Home" />
+          <Go to="/explore" icon="compass" ar="استكشف" en="Explore" />
+          <button type="button" className="write" onClick={() => setWriting(path)} aria-label={say("إنشاء", "Create")}>
             <Icon name="plus" />
           </button>
-          {third}
-          {fourth}
+          <Link href="/rooms" aria-current={community ? "page" : undefined}>
+            <Icon name="users-three" full={community} />
+            <span>{say("المجتمع", "Community")}</span>
+          </Link>
+          <Link href={profile} aria-current={at(profile) ? "page" : undefined} className="dock-me">
+            <Avatar of={me} size={26} />
+            <span>{say("صفحتي", "Profile")}</span>
+          </Link>
         </nav>
       )}
       {writing === path && <Composer onClose={() => setWriting(null)} />}

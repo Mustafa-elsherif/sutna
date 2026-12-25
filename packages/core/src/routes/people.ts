@@ -38,7 +38,7 @@ export function people(app: Hono<Env>, doing: Doing): void {
         one(
           await sql<{ me: Me }>`
           select app.card(p.id) || app.my_account() || jsonb_build_object(
-            'school', p.school, 'headline', p.headline, 'about', p.about, 'skills', p.skills, 'links', p.links, 'cover', p.cover,
+            'school', p.school, 'headline', p.headline, 'about', p.about, 'skills', p.skills, 'links', p.links,
             'language', p.language, 'private', p.private, 'moderator', p.moderator, 'admin', p.admin, 'state', p.state) as me
           from people p where p.id = app.me()`,
         ).me,
@@ -64,7 +64,6 @@ export function people(app: Hono<Env>, doing: Doing): void {
           skills: z.array(said(2, 40)).max(24),
           links: z.array(link).max(6),
           photo: id.nullable(),
-          cover: id.nullable(),
           language: z.enum(["ar", "en"]),
           quiet: z.array(z.string().max(20)).max(30),
           private: z.boolean(),
@@ -77,10 +76,8 @@ export function people(app: Hono<Env>, doing: Doing): void {
         .partial()
         .extend({ place: Place.optional() }),
       async ({ sql, input }) => {
-        for (const p of [input.photo, input.cover]) {
-          if (p && !one(await sql<{ mine: boolean }>`select app.my_picture(${p}) as mine`).mine)
-            throw new Refusal(403, "not-allowed");
-        }
+        if (input.photo && !one(await sql<{ mine: boolean }>`select app.my_picture(${input.photo}) as mine`).mine)
+          throw new Refusal(403, "not-allowed");
         const place = input.place && settle(input.place);
         await sql`
           update people set
@@ -94,7 +91,6 @@ export function people(app: Hono<Env>, doing: Doing): void {
             ${input.receipts === undefined ? nothing : part`, receipts = ${input.receipts}`}
             ${input.unwelcome ? part`, unwelcome = ${input.unwelcome}::text[]` : nothing}
             ${input.photo === undefined ? nothing : part`, photo = ${input.photo}`}
-            ${input.cover === undefined ? nothing : part`, cover = ${input.cover}`}
             ${place ? part`, school = ${place.school}, program = ${place.program}, class_of = ${place.class_of}` : nothing}
           where id = app.me()`;
       },

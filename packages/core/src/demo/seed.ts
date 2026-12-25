@@ -108,8 +108,8 @@ async function people(sql: Sql): Promise<void> {
               values (${pictureId(key)}, ${personId((first as Actor).key)}, ${p.width}, ${p.height}, ${p.tint}, ${tell(p.words)}, ${p.bytes})`;
   }
   for (const a of told.CAST) {
-    if (a.photo || a.cover) {
-      await sql`update people set photo = ${pictureId(a.photo)}, cover = ${pictureId(a.cover)}
+    if (a.photo) {
+      await sql`update people set photo = ${pictureId(a.photo)}
                 where id = ${personId(a.key)}`;
     }
   }

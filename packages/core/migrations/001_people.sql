@@ -72,7 +72,6 @@ create table people (
   skills      text[] not null default '{}' check (cardinality(skills) <= 24),
   links       text[] not null default '{}' check (cardinality(links) <= 6),
   photo       uuid,
-  cover       uuid,
   language    text not null default 'ar' check (language in ('ar', 'en')),
   quiet       text[] not null default '{}',  -- kinds of notice the person has turned off
   private     boolean not null default false,  -- what they post is for those they let follow them
@@ -245,9 +244,9 @@ alter table thanks enable row level security;
 
 -- An address, a directory id and the reasons behind a state are nobody else's business: the role
 -- cannot read those columns at all, nor change what a person is.
-grant select (id, name, listed_as, role, school, program, class_of, headline, about, skills, links, photo, cover,
+grant select (id, name, listed_as, role, school, program, class_of, headline, about, skills, links, photo,
               language, private, may_message, moderator, admin, state, joined_at) on people to sutna_app;
-grant update (name, school, program, class_of, headline, about, skills, links, photo, cover, language, quiet,
+grant update (name, school, program, class_of, headline, about, skills, links, photo, language, quiet,
               private, may_message, may_remark, may_mention, receipts, unwelcome)
   on people to sutna_app;
 create policy see on people for select to sutna_app

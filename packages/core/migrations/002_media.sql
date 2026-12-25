@@ -13,7 +13,6 @@ create table pictures (
 create index pictures_owner on pictures (owner);
 
 alter table people add foreign key (photo) references pictures on delete set null;
-alter table people add foreign key (cover) references pictures on delete set null;
 alter table projects add foreign key (picture) references pictures on delete set null;
 
 alter table pictures enable row level security;

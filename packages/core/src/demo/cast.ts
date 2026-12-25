@@ -12,7 +12,6 @@ export interface Actor {
   school?: string;
   class_of?: number;
   photo?: string;
-  cover?: string;
   /** Those with one can be chosen at the door. */
   headline: string;
   about?: string;
@@ -33,7 +32,6 @@ export const CAST: Actor[] = [
     program: "ai-data",
     class_of: 2028,
     photo: "plant",
-    cover: "desk",
     headline: "أعلّم الحاسوب التمييز بين الكشري والبصارة",
     about:
       "السنة الثالثة، ذكاء اصطناعي. أهتم بالرؤية الحاسوبية، وأحب المذاكرة مع زملائي.\n\nإن احتجت شرحًا مبسطًا للـ backprop فراسلني.",
@@ -47,7 +45,6 @@ export const CAST: Actor[] = [
     role: "professor",
     program: "ai-data",
     photo: "books",
-    cover: "board",
     headline: "تعلم الآلة، وأسئلة أكثر من الإجابات",
     about: "أدرّس تعلم الآلة وتنقية البيانات. الساعات المكتبية: الأحد والثلاثاء من ١٢ إلى ٢، والباب مفتوح.",
     skills: ["تعلم الآلة", "إحصاء", "كتابة بحثية"],
@@ -71,7 +68,6 @@ export const CAST: Actor[] = [
     program: "electrical",
     class_of: 2026,
     photo: "bike",
-    cover: "sunset",
     headline: "من أول دفعة تخرجت، وأعمل في التحكم الآلي",
     about: "تخرجت عام ٢٠٢٦ وأعمل مهندس تحكم في مصنع بالعاشر من رمضان. أجيب عن أسئلة الطلاب حول أول وظيفة.",
     skills: ["PLC", "SCADA", "كهرباء"],
@@ -96,7 +92,6 @@ export const CAST: Actor[] = [
     program: "ai-data",
     class_of: 2028,
     photo: "camera",
-    cover: "felucca",
     headline: "I photograph what we will forget",
     about: "Third year, AI and data. President of the photography club, which is five people and one good lens.",
     skills: ["Photography", "Python", "Lightroom"],
@@ -163,7 +158,6 @@ export const CAST: Actor[] = [
     program: "energy",
     class_of: 2027,
     photo: "solar",
-    cover: "benban",
     headline: "الشمس مجانية، والباقي هندسة",
     skills: ["PVsyst", "MATLAB"],
   },
@@ -207,7 +201,6 @@ export const CAST: Actor[] = [
     program: "animation",
     class_of: 2027,
     photo: "sketch",
-    cover: "sketch",
     headline: "تحريك ورسم يدوي، ودفتر لا يفارقني",
     skills: ["Blender", "Storyboard", "After Effects"],
   },
