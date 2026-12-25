@@ -1175,6 +1175,10 @@
     gap: 9px;
     padding-block: 14px;
   }
+  .report .when {
+    align-self: center;
+    margin: 0;
+  }
   .report .row {
     flex-wrap: wrap;
   }

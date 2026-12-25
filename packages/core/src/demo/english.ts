@@ -100,8 +100,6 @@ export const ENGLISH: Readonly<Record<string, string>> = {
     "Graduates answer students: jobs, internships and honest advice.",
   "معمل التحريك": "Animation Lab",
   "٢٤ إطارًا في الثانية، وصبر بلا حدود.": "24 frames a second, and unlimited patience.",
-  "مفاجأة للدكتورة هالة": "Surprise for Dr. Hala",
-  "عيد ميلادها الأسبوع القادم. أرجو ألا يخبرها أحد.": "Her birthday is next week. Please keep it a secret.",
   "أمسك الذراع الكوب لأول مرة دون أن يكسره، في المحاولة رقم ٤٧.\n\nشكرًا @mina على اللحام، و@seif على القابض المطبوع. #نادي_الروبوتات":
     "The arm picked up a cup without breaking it for the first time. Attempt number 47.\n\nThank you @mina for the soldering and @seif for the printed gripper. #robotics_club",
   "٤٧ دون حساب الأكواب التي سبقت العد": "47, not counting the cups before we started counting",
@@ -120,13 +118,8 @@ export const ENGLISH: Readonly<Record<string, string>> = {
     "I've been working for six months and I still draw the arrows on paper. You're not behind. That's how it's done.",
   "اكتمل الـ storyboard للفيلم القصير: قطة تبحث عن مدرجها في أول يوم دراسي.\n\nينقصنا من يتولى تصميم الصوت ومن يضع الموسيقى. لدينا ميكروفون جيد، وقطة متعاونة نصف الوقت. #فيلم_قصير":
     "The storyboard for our short film is finished: a cat looking for its lecture hall on the first day of classes.\n\nWe need a sound designer and a composer. We have a good microphone, and a cat that cooperates half the time. #short_film",
-  "تصميم صوت": "Sound design",
-  موسيقى: "Music",
   "أتولى الموسيقى. أي مقام تحب القطة؟": "I'll take the music. What does the cat listen to?",
   "نهاوند حين تجوع": "Something slow when it's hungry",
-  "وجدنا آلة حاسبة على الطاولة رقم ٩، وعليها اسم مكتوب بخط صغير من الخلف. من يذكر الاسم يستلمها من مكتبي.":
-    "We found a calculator on table 9, with a name in small writing on the back. Tell me the name and collect it from my desk.",
-  "المكتبة، الدور الأول": "Library, first floor",
   "مباراة الثلاثاء القادم: أي موعد يناسبكم؟ #كرة_الثلاثاء":
     "Next Tuesday's match: what time works for everyone? #tuesday_football",
   "الرابعة عصرًا": "4:00 PM",
@@ -143,9 +136,6 @@ export const ENGLISH: Readonly<Record<string, string>> = {
     "My first time standing in the middle of Benban, and I finally understood the number we write in our worksheets: 1.6 gigawatts isn't a number, it's panels with no end in sight. This is a satellite photo, because you can't see the edge from the ground.\n\nWe're planning the next visit for the classes of 2028 and 2029. Message me if you'd like to join.",
   "احسبي الفاقد في الكابلات من اللوح إلى المحول، ولنناقشه في السكشن.":
     "Calculate the cable losses from the panel to the transformer, and let's discuss it in the section.",
-  "فقدت مفاتيحي، وميداليتها من الخشب على هيئة كرسي صغير. آخر مرة كانت معي أثناء القطع في الورشة.":
-    "I lost my keys. The keyring is a small wooden chair. I last had them while cutting in the workshop.",
-  الورشة: "Workshop",
   "بحثت تحت المنشار فلم أجدها. سأسأل عم حسن غدًا.": "I looked under the saw and they weren't there. I'll ask Mr. Hassan tomorrow.",
   "ستة أشهر في أول وظيفة بعد التخرج. هذه أمور لم يخبرني بها أحد:\n\n١. لن يسألك أحد عن درجاتك بعد الأسبوع الأول، بل عما أنجزته.\n٢. «لا أعرف، سأبحث وأعود إليك» جملة محترمة للغاية.\n٣. المشروع الذي أنجزته هنا وأنا ضجِر منه هو ما دار حوله نصف المقابلة.\n٤. وثّق ما تعمله. ستنساه بعد شهر، وستحتاجه بعد عام.\n\nمن لديه سؤال فأنا هنا.":
     "Six months into my first job after graduation. Here is what nobody told me:\n\n1. After the first week nobody asks about your grades. They ask what you finished.\n2. \"I don't know, I'll find out and get back to you\" is a very respectable sentence.\n3. The project I was tired of here took up half of my interview.\n4. Write down what you do. You'll forget it in a month and need it in a year.\n\nQuestions are welcome.",
@@ -168,14 +158,12 @@ export const ENGLISH: Readonly<Record<string, string>> = {
     "Second floor, the stairs next to the cafeteria, not the ones in front of it. Don't worry, it took me a month.",
   "أخذنا عينات مياه من خمسة مواضع في الحرم. جميعها سليمة، والكافتيريا أقلها أملاحًا.\n\nالأرقام كاملة في مجموعة محطة الطقس، ومن أراد إعادة القياس بنفسه فأهلًا به.":
     "We took water samples from five places on campus. All are safe, and the cafeteria has the lowest salts.\n\nAll the numbers are in the Weather Station group. Anyone who wants to repeat the measurements is welcome.",
-  "ملخص تنقية البيانات في ست صفحات، مراجعةً على شرح م. دينا. من يجد خطأً فله قهوة.":
-    "Data cleaning summary in six pages, checked against Eng. Dina's notes. Find a mistake and I owe you a coffee.",
+  "ملخص تنقية البيانات في ست صفحات، مراجعةً على شرح م. دينا. من يجد خطأً فله قهوة. #امتحانات":
+    "Data cleaning summary in six pages, checked against Eng. Dina's notes. Find a mistake and I owe you a coffee. #exams",
   "صفحة ٣: هذا الوسيط لا المتوسط. قهوتي بسكرتين.": "Page 3: that's the median, not the mean. Two sugars, please.",
   "صُححت. القهوة لك.": "Fixed. You've earned the coffee.",
   "حفل نهاية الفصل الدراسي: نحتاج عازف إيقاع، ومغنيًا لا ينزعج حين نطلب الإعادة.":
     'End-of-term concert: we need a percussionist, and a singer who doesn\'t mind hearing "once more".',
-  إيقاع: "Percussion",
-  غناء: "Singing",
   "٤-٣، والهدف الأخير كان تسللًا، ولن يقنعني أحد بغير ذلك.":
     "4-3, and the last goal was offside. Nobody will convince me otherwise.",
   "راجعت اللقطة. ليس تسللًا. وأنا من سجّله.": "I checked the replay. Not offside. And I scored it.",
@@ -196,11 +184,11 @@ export const ENGLISH: Readonly<Record<string, string>> = {
     "Because the mean itself comes from the same sample, it sits closer to the sample than the true mean does, so the distances come out too small. Dividing by n−1 corrects for that.",
   "المناقشة القادمة عن كيفية قراءة ورقة بحثية في ساعة دون أن تتوه. أحضروا ورقة لم تفهموها.":
     "Next discussion: how to read a research paper in an hour without getting lost. Bring one you didn't understand.",
-  "عادت الطابعة إلى العمل. وأول ما طبعناه: قطعة غيار للطابعة.":
-    "The printer is working again. The first thing we printed was a spare part for the printer.",
+  "عادت الطابعة إلى العمل. وأول ما طبعناه: قطعة غيار للطابعة. #نادي_الروبوتات":
+    "The printer is working again. The first thing we printed was a spare part for the printer. #robotics_club",
   "أصبحت تداوي نفسها إذن": "So now it heals itself",
-  "قطعنا قاعدة الذراع. شكرًا لعم حسن في الورشة على سعة صدره.":
-    "We cut the base for the arm. Thank you, Mr. Hassan, for your patience in the workshop.",
+  "قطعنا قاعدة الذراع. شكرًا لعم حسن في الورشة على سعة صدره. #نادي_الروبوتات":
+    "We cut the base for the arm. Thank you, Mr. Hassan, for your patience in the workshop. #robotics_club",
   "نحتاج من يجيد الكتابة بالعربية ليوثّق ما نعمله. لا يصح أن يبقى كل هذا في أذهاننا وحدها.":
     "We need someone who writes well to document what we build. It can't all stay in our heads.",
   "هل لي أن أجرب؟ ما زلت لا أعرف شيئًا في الكهرباء": "May I try? I don't know anything about electronics yet.",
@@ -219,7 +207,7 @@ export const ENGLISH: Readonly<Record<string, string>> = {
     "The library stays open until 10 PM until the last day of exams. Tea is available. Talking is not.",
   "تحدد موعد يوم التوظيف. جهّزوا مشروعًا واحدًا تحسنون عرضه في دقيقتين. ونراجع السيرة الذاتية مع من يرغب كل أربعاء.":
     "The career day has a date. Prepare one project you can present in two minutes. We review CVs every Wednesday for anyone who wants it.",
-  "تحدي الأسبوع: صورة بمصدر ضوء واحد فقط.": "Challenge of the week: a photo with a single light source.",
+  "تحدي الأسبوع: صورة بمصدر ضوء واحد فقط. #تصوير": "Challenge of the week: a photo with a single light source. #photography",
   "هل نراجع معًا قبل الميدتيرم؟": "Shall we review together before the midterm?",
   "السبت في المكتبة": "Saturday at the library",
   "الجمعة عبر الإنترنت": "Friday online",
@@ -271,31 +259,6 @@ export const ENGLISH: Readonly<Record<string, string>> = {
   "عرض أفلام معمل التحريك": "Animation Lab screening",
   "خمسة أفلام، أطولها دقيقتان.": "Five films, the longest is two minutes.",
   "مدرج ٤": "Hall 4",
-  "مكتب ٢١٤، الدور الثاني": "Office 214, second floor",
-  "أحضر الكود أو الورقة معك. لا يوجد سؤال صغير.": "Bring your code or worksheet. No question is too small.",
-  "مشروع الذراع، وكيف أقيسه": "The arm project, and how to evaluate it",
-  "درجة العملي": "Practical grade",
-  "معمل الذكاء الاصطناعي": "AI Lab",
-  "مراجعة قبل الاختبار القصير. يمكن الحضور اثنين اثنين.": "Review before the quiz. You can come in pairs.",
-  "الـ backpropagation من الأول": "Backpropagation from the beginning",
-  "كابل يعطي قراءة خاطئة": "A cable with false readings",
-  "مدينة نصر": "Nasr City",
-  "أول عباس العقاد، قدام المكتبة": "Start of Abbas El Akkad St., by the bookshop",
-  "نتقاسم الوقود. أتوقف خمس دقائق فقط.": "Fuel is shared. I wait five minutes.",
-  "هل يمكنني الركوب من آخر الشارع؟": "Could you pick me up at the end of the street?",
-  التجمع: "New Cairo",
-  "بوابة المول الشرقية": "East gate of the mall",
-  العبور: "El Obour",
-  "نادي العبور، البوابة الرئيسية": "El Obour Club, main gate",
-  "الراديو على الأخبار.": "The radio is on the news.",
-  "مصر الجديدة": "Heliopolis",
-  "الجراج، صف ج": "Garage, row C",
-  الزقازيق: "Zagazig",
-  "بوابة ١": "Gate 1",
-  "يوميًا في الموعد نفسه.": "Every day at the same time.",
-  الإسماعيلية: "Ismailia",
-  "ميدان الممر": "El Mamar Square",
-  "متجه إلى المصنع، والجامعة على الطريق.": "I'm driving to the factory, and the university is on the way.",
   "الثانية صباحًا. لم يرغب أحد في النوم.": "2 AM, and nobody wanted to sleep.",
   "وصلت السيارة قبلنا": "The car got there before us",
   "آخر ضوء قبل المباراة": "Last light before the match",
@@ -314,15 +277,6 @@ export const ENGLISH: Readonly<Record<string, string>> = {
   "آخر غروب في آخر رحلة": "The last sunset of the last trip",
   "إسكندرية بعد التدريب": "Alexandria after the internship",
   "الثالثة صباحًا، ٧٥٠ درجة، وروان تشكو": "3 AM, 750 steps, and Rawan complaining",
-  "حين تبلغون منتصف الطريق": "When you're halfway there",
-  "أكتب هذه الرسالة بعد التخرج بأسبوع، وأختمها حتى تبلغوا منتصف السنة الثالثة.\n\nلعل أحدكم الآن يفكر في الانسحاب، وآخر يظن أنه وحده من لا يفهم. كنا كذلك تمامًا، في الشهر نفسه.\n\nلم ينفعنا أننا كنا متفوقين، بل أننا كنا نسأل بعضنا بعضًا.\n\nالطاولة رقم ٩ في المكتبة تهتز. ضعوا ورقة تحت رجلها اليسرى.":
-    "I'm writing this a week after graduation, and sealing it until you reach the middle of third year.\n\nBy now one of you is probably thinking of leaving, and another believes they're the only one who doesn't understand. We were exactly like that, in this very month.\n\nIt wasn't being clever that helped us. It was asking each other.\n\nTable 9 in the library wobbles. Put a folded paper under its left leg.",
-  "ليوم تخرجكم": "For your graduation day",
-  "تُفتح في يومها.": "To be opened on the day.",
-  "إلى من يجلس مكاني في معمل ٣": "To whoever sits in my place in Lab 3",
-  "نحن بعد عشر سنوات": "Us, ten years later",
-  "بعد عام من التخرج": "A year after graduation",
-  "إلى آدم الذي أتقن الـ pointers": "To the Adam who mastered pointers",
   "هل يعمل الذراع أم ما زال يكسر؟": "Is the arm working, or still breaking things?",
   "يكسر بثقة أكبر": "Breaking things with more confidence",
   تقدم: "Progress",
@@ -456,6 +410,43 @@ export const ENGLISH: Readonly<Record<string, string>> = {
     "We found a calculator on table 9, with a name in small writing on the back. Tell me the name and collect it from my desk on the first floor. #lost_and_found",
   "فقدت مفاتيحي، وميداليتها من الخشب على هيئة كرسي صغير. آخر مرة كانت معي أثناء القطع في الورشة. #مفقودات":
     "I lost my keys. They're on a small wooden keyring shaped like a chair. I last had them while cutting in the workshop. #lost_and_found",
+  "سحب فوق ساحة جامعة الإسكندرية ونخيلها، والبحر عن بعد":
+    "Clouds over the square and palm trees of Alexandria University, with the sea in the distance",
+  "رقعة شطرنج في منتصف مباراة": "A chessboard in the middle of a game",
+  "أسطر برمجية ملونة على شاشة داكنة": "Coloured lines of code on a dark screen",
+  "قبة مقياس النيل بالروضة من الداخل، بزخارفها الذهبية والزرقاء":
+    "Inside the dome of the Nilometer on Rawda Island, with its gold and blue ornament",
+  "يد تكتب في مفكرة وحولها قهوة وحاسوب وصور": "A hand writing in a journal, with coffee, a laptop and photos around it",
+  "كتب مرصوصة على طاولة تحت مصباحين": "A stack of books on a table under two lamps",
+  "برج في قلعة قايتباي تحت سماء صافية": "A tower of the Citadel of Qaitbay under a clear sky",
+  "ورشة ميكانيكا وعددها": "A mechanical workshop and its tools",
+  "خطة أسبوعي الامتحانات: ست ساعات مذاكرة، وساعة مشي، ولا هاتف بعد العاشرة. نراجع ما تحقق منها هنا يوم الجمعة. #امتحانات":
+    "The plan for the two exam weeks: six hours of study, one hour of walking, and no phone after ten. We check here on Friday how much of it was true. #exams",
+  "أوافق على ساعة المشي": "I agree to the hour of walking",
+  "Rain over Alexandria University this morning. Same exams as us, better sea. Good luck to everyone there. #رحلات":
+    "Rain over Alexandria University this morning. Same exams as us, better sea. Good luck to everyone there. #trips",
+  "ليت مصنعنا يطل على شيء كهذا": "I wish our factory looked out on something like this",
+  "Two hours looking for the bug. It was one bracket. It is always one bracket. #برمجة":
+    "Two hours looking for the bug. It was one bracket. It is always one bracket. #programming",
+  "هذا يطمئنني أكثر مما ينبغي": "This comforts me more than it should",
+  "سقف مقياس النيل في الروضة. جلست أرسمه ساعتين ولم أُنهِ مثلثًا واحدًا. #تصوير #رحلات":
+    "The ceiling of the Nilometer on Rawda Island. I sat drawing it for two hours and did not finish one triangle. #photography #trips",
+  "هكذا يبدأ من سيُنهيه يومًا": "That is how the person who finishes it one day begins",
+  "رشّح قرّاء المكتبة هذه الكتب للراحة بين المراجعات. على الطاولة المجاورة للنافذة، ويُعاد كل كتاب إلى مكانه. #امتحانات":
+    "Readers of the library recommend these for the breaks between revisions. They are on the table by the window, and each book goes back to its place. #exams",
+  "Qaitbay, where the lighthouse of Alexandria once stood. #تصوير":
+    "Qaitbay, where the lighthouse of Alexandria once stood. #photography",
+  "تعود بطولة الشطرنج الخميس القادم. المقاعد ستة عشر، والمبتدئون أولًا. #بطولة_الشطرنج":
+    "The chess tournament is back next Thursday. Sixteen places, beginners first. #chess_tournament",
+  "سألعب، ولن أواجه معيدًا في الدور الأول هذه المرة": "I am in, and this time I will not face a teaching assistant in round one",
+  "أول مرة أضع رأسي تحت الماء في مرسى علم. لا يعرض Excel هذه الألوان. #رحلات":
+    "The first time I put my head under water in Marsa Alam. Excel does not have these colours. #trips",
+  "القاهرة بعد آخر محاضرة في الأسبوع. #تصوير": "Cairo after the last lecture of the week. #photography",
+  "ترام الإسكندرية، الأقدم في إفريقيا. طلبت أن أجرب القيادة، فابتسم السائق وأغلق الباب. #رحلات":
+    "The Alexandria tram, the oldest in Africa. I asked to try driving it. The driver smiled and closed the door. #trips",
+  "بحيرة البرلس قبل السابعة صباحًا. جئنا لقياس الملوحة، وعدنا بصور أكثر من الأرقام. #رحلات":
+    "Lake Burullus before seven in the morning. We came to measure salinity and went home with more photos than numbers. #trips",
+  "تعرفت إليها قبل أن أتعرف إلى المدرج ٤. #مدير_الحرم": "I met her before I found Hall 4. #campus_manager",
 };
 
 /** The same thing, with every text in it told in English. */

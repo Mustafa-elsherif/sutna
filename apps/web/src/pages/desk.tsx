@@ -118,7 +118,7 @@ function ReportCard({ of: r }: { of: Report }) {
             {say("محجوب حتى المراجعة", "Hidden until reviewed")}
           </span>
         )}
-        <span className="dim small">{ago(r.at)}</span>
+        <span className="dim small when">{ago(r.at)}</span>
       </header>
       {r.about && <WhoIs of={r.about} is={r.about} />}
       {picture && <img src={picture} alt="" className="mini" />}

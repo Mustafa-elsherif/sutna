@@ -66,7 +66,8 @@ sentences it is [tested on](../packages/core/test/manners.sentences.ts) at every
 ## What this cannot do
 
 - A list of words is not judgement. A clever insult will pass, and now and then a clean sentence will be stopped.
-- The image model was checked against the photographs of the demo and flagged none of them. It was **not** measured here
-  against explicit pictures; its makers publish their own figures. Treat it as a sieve in front of moderators.
+- The image model makes mistakes both ways. Of the 45 ordinary photographs collected for the demo it refused one, a
+  blurred wooden chessboard, which was left out. It was **not** measured here against explicit pictures; its makers
+  publish their own figures. Treat it as a sieve in front of moderators.
 - Private messages go through the word check too, but nobody reads them. A moderator sees one only if someone in the
   conversation reports it.
