@@ -42,13 +42,6 @@ function Shapes() {
         preserveAspectRatio="xMidYMid slice"
         clipPath="url(#in-t)"
       />
-      {/* The place that the mark leaves empty is where someone speaks. */}
-      <path d="M50 108A46 46 0 0 1 96 154V200H50A46 46 0 0 1 50 108Z" fill="var(--purple)" />
-      <g strokeWidth="11" strokeLinecap="round" fill="none">
-        <path className="voice one" d="M30 146V162" stroke="#fff" />
-        <path className="voice two" d="M50 134V174" stroke="#f08d72" />
-        <path className="voice three" d="M70 142V166" stroke="#63c3d3" />
-      </g>
     </svg>
   );
 }
@@ -90,7 +83,7 @@ export function Welcome({ demo }: { demo: boolean }) {
       <Shapes />
       <section className="welcome-words">
         <p className="wordmark">
-          <Mark size={38} />
+          <Mark size={28} />
           {say("صوتنا", "Sutna")}
         </p>
         <h1>{say("الجامعة أكثر من محاضرات", "Your university community, in one place")}</h1>

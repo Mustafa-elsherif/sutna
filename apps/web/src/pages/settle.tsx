@@ -19,7 +19,7 @@ export function Settle({ me, begun, done }: { me: Me; begun: () => void; done: (
   return (
     <main className="settle">
       <header className="row">
-        <Mark size={30} />
+        <Mark size={24} />
         <span className="grow strong">{say("صوتنا", "Sutna")}</span>
         <span className="dim small">{say(`${step} من ٣`, `${step} of 3`)}</span>
       </header>

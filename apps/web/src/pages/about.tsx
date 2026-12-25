@@ -27,7 +27,7 @@ export function About() {
     <>
       <Top title={say("عن صوتنا", "About Sutna")} />
       <section className="block stack about">
-        <Mark size={64} />
+        <Mark size={40} />
         <h2>
           {say(
             "مكان لحياة الجامعة كلها، فيما عدا الدرجات والحضور",
@@ -69,8 +69,8 @@ export function About() {
         </a>
         <p className="dim small">
           {say(
-            "الخط: زين. الأيقونات: Phosphor. الصور وأصحابها في ",
-            "Typeface: Zain. Icons: Phosphor. The photographs and who took them are in ",
+            "الخط: Rubik. الأيقونات: Phosphor. الصور وأصحابها في ",
+            "Typeface: Rubik. Icons: Phosphor. The photographs and who took them are in ",
           )}
           <a
             className="at"

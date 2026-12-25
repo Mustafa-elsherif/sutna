@@ -37,7 +37,7 @@ export function CardPage() {
           <Shape of="t" tint="#257988" />
         </span>
         <header className="row">
-          <Mark size={30} />
+          <Mark size={24} on="dark" />
           <span className="grow strong">Sutna · صوتنا</span>
         </header>
         <div className="row">
