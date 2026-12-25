@@ -1,7 +1,7 @@
 /** What the invented people of the demo say to each other. Times are minutes before now, or for what
  * is still to come, days and hours from today, so that the demo is always in the middle of a week. */
 
-import type { CheerKind, Door, PostKind, RoomKind, Tint } from "../types.ts";
+import type { CheerKind, Door, PostKind, RoomKind, StoryTint, Tint } from "../types.ts";
 
 export interface RoomSeed {
   key: string;
@@ -171,16 +171,6 @@ export const ROOMS: RoomSeed[] = [
     cover: "sketch",
     owner: "jana",
     members: ["youssef", "yasmine", "seif"],
-  },
-  {
-    key: "surprise",
-    name: "مفاجأة للدكتورة هالة",
-    about: "عيد ميلادها الأسبوع القادم. أرجو ألا يخبرها أحد.",
-    kind: "interest",
-    door: "hidden",
-    tint: "purple",
-    owner: "mariam",
-    members: ["omar", "yasmine"],
     invited: ["nour"],
   },
 ];
@@ -190,8 +180,6 @@ export interface RemarkSeed {
   after: number;
   words: string;
   cheers?: number;
-  /** The one who asked without a name, answering in their own question. */
-  asker?: boolean;
   answer?: boolean;
   replies?: RemarkSeed[];
 }
@@ -203,12 +191,11 @@ export interface PostSeed {
   kind?: PostKind;
   room?: string;
   audience?: "class" | "program" | "school";
-  hidden?: boolean;
   pictures?: string[];
-  details?: Record<string, unknown>;
   poll?: { choices: [string, number][]; days: number };
   cheers?: Partial<Record<CheerKind, number>>;
-  settled?: boolean;
+  closed?: boolean;
+  pinned?: boolean;
   remarks?: RemarkSeed[];
 }
 
@@ -223,6 +210,7 @@ export const POSTS: PostSeed[] = [
     words:
       "أمسك الذراع الكوب لأول مرة دون أن يكسره، في المحاولة رقم ٤٧.\n\nشكرًا @mina على اللحام، و@seif على القابض المطبوع. #نادي_الروبوتات",
     pictures: ["robot"],
+    pinned: true,
     cheers: { bravo: 9, love: 4, laugh: 1 },
     remarks: [
       { by: "mina", after: 6, words: "٤٧ دون حساب الأكواب التي سبقت العد", cheers: 6 },
@@ -241,7 +229,6 @@ export const POSTS: PostSeed[] = [
     by: "adam",
     ago: 1.6 * HOUR,
     kind: "question",
-    hidden: true,
     words:
       "هل يشعر أحد غيري بأنه متأخر عن الدفعة كلها في البرمجة؟ أنا في السنة الثانية وما زلت أخشى الـ pointers. من أين أبدأ دون أن يسخر مني أحد؟",
     cheers: { idea: 3, love: 5 },
@@ -252,7 +239,7 @@ export const POSTS: PostSeed[] = [
         answer: true,
         cheers: 8,
         words: "لن يسخر منك أحد. تعال إلى المكتبة يوم الاثنين بعد العصر؛ نحل المسائل معًا كل أسبوع، ومعظمنا بدأ من الصفر.",
-        replies: [{ by: "adam", after: 26, asker: true, words: "شكرًا جزيلًا. سأحضر." }],
+        replies: [{ by: "adam", after: 26, words: "شكرًا جزيلًا. سأحضر." }],
       },
       {
         by: "dina",
@@ -271,11 +258,9 @@ export const POSTS: PostSeed[] = [
   {
     by: "jana",
     ago: 3 * HOUR,
-    kind: "team",
     words:
       "اكتمل الـ storyboard للفيلم القصير: قطة تبحث عن مدرجها في أول يوم دراسي.\n\nينقصنا من يتولى تصميم الصوت ومن يضع الموسيقى. لدينا ميكروفون جيد، وقطة متعاونة نصف الوقت. #فيلم_قصير",
     pictures: ["sketch"],
-    details: { seats: 2, skills: ["تصميم صوت", "موسيقى"], until: 12 },
     cheers: { love: 7, laugh: 3 },
     remarks: [
       {
@@ -290,10 +275,9 @@ export const POSTS: PostSeed[] = [
   {
     by: "samy",
     ago: 4.2 * HOUR,
-    kind: "found",
-    words: "وجدنا آلة حاسبة على الطاولة رقم ٩، وعليها اسم مكتوب بخط صغير من الخلف. من يذكر الاسم يستلمها من مكتبي.",
+    words:
+      "وجدنا آلة حاسبة على الطاولة رقم ٩، وعليها اسم مكتوب بخط صغير من الخلف. من يذكر الاسم يستلمها من مكتبي في الدور الأول. #مفقودات",
     pictures: ["calculator"],
-    details: { place: "المكتبة، الدور الأول" },
     cheers: { like: 3 },
   },
   {
@@ -356,9 +340,7 @@ export const POSTS: PostSeed[] = [
   {
     by: "seif",
     ago: 28 * HOUR,
-    kind: "lost",
-    words: "فقدت مفاتيحي، وميداليتها من الخشب على هيئة كرسي صغير. آخر مرة كانت معي أثناء القطع في الورشة.",
-    details: { place: "الورشة" },
+    words: "فقدت مفاتيحي، وميداليتها من الخشب على هيئة كرسي صغير. آخر مرة كانت معي أثناء القطع في الورشة. #مفقودات",
     cheers: { sad: 4 },
     remarks: [{ by: "ali", after: 60, words: "بحثت تحت المنشار فلم أجدها. سأسأل عم حسن غدًا.", cheers: 2 }],
   },
@@ -412,7 +394,6 @@ export const POSTS: PostSeed[] = [
     kind: "question",
     words: "أين يقع المدرج ٤ تحديدًا؟ منذ أسبوعين وأنا أدخل من الباب الخطأ، وأجلس أول ربع ساعة في مقرر ليس مقرري.",
     cheers: { laugh: 9, love: 3 },
-    settled: true,
     remarks: [
       {
         by: "adam",
@@ -458,10 +439,8 @@ export const POSTS: PostSeed[] = [
   {
     by: "mazen",
     ago: 8 * DAY,
-    kind: "team",
     words: "حفل نهاية الفصل الدراسي: نحتاج عازف إيقاع، ومغنيًا لا ينزعج حين نطلب الإعادة.",
     pictures: ["guitar"],
-    details: { seats: 2, skills: ["إيقاع", "غناء"], until: 20 },
     cheers: { love: 6, laugh: 2 },
   },
   {
@@ -526,7 +505,6 @@ export const POSTS: PostSeed[] = [
     words: "في الخطوة الثالثة على السبورة: لماذا قسمنا على n−1 لا على n؟",
     pictures: ["board"],
     cheers: { like: 2 },
-    settled: true,
     remarks: [
       {
         by: "dina",
@@ -704,7 +682,6 @@ export const POSTS: PostSeed[] = [
     ago: 41 * DAY,
     words: "هل لدى أحدكم كتاب الكيمياء التحليلية يعيرني إياه أسبوعًا؟",
     kind: "question",
-    settled: true,
     remarks: [{ by: "samy", after: 20, answer: true, words: "على الرف ٥٤٣، نسختان.", cheers: 3 }],
   },
   {
@@ -733,12 +710,10 @@ export interface EventSeed {
   on: number | "soon";
   from: number;
   hours: number;
-  seats?: number;
   cover?: string;
   tint: Tint;
   going: string[];
-  maybe?: string[];
-  came?: string[];
+  interested?: string[];
 }
 
 export const EVENTS: EventSeed[] = [
@@ -753,11 +728,10 @@ export const EVENTS: EventSeed[] = [
     on: "soon",
     from: 15,
     hours: 1.5,
-    seats: 25,
     cover: "books",
     tint: "purple",
     going: ["mariam", "omar", "yasmine", "dina", "rawan", "farida"],
-    maybe: ["nour"],
+    interested: ["nour"],
   },
   {
     key: "solder",
@@ -770,7 +744,6 @@ export const EVENTS: EventSeed[] = [
     on: 1,
     from: 14,
     hours: 2,
-    seats: 14,
     cover: "solder",
     tint: "coral",
     going: ["nour", "lina", "adam", "nada", "ali", "seif", "hana", "youssef", "habiba", "ziad", "jana"],
@@ -786,11 +759,10 @@ export const EVENTS: EventSeed[] = [
     on: 4,
     from: 12,
     hours: 4,
-    seats: 9,
     cover: "network",
     tint: "teal",
     going: ["ziad", "salma", "mazen", "farida", "adam", "hana", "omar", "lina", "youssef"],
-    maybe: ["mina"],
+    interested: ["mina"],
   },
   {
     key: "match",
@@ -817,7 +789,6 @@ export const EVENTS: EventSeed[] = [
     on: 9,
     from: 18.5,
     hours: 5,
-    seats: 40,
     cover: "stars",
     tint: "purple",
     going: ["nour", "jana", "youssef", "habiba", "mazen", "nada", "hana", "mariam", "omar", "salma", "lina"],
@@ -833,7 +804,6 @@ export const EVENTS: EventSeed[] = [
     on: 24,
     from: 10,
     hours: 6,
-    seats: 300,
     cover: "caps",
     tint: "purple",
     going: ["ahmed", "rawan", "habiba", "ziad", "salma", "jana", "menna"],
@@ -851,7 +821,6 @@ export const EVENTS: EventSeed[] = [
     cover: "dunes",
     tint: "coral",
     going: ["ali", "nour", "habiba", "mazen", "jana", "omar"],
-    came: ["ali", "nour", "habiba", "mazen", "jana"],
   },
   {
     key: "show",
@@ -863,136 +832,67 @@ export const EVENTS: EventSeed[] = [
     on: -20,
     from: 16,
     hours: 1.5,
-    seats: 80,
     cover: "sketch",
     tint: "coral",
     going: ["yasmine", "youssef", "seif", "nour", "lina", "hala", "mariam", "hana", "adam"],
-    came: ["yasmine", "youssef", "seif", "nour", "hala", "mariam", "adam"],
   },
 ];
 
-export interface HoursSeed {
+export interface StorySeed {
+  key?: string;
   by: string;
-  on: number;
-  at: number;
-  minutes: number;
-  many: number;
-  place: string;
+  /** Hours ago. Those older than a day are over, and stay only in a highlight. */
+  ago: number;
+  picture?: string;
   words?: string;
-  /** The turn, who took it, and what for. */
-  taken: [number, string, string?][];
+  tint?: StoryTint;
+  audience?: "everyone" | "followers" | "close";
+  /** How many of those who may see it have, and how many of them liked it. */
+  seen?: number;
+  loved?: number;
 }
-export const HOURS: HoursSeed[] = [
+export const STORIES: StorySeed[] = [
+  { by: "nour", ago: 1.4, picture: "robot", words: "المحاولة رقم ٤٧", audience: "everyone", seen: 14, loved: 6 },
+  { by: "nour", ago: 0.6, words: "من يذاكر الإشارات الليلة؟ أنا في المكتبة حتى العاشرة", tint: "purple", seen: 9, loved: 2 },
+  { by: "yasmine", ago: 5, picture: "felucca", words: "Golden hour, no filter", audience: "everyone", seen: 11, loved: 7 },
+  { by: "yasmine", ago: 4.6, picture: "lantern", seen: 10, loved: 4 },
+  { by: "yasmine", ago: 2.2, words: "Photo walk, Friday at four. Who is in?", tint: "coral", seen: 8, loved: 3 },
+  { by: "omar", ago: 3.1, picture: "pitch", words: "الثلاثاء موعدنا", seen: 8, loved: 2 },
+  { by: "mina", ago: 6.5, picture: "scope", words: "أخيرًا إشارة نظيفة", audience: "everyone", seen: 9, loved: 3 },
+  { by: "hala", ago: 8, picture: "books", words: "قراءة هذا الأسبوع", audience: "everyone", seen: 13, loved: 5 },
+  { by: "mazen", ago: 9.5, picture: "guitar", words: "بروفة الليلة", audience: "everyone", seen: 6, loved: 3 },
+  { by: "jana", ago: 11, picture: "sketch", words: "الإطار رقم ٣٢", audience: "everyone", seen: 7, loved: 5 },
+  { by: "habiba", ago: 12, picture: "solar", audience: "everyone", seen: 5, loved: 1 },
+  { by: "mariam", ago: 1.1, words: "قهوة ثالثة، وصفحة واحدة", tint: "sand", audience: "close", seen: 3, loved: 2 },
   {
-    by: "hala",
-    on: 1,
-    at: 11,
-    minutes: 15,
-    many: 4,
-    place: "مكتب ٢١٤، الدور الثاني",
-    words: "أحضر الكود أو الورقة معك. لا يوجد سؤال صغير.",
-    taken: [
-      [1, "nour", "مشروع الذراع، وكيف أقيسه"],
-      [2, "omar", "درجة العملي"],
-    ],
+    by: "menna",
+    ago: 7,
+    words: "مكتب شؤون الطلبة مفتوح اليوم حتى الخامسة",
+    tint: "teal",
+    audience: "everyone",
+    seen: 15,
+    loved: 1,
   },
-  {
-    by: "hala",
-    on: 8,
-    at: 11,
-    minutes: 15,
-    many: 4,
-    place: "مكتب ٢١٤، الدور الثاني",
-    words: "أحضر الكود أو الورقة معك. لا يوجد سؤال صغير.",
-    taken: [[0, "yasmine", "a letter of recommendation"]],
-  },
-  {
-    by: "dina",
-    on: 2,
-    at: 13,
-    minutes: 20,
-    many: 6,
-    place: "معمل الذكاء الاصطناعي",
-    words: "مراجعة قبل الاختبار القصير. يمكن الحضور اثنين اثنين.",
-    taken: [
-      [0, "lina"],
-      [1, "mariam", "الـ backpropagation من الأول"],
-      [4, "hana"],
-    ],
-  },
-  { by: "basem", on: 3, at: 12, minutes: 30, many: 3, place: "معمل الشبكات", taken: [[0, "ziad", "كابل يعطي قراءة خاطئة"]] },
+  { by: "nada", ago: 13, picture: "weather", words: "أعلى سرعة رياح منذ تركيبها", audience: "everyone", seen: 4, loved: 2 },
+  // Over long ago, and kept in the highlights below.
+  { key: "arm-1", by: "nour", ago: 30 * 24, picture: "solder", words: "البداية", audience: "everyone" },
+  { key: "arm-2", by: "nour", ago: 19 * 24, picture: "sparks", words: "القاعدة", audience: "everyone" },
+  { key: "arm-3", by: "nour", ago: 9 * 24, picture: "printer", words: "القابض الجديد", audience: "everyone" },
+  { key: "siwa-1", by: "nour", ago: 13 * 24, picture: "dunes", words: "سيوة", audience: "everyone" },
+  { key: "siwa-2", by: "nour", ago: 12 * 24, picture: "stars", audience: "everyone" },
+  { key: "study-1", by: "nour", ago: 22 * 24, picture: "library", words: "الطاولة رقم ٩", audience: "everyone" },
+  { key: "study-2", by: "nour", ago: 21 * 24, picture: "notebook", audience: "everyone" },
+  { key: "light-1", by: "yasmine", ago: 40 * 24, picture: "street", audience: "everyone" },
+  { key: "light-2", by: "yasmine", ago: 25 * 24, picture: "lantern", audience: "everyone" },
+  { key: "sea-1", by: "yasmine", ago: 60 * 24, picture: "alex", words: "الإسكندرية", audience: "everyone" },
 ];
 
-export interface RideSeed {
-  by: string;
-  way: "to" | "from";
-  area: string;
-  spot: string;
-  on: number | "soon";
-  at: number;
-  seats: number;
-  for_women?: boolean;
-  words?: string;
-  riders?: [string, "in" | "asked", string?][];
-}
-export const RIDES: RideSeed[] = [
-  {
-    by: "ali",
-    way: "to",
-    area: "مدينة نصر",
-    spot: "أول عباس العقاد، قدام المكتبة",
-    on: 1,
-    at: 7.25,
-    seats: 4,
-    words: "نتقاسم الوقود. أتوقف خمس دقائق فقط.",
-    riders: [
-      ["nour", "in"],
-      ["omar", "in"],
-      ["lina", "asked", "هل يمكنني الركوب من آخر الشارع؟"],
-    ],
-  },
-  {
-    by: "habiba",
-    way: "to",
-    area: "التجمع",
-    spot: "بوابة المول الشرقية",
-    on: 1,
-    at: 7.5,
-    seats: 3,
-    for_women: true,
-    riders: [["yasmine", "in"]],
-  },
-  {
-    by: "sherif",
-    way: "to",
-    area: "العبور",
-    spot: "نادي العبور، البوابة الرئيسية",
-    on: 1,
-    at: 8,
-    seats: 2,
-    words: "الراديو على الأخبار.",
-  },
-  {
-    by: "mazen",
-    way: "from",
-    area: "مصر الجديدة",
-    spot: "الجراج، صف ج",
-    on: "soon",
-    at: 16.5,
-    seats: 3,
-    riders: [["mariam", "in"]],
-  },
-  { by: "hana", way: "from", area: "الزقازيق", spot: "بوابة ١", on: 1, at: 15.75, seats: 4, words: "يوميًا في الموعد نفسه." },
-  {
-    by: "ahmed",
-    way: "to",
-    area: "الإسماعيلية",
-    spot: "ميدان الممر",
-    on: 3,
-    at: 6.75,
-    seats: 3,
-    words: "متجه إلى المصنع، والجامعة على الطريق.",
-  },
+export const HIGHLIGHTS: { by: string; title: string; stories: string[] }[] = [
+  { by: "nour", title: "الذراع", stories: ["arm-1", "arm-2", "arm-3"] },
+  { by: "nour", title: "سيوة", stories: ["siwa-1", "siwa-2"] },
+  { by: "nour", title: "مذاكرة", stories: ["study-1", "study-2"] },
+  { by: "yasmine", title: "ضوء", stories: ["light-1", "light-2"] },
+  { by: "yasmine", title: "بحر", stories: ["sea-1"] },
 ];
 
 export interface MomentSeed {
@@ -1032,68 +932,6 @@ export const MOMENTS: MomentSeed[] = [
   { by: "ahmed", class_of: 2026, on: "2026-06-25", picture: "sunset", words: "آخر غروب في آخر رحلة", loves: 27 },
   { by: "rawan", class_of: 2026, on: "2025-08-29", picture: "alex", words: "إسكندرية بعد التدريب", loves: 16 },
   { by: "rawan", class_of: 2026, on: "2023-11-17", picture: "sinai", words: "الثالثة صباحًا، ٧٥٠ درجة، وروان تشكو", loves: 22 },
-];
-
-export interface LetterSeed {
-  by: string;
-  class_of: number;
-  title: string;
-  words: string;
-  /** Days from today, or a day. */
-  opens: number | string;
-  written: number;
-  tint: Tint;
-  picture?: string;
-}
-export const LETTERS: LetterSeed[] = [
-  {
-    by: "ahmed",
-    class_of: 2028,
-    title: "حين تبلغون منتصف الطريق",
-    opens: 0,
-    written: 190,
-    tint: "coral",
-    picture: "sunset",
-    words:
-      "أكتب هذه الرسالة بعد التخرج بأسبوع، وأختمها حتى تبلغوا منتصف السنة الثالثة.\n\nلعل أحدكم الآن يفكر في الانسحاب، وآخر يظن أنه وحده من لا يفهم. كنا كذلك تمامًا، في الشهر نفسه.\n\nلم ينفعنا أننا كنا متفوقين، بل أننا كنا نسأل بعضنا بعضًا.\n\nالطاولة رقم ٩ في المكتبة تهتز. ضعوا ورقة تحت رجلها اليسرى.",
-  },
-  { by: "hala", class_of: 2028, title: "ليوم تخرجكم", opens: "2028-07-01", written: 60, tint: "purple", words: "تُفتح في يومها." },
-  {
-    by: "nour",
-    class_of: 2032,
-    title: "إلى من يجلس مكاني في معمل ٣",
-    opens: "2031-10-01",
-    written: 22,
-    tint: "teal",
-    words: "تُفتح في يومها.",
-  },
-  {
-    by: "mariam",
-    class_of: 2028,
-    title: "نحن بعد عشر سنوات",
-    opens: "2036-06-30",
-    written: 31,
-    tint: "coral",
-    words: "تُفتح في يومها.",
-  },
-  {
-    by: "ahmed",
-    class_of: 2026,
-    title: "بعد عام من التخرج",
-    opens: "2027-07-02",
-    written: 170,
-    tint: "purple",
-    words: "تُفتح في يومها.",
-  },
-  {
-    by: "adam",
-    class_of: 2029,
-    title: "إلى آدم الذي أتقن الـ pointers",
-    opens: "2027-06-15",
-    written: 12,
-    tint: "teal",
-    words: "تُفتح في يومها.",
-  },
 ];
 
 export interface ChatSeed {

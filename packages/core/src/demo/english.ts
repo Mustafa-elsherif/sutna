@@ -433,6 +433,29 @@ export const ENGLISH: Readonly<Record<string, string>> = {
   "غروب برتقالي فوق الصحراء": "An orange sunset over the desert",
   "كوب شاي في طبق منقوش بالأبيض والأسود": "A cup of tea on a patterned saucer in black and white",
   "محطة أرصاد خشبية زرقاء وسط الأشجار": "A blue wooden weather station among trees",
+  "المحاولة رقم ٤٧": "Attempt number 47",
+  "من يذاكر الإشارات الليلة؟ أنا في المكتبة حتى العاشرة": "Anyone studying signals tonight? I'm at the library until ten",
+  "الثلاثاء موعدنا": "See you Tuesday",
+  "أخيرًا إشارة نظيفة": "A clean signal at last",
+  "قراءة هذا الأسبوع": "This week's reading",
+  "بروفة الليلة": "Rehearsal tonight",
+  "الإطار رقم ٣٢": "Frame 32",
+  "قهوة ثالثة، وصفحة واحدة": "Third coffee, one page",
+  "مكتب شؤون الطلبة مفتوح اليوم حتى الخامسة": "Student Affairs is open today until five",
+  "أعلى سرعة رياح منذ تركيبها": "Strongest wind since we installed it",
+  البداية: "The start",
+  القاعدة: "The base",
+  "القابض الجديد": "The new gripper",
+  "الطاولة رقم ٩": "Table 9",
+  الإسكندرية: "Alexandria",
+  الذراع: "The arm",
+  مذاكرة: "Studying",
+  ضوء: "Light",
+  بحر: "Sea",
+  "وجدنا آلة حاسبة على الطاولة رقم ٩، وعليها اسم مكتوب بخط صغير من الخلف. من يذكر الاسم يستلمها من مكتبي في الدور الأول. #مفقودات":
+    "We found a calculator on table 9, with a name in small writing on the back. Tell me the name and collect it from my desk on the first floor. #lost_and_found",
+  "فقدت مفاتيحي، وميداليتها من الخشب على هيئة كرسي صغير. آخر مرة كانت معي أثناء القطع في الورشة. #مفقودات":
+    "I lost my keys. They're on a small wooden keyring shaped like a chair. I last had them while cutting in the workshop. #lost_and_found",
 };
 
 /** The same thing, with every text in it told in English. */

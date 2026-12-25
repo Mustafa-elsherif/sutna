@@ -18,6 +18,8 @@ export interface Actor {
   about?: string;
   skills?: string[];
   links?: string[];
+  /** Followed only by asking. */
+  private?: boolean;
   moderator?: boolean;
   admin?: boolean;
 }
@@ -119,6 +121,7 @@ export const CAST: Actor[] = [
     class_of: 2027,
     headline: "اختبار اختراق، بإذن أصحاب الأنظمة",
     skills: ["Python", "Web security"],
+    private: true,
   },
   {
     key: "adam",

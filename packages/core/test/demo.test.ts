@@ -26,10 +26,12 @@ const PLACES = [
   "/people/suggested",
   "/rooms",
   "/events",
-  "/hours",
-  "/rides",
+  "/stories",
+  "/explore",
+  "/me/stories",
+  "/me/follow-asks",
   "/classes",
-].concat(["/chats", "/letters?class_of=2028", "/moments?class_of=2028", "/notices", "/me/sessions", "/me/everything"]);
+].concat(["/chats", "/moments?class_of=2028", "/notices", "/me/sessions", "/me/everything"]);
 
 test("anyone may come in as any of them, and every place opens", async () => {
   expect(keys.size).toBe(CAST.length);
@@ -39,7 +41,6 @@ test("anyone may come in as any of them, and every place opens", async () => {
       expect(answer.status, `${name}: ${place} ${JSON.stringify(answer.body).slice(0, 200)}`).toBe(200);
     }
   }
-  // Four hundred and fifty-nine questions, on whatever machine this is.
 }, 60_000);
 
 test("Nour finds a day worth opening", async () => {
@@ -65,12 +66,10 @@ test("a visitor who reads English finds every line of it in English", async () =
       union all select name || headline || about || array_to_string(skills, ' ') from people
       union all select name || about from rooms union all select title || about || place from events
       union all select title || about from projects union all select words from pictures union all select words from notices
-      union all select words from moments union all select title from letters union all select words from letter_words
-      union all select area || spot || words from rides union all select place || words from hours union all select words from turns
+      union all select words from moments union all select words from stories union all select title from highlights
       union all select words from book union all select words from reports union all select words from poll_choices union all select words from thanks
-      union all select details::text from posts union all select tag from tags`,
+      union all select tag from tags`,
   );
-  expect(lines.length).toBeGreaterThan(300);
-  // Where one lives keeps the name it has in the list of places, which the page tells in both.
+  expect(lines.length).toBeGreaterThan(280);
   expect(lines.map((l) => l.words).filter((t) => /[\u0621-\u064a]/.test(t))).toEqual([]);
 }, 60_000);

@@ -66,8 +66,7 @@ export async function seed(db: Db, language: "ar" | "en" = "ar"): Promise<void> 
     const rooms = await makeRooms(sql);
     const events = await makeEvents(sql, rooms);
     const posts = await makePosts(sql, rooms);
-    await makeRides(sql);
-    await officeHours(sql);
+    await makeStories(sql);
     await memories(sql, events);
     await talk(sql);
     await trouble(sql);
@@ -83,11 +82,11 @@ async function people(sql: Sql): Promise<void> {
   const row = async (id: string, a: Actor, state = "active") => {
     const joined = (a.class_of ? Math.max(2, 30 - (a.class_of - 2026) * 6) : 34) * 30 - Math.floor(draw() * 40);
     await sql`
-      insert into people (id, email, name, listed_as, role, school, program, class_of, headline, about, skills, links, moderator, admin, state,
+      insert into people (id, email, name, listed_as, role, school, program, class_of, headline, about, skills, links, private, moderator, admin, state,
                           joined_at, seen_at)
       values (${id}, ${`${a.listed.split(" ")[0]?.toLowerCase()}.${a.key}@example.edu`}, ${a.name}, ${a.listed}, ${a.role}::app.role,
               ${a.school ?? schoolOf(a.program ?? null)}, ${a.program}, ${a.class_of}, ${a.headline}, ${a.about ?? ""}, ${a.skills ?? []}::text[],
-              ${a.links ?? []}::text[], ${a.moderator ?? false}, ${a.admin ?? false}, ${state},
+              ${a.links ?? []}::text[], ${a.private ?? false}, ${a.moderator ?? false}, ${a.admin ?? false}, ${state},
               now() - make_interval(days => ${joined}), now() - make_interval(mins => ${Math.floor(draw() ** 3 * 9 * DAY)}))`;
   };
   for (const a of told.CAST) await row(personId(a.key), a);
@@ -171,18 +170,18 @@ async function makeEvents(sql: Sql, rooms: Map<string, string>): Promise<Map<str
     const from = dayAt(e.on, e.from);
     const to = new Date(from.getTime() + e.hours * 3_600_000);
     const [made] = await sql<{ id: string }>`
-      insert into events (id, room, host, title, about, place, starts_at, ends_at, seats, cover, tint)
+      insert into events (id, room, host, title, about, place, starts_at, ends_at, cover, tint)
       values (uuidv7('-9 days'::interval), ${e.room ? rooms.get(e.room) : null}, ${personId(e.by)}, ${e.title}, ${e.about}, ${e.place},
-              ${from.toISOString()}::timestamptz, ${to.toISOString()}::timestamptz, ${e.seats}, ${pictureId(e.cover)}, ${e.tint})
+              ${from.toISOString()}::timestamptz, ${to.toISOString()}::timestamptz, ${pictureId(e.cover)}, ${e.tint})
       returning id`;
     const id = (made as { id: string }).id;
     events.set(e.key, id);
     for (const [i, key] of e.going.entries()) {
-      await sql`insert into guests (event, person, state, at, came_at)
-                values (${id}, ${personId(key)}, 'going', now() - make_interval(hours => ${90 - i * 5}), ${e.came?.includes(key) ? from.toISOString() : null}::timestamptz)`;
+      await sql`insert into guests (event, person, state, at)
+                values (${id}, ${personId(key)}, 'going', now() - make_interval(hours => ${90 - i * 5}))`;
     }
-    for (const key of e.maybe ?? [])
-      await sql`insert into guests (event, person, state) values (${id}, ${personId(key)}, 'maybe')`;
+    for (const key of e.interested ?? [])
+      await sql`insert into guests (event, person, state) values (${id}, ${personId(key)}, 'interested')`;
   }
   return events;
 }
@@ -247,14 +246,12 @@ async function makePost(sql: Sql, p: PostSeed, rooms: Map<string, string>): Prom
     everyone: null,
     room: null,
   }[audience];
-  const { until, ...details } = p.details ?? {};
-  if (typeof until === "number") Object.assign(details, { until: dayFrom(until) });
   await as(sql, p.by);
   const [made] = await sql<{ id: string }>`
-    insert into posts (id, author, hidden, room, kind, words, audience, audience_is, details, poll_ends, settled)
-    values (uuidv7(make_interval(secs => ${-Math.round(p.ago * 60)})), ${p.hidden ? null : personId(p.by)}, ${p.hidden ?? false}, ${p.room ? rooms.get(p.room) : null},
-            ${p.kind ?? "post"}, ${words}, ${audience}, ${is}, ${JSON.stringify(details)}::jsonb,
-            ${p.poll ? new Date(Date.now() + p.poll.days * 86_400_000 - p.ago * 60_000).toISOString() : null}::timestamptz, ${p.settled ?? false})
+    insert into posts (id, author, room, kind, words, audience, audience_is, poll_ends, closed, pinned_at)
+    values (uuidv7(make_interval(secs => ${-Math.round(p.ago * 60)})), ${personId(p.by)}, ${p.room ? rooms.get(p.room) : null},
+            ${p.kind ?? "post"}, ${words}, ${audience}, ${is},
+            ${p.poll ? new Date(Date.now() + p.poll.days * 86_400_000 - p.ago * 60_000).toISOString() : null}::timestamptz, ${p.closed ?? false}, ${p.pinned ? new Date().toISOString() : null}::timestamptz)
     returning id`;
   const { id } = made as { id: string };
   const pictures = (p.pictures ?? []).flatMap((key) => pictureId(key) ?? []);
@@ -278,8 +275,8 @@ async function makeRemark(
   await as(sql, r.by);
   const ago = Math.max(0.5, p.ago - r.after);
   const [made] = await sql<{ id: string }>`
-    insert into remarks (id, post, parent, author, hidden, words)
-    values (uuidv7(make_interval(secs => ${-Math.round(ago * 60)})), ${post}, ${parent}, ${r.asker ? null : personId(r.by)}, ${r.asker ?? false}, ${settle(r.words)})
+    insert into remarks (id, post, parent, author, words)
+    values (uuidv7(make_interval(secs => ${-Math.round(ago * 60)})), ${post}, ${parent}, ${personId(r.by)}, ${settle(r.words)})
     returning id`;
   const { id } = made as { id: string };
   if (r.cheers) {
@@ -290,33 +287,44 @@ async function makeRemark(
     ).map(personId);
     await sql`insert into remark_cheers (remark, person) select ${id}::uuid, p from unnest(${by}::uuid[]) p`;
   }
-  if (r.answer && p.settled) await sql`update posts set answer = ${id} where id = ${post}`;
+  if (r.answer) await sql`update posts set answer = ${id} where id = ${post}`;
   for (const reply of r.replies ?? []) await makeRemark(sql, p, post, reply, id, able, draw);
 }
 
-async function officeHours(sql: Sql): Promise<void> {
-  for (const h of told.HOURS) {
-    const starts = dayAt(h.on, h.at);
+async function makeStories(sql: Sql): Promise<void> {
+  const draw = luck(43);
+  const kept = new Map<string, string>();
+  for (const s of told.STORIES) {
+    const picture = pictureId(s.picture);
     const [made] = await sql<{ id: string }>`
-      insert into hours (owner, place, words, starts_at, ends_at, minutes)
-      values (${personId(h.by)}, ${h.place}, ${h.words ?? ""}, ${starts.toISOString()}::timestamptz,
-              ${new Date(starts.getTime() + h.many * h.minutes * 60_000).toISOString()}::timestamptz, ${h.minutes})
+      insert into stories (id, author, picture, words, tint, audience, ends_at)
+      values (uuidv7(make_interval(secs => ${-Math.round(s.ago * 3600)})), ${personId(s.by)}, ${picture}, ${s.words ?? (picture ? "" : "…")},
+              ${s.tint ?? "purple"}, ${s.audience ?? "followers"}, now() + make_interval(secs => ${Math.round((24 - s.ago) * 3600)}))
       returning id`;
-    for (const [n, key, words = ""] of h.taken) {
-      await sql`insert into turns (hour, n, person, words) values (${(made as { id: string }).id}, ${n}, ${personId(key)}, ${words})`;
-    }
+    const { id } = made as { id: string };
+    if (s.key) kept.set(s.key, id);
+    // Nour has seen the older half of them, and the rest wait for her.
+    const by = some(
+      told.CAST.map((c) => c.key).filter((k) => k !== s.by && k !== "nour"),
+      s.seen ?? 0,
+      draw,
+    );
+    if (s.ago > 8 && s.ago < 24) by.push("nour");
+    await sql`
+      insert into story_views (story, person, loved, at)
+      select ${id}::uuid, p, n <= ${s.loved ?? 0}, now() - make_interval(mins => (n * 7)::int)
+      from unnest(${by.map(personId)}::uuid[]) with ordinality t(p, n)`;
+    await sql`update stories set views = ${by.length}, loves = ${Math.min(s.loved ?? 0, by.length)} where id = ${id}`;
   }
-}
-
-async function makeRides(sql: Sql): Promise<void> {
-  for (const r of told.RIDES) {
-    const [made] = await sql<{ id: string }>`
-      insert into rides (driver, way, area, spot, leaves_at, seats, for_women, words)
-      values (${personId(r.by)}, ${r.way}, ${r.area}, ${r.spot}, ${dayAt(r.on, r.at).toISOString()}::timestamptz, ${r.seats}, ${r.for_women ?? false}, ${r.words ?? ""})
-      returning id`;
-    for (const [key, state, words = ""] of r.riders ?? []) {
-      await sql`insert into riders (ride, person, state, words) values (${(made as { id: string }).id}, ${personId(key)}, ${state}, ${words})`;
-    }
+  for (const h of told.HIGHLIGHTS) {
+    const [made] = await sql<{
+      id: string;
+    }>`insert into highlights (owner, title) values (${personId(h.by)}, ${h.title}) returning id`;
+    await sql`insert into highlighted (highlight, story)
+              select ${(made as { id: string }).id}::uuid, s from unnest(${h.stories.map((k) => kept.get(k))}::uuid[]) s`;
+  }
+  for (const friend of ["mariam", "yasmine"]) {
+    await sql`insert into close_friends (person, friend) values (${personId("nour")}, ${personId(friend)}), (${personId(friend)}, ${personId("nour")})`;
   }
 }
 
@@ -342,13 +350,6 @@ async function memories(sql: Sql, events: Map<string, string>): Promise<void> {
       draw,
     ).map(personId);
     await sql`insert into moment_loves (moment, person) select ${(made as { id: string }).id}::uuid, p from unnest(${lovers}::uuid[]) p`;
-  }
-  for (const l of told.LETTERS) {
-    const opens = typeof l.opens === "number" ? dayFrom(l.opens) : l.opens;
-    const [made] = await sql<{ id: string }>`
-      insert into letters (id, author, class_of, title, opens_on, tint)
-      values (uuidv7(make_interval(days => ${-l.written})), ${personId(l.by)}, ${l.class_of}, ${l.title}, ${opens}, ${l.tint}) returning id`;
-    await sql`insert into letter_words (letter, words, picture) values (${(made as { id: string }).id}, ${l.words}, ${pictureId(l.picture)})`;
   }
 }
 
@@ -384,9 +385,11 @@ async function trouble(sql: Sql): Promise<void> {
     ["mariam", ""],
     ["ziad", ""],
   ]);
-  await as(sql, "seif");
   const [unkind] = await sql<{ id: string }>`
-    insert into posts (id, hidden, kind, words) values (uuidv7('-140 minutes'::interval), true, 'question', ${told.TROUBLE.unkind}) returning id`;
+    insert into posts (id, author, words) values (uuidv7('-140 minutes'::interval), '00000000-0000-7000-8000-0000000003a0', ${told.TROUBLE.unkind}) returning id`;
+  // How often somebody was stopped before sending is a number that moderators see.
+  await sql`insert into refusals (person, day, many) values ('00000000-0000-7000-8000-0000000003a0', current_date, 6),
+            ('00000000-0000-7000-8000-0000000003a0', current_date - 1, 3)`;
   await report((unkind as { id: string }).id, "harassment", [
     ["salma", tell("الحديث عن شخص معروف")],
     ["samy", ""],
@@ -435,7 +438,8 @@ async function news(
   });
   await send("nour", 27, "remark", "hala", { post: "arm", words: tell("أريد أن أراه في المحاضرة القادمة يا نور.") });
   await send("nour", 32, "cheer", "omar", { post: "arm", words: arm });
-  await send("nour", 130, "room-invited", "mariam", { room: "surprise", words: tell("مفاجأة للدكتورة هالة") });
+  await send("nour", 44, "story-love", "yasmine", {});
+  await send("nour", 130, "room-invited", "jana", { room: "motion", words: tell("معمل التحريك") });
   await send("nour", 2900, "follow", "nada", {});
   await send("nour", 12 * DAY, "thanks", "hala", { words: tell("شرحت الـ gradient descent لزملائها أفضل مما شرحته أنا.") });
   await send("hala", 24, "reply", "nour", { post: "arm", words: tell("سأحضره يا دكتورة، ومعه أكواب بلاستيكية") });
