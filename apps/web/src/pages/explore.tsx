@@ -200,13 +200,9 @@ export function Tiles({ of, tall = false, waiting = false }: { of?: Post[]; tall
         const [first] = p.pictures;
         if (!first) return null;
         return (
-          <Link
-            href={`/post/${p.id}`}
-            key={p.id}
-            className={high.has(i) ? (i % 9 === 0 ? "high start" : "high end") : undefined}
-            aria-label={`${p.author.name}: ${first.words || p.words.slice(0, 80)}`}
-          >
-            <Photo of={first} ratio="auto" sizes="(min-width: 720px) 320px, 50vw" />
+          <Link href={`/post/${p.id}`} key={p.id} className={high.has(i) ? (i % 9 === 0 ? "high start" : "high end") : undefined}>
+            <span className="sr">{`${p.author.name}: ${first.words || p.words.slice(0, 80)}`}</span>
+            <Photo of={{ ...first, words: "" }} ratio="auto" sizes="(min-width: 720px) 320px, 50vw" />
             {p.pictures.length > 1 && <Icon name="images-square" full />}
             {p.pinned && !tall && <Icon name="push-pin" full />}
             <span className="tile-over" aria-hidden>
