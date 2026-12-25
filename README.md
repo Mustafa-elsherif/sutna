@@ -4,7 +4,7 @@
 
 # Sutna · صوتنا
 
-**The private social network of a university: classes, clubs, events, questions and memories, for its members only.**
+**The social network of one university. Photos, stories, groups and messages, with real names and no room for abuse.**
 
 Made for [SU Tech, ElSewedy University of Technology](https://sut.edu.eg), by one of its students.
 
@@ -14,16 +14,14 @@ Made for [SU Tech, ElSewedy University of Technology](https://sut.edu.eg), by on
 [![security](https://github.com/Mustafa-elsherif/sutna/actions/workflows/security.yml/badge.svg)](https://github.com/Mustafa-elsherif/sutna/actions/workflows/security.yml)
 [![MIT](https://img.shields.io/badge/licence-MIT-58286e)](LICENSE)
 
-<img src="docs/pictures/phones.webp" alt="Three phones: the feed, a class book, and a booking in a professor's office hours">
+<img src="docs/pictures/phones.webp" alt="Three phones: the feed with stories, Explore, and a profile">
 
 </div>
 
-The systems a university has know your grades, your attendance and your assignments. None of them knows that the robotics
-club finally made the arm hold a cup, that someone found a calculator on table 9, or what the class of 2028 looked like
-on its first day. That lives in thirty WhatsApp groups and is gone in a year.
-
-Sutna is where it stays. You come in with your university account, and so does everyone else: students, professors,
-teaching assistants, staff, and graduates after them. Nobody else can.
+Everything that happens at a university happens somewhere else: in thirty WhatsApp groups, on Instagram among
+strangers, on pages that nobody moderates. Sutna is one place for it, open only to those who belong. You come in with
+your university account, and so does everyone else: students, professors, teaching assistants, staff, and graduates after
+them. Nobody else can.
 
 > **The demo is all of Sutna, inside your browser.** It is not a video and not a mock-up: the same code and a real Postgres
 > run in the page, with a university of invented people. Come in as a student, then as her professor, then as a moderator.
@@ -33,48 +31,50 @@ teaching assistants, staff, and graduates after them. Nobody else can.
 
 | | |
 | --- | --- |
-| **The day** | The home page opens with today: what is on, whose turn it is, who is driving, which letter has opened, and what happened on this day last year |
-| **Posts** | To the whole university, a school, a program, a class or a group. Photos, polls with secret votes, six ways to react, comments that name people. In the order they were written, and with an end |
-| **Questions without a name** | For those too shy to ask. Nobody sees who asked, moderators included. It takes two of them, and it is written down |
-| **Groups** | Clubs, courses, teams and friends: open, by request, or hidden. The university can mark one as official |
-| **Office hours** | A professor puts up an hour, cut into turns. Students take one instead of queueing at the door, and only the two know who took it |
-| **Events** | Seats, a waiting list that moves by itself, a pass with a code, and a door that reads it |
-| **Rides** | Who drives to campus from your side of the city, with free seats. The meeting place is told only to those who ride |
-| **Teams, and lost and found** | Say whom your team lacks. Say what you found, and keep one detail to yourself |
-| **The class book** | Each class keeps its photos, month by month, for as long as there is a university |
-| **Letters to the future** | A class writes to itself and seals the letter until a day. The database keeps it shut: not even its writer can read it back |
-| **Your page** | Projects, skills, and recommendations from professors with their names on them. Something to show when you look for work |
-| **Messages** | One to one or in groups, live, with photos and answers |
-| **Your card** | A code that a colleague's phone reads to find you |
-| **Moderation** | Reports, members, restrictions with a reason, and an audit log that cannot be rewritten unseen |
+| **Feed** | Photos and posts from people you follow and groups you are in, in the order they were shared, and with an end |
+| **Stories** | A photo or a few words that disappear after 24 hours, for everyone, followers or close friends. Replies, likes, who viewed them, and highlights that stay on your profile |
+| **Explore** | Photos from across the university, trending tags, and a search that finds people in Arabic or English |
+| **Posts** | Up to ten photos, polls with secret votes, questions with an accepted answer, six reactions, mentions, tags, saved posts. For the whole university, a school, a program, a class or followers |
+| **Profile** | Your photos, posts, projects, skills, and recommendations from professors with their names on them. Up to three pinned posts. Public or private |
+| **Messages** | One to one or in groups, live: photos, replies, likes, read receipts you can turn off, and posts passed on from the feed |
+| **Groups** | Clubs, courses, classes, teams and offices. Open, or by request. The university can mark one as official |
+| **Events** | What is on, and which of your friends are going |
+| **Class books** | Each class keeps its photos, month by month, for as long as there is a university |
+| **Moderation** | Reports, members with their university identity, restrictions with a reason, numbers, and an audit log that cannot be rewritten unseen |
 
 Arabic and English, light and dark, on a phone or a wide screen, with a keyboard or a screen reader. Search finds *محمد
 مصطفى* when you type *Mohamed Mostafa*, and the other way round.
 
 <img src="docs/pictures/wide.webp" alt="Sutna on a wide screen, in English">
 
-## A respectful place
+## Abuse cannot be sent
 
-Real names, inside a university. So what is written is checked **before** it is published, in Arabic and in English:
+Most networks clean up after someone was hurt. Here the check comes first:
 
-- Insults, sexual words and slurs are refused, however they are spelled. So are phone numbers and ID numbers in public.
-- Explicit images are screened by a model on the university's own server. Stickers and animated images are not accepted.
-- Three refusals pause a person's writing. Three reports hide a post until a moderator has looked at it.
-- Moderators may restrict or suspend, always with a reason, and every act of theirs is logged.
+- **While you type.** Insults, threats, sexual words and slurs, in Arabic, English and *3arabizi*, are recognised as they
+  are written, and the send button stays shut until they are gone. The server checks again. It knows a lost dog from an
+  insult.
+- **Before a photo leaves the phone.** An open model looks at it on the device. If it is indecent, it is not sent to anyone.
+- **Nobody can insist.** Someone you do not follow can send you one text message, and no more until you accept.
+- **Your rules.** A private account, who may message, comment and mention you, and your own list of words that no comment may
+  hold.
+- **Real names.** No anonymous posts and no secret groups. Moderators, and only they, see the university email behind an
+  account.
 
-What is refused, how, and what a machine cannot do: [docs/community.md](docs/community.md).
+What is stopped, how well, and what a machine cannot do: [docs/community.md](docs/community.md).
 
 ## What it does not do
 
-No ads. No algorithm that decides what you see. No counting of how long you stayed. No tracking of who opened whose page.
-It does not repeat what the university's own systems do: there are no grades here, no attendance and no assignments.
+No ads. No counting of how long you stayed. No tracking of who opened whose page. The feed is not ranked; Explore is, by
+[one line that anyone can read](docs/architecture.md#decisions-worth-knowing). And it does not repeat what the
+university's own systems do: no grades, no attendance, no bookings.
 
 ## Safe
 
 - Signing in happens at Microsoft, with the university's own accounts. **Sutna never sees a password.**
 - **The database decides who sees what**, on every query, with row-level security. The server works as a role that owns nothing.
 - Every photo is drawn again from its pixels, so where it was taken is lost on the way.
-- The university email is shown to nobody, moderators included.
+- The university email is shown to no member. Moderators can see it, and it is written down that they did.
 - A person can take everything that is kept about them in one file, and can leave with all of it.
 
 What is promised, where in the code each promise is kept, and what is *not* promised: [SECURITY.md](SECURITY.md).
@@ -106,7 +106,7 @@ that sends 135 kB before the first post, and the same page inside [Capacitor](ht
 
 Why it is this way: [docs/architecture.md](docs/architecture.md). How to work on it: [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Every change is checked: the types, 94 tests of the core on three Postgres versions, 16 of the server, every page in both
+Every change is checked: the types, 97 tests of the core on three Postgres versions, 16 of the server, every page in both
 languages and both looks in Chrome, Firefox and WebKit against WCAG 2.2 AA, the container with its copy put back, and
 the Android app. The iPhone app is built whenever it changes.
 

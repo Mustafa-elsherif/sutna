@@ -4,7 +4,7 @@ Three ideas hold it together.
 
 **The database decides who sees what.** Every table has row-level security, and the server speaks to Postgres as a role
 that owns nothing (`sutna_app`), with the person who asks set for one transaction. A route that forgets a condition shows
-an empty list, not somebody's letter. What needs more than one person may see, such as counting the free seats, is a
+an empty list, not somebody's post. What needs more than one person may see, such as counting the views of a story, is a
 small `security definer` function that gives back only the number.
 
 **There is one Sutna, and it runs in two places.** `packages/core` is a function from a request to an answer. It knows
@@ -42,7 +42,7 @@ flowchart LR
 | --- | --- |
 | `packages/core/migrations` | The database: tables, policies, and the functions that give each thing its shape. Read these first |
 | `packages/core/src` | Routes, sign-in, limits, notices, the day's upkeep |
-| `packages/core/src/demo` | The invented university: 27 people, their rooms, posts, rides, office hours and letters |
+| `packages/core/src/demo` | The invented university: 27 people, their groups, posts, stories and messages |
 | `apps/server` | What a machine adds: http, Postgres connections, pictures through sharp, web push, settings |
 | `apps/web` | The page, and the worker that holds the demo |
 | `apps/mobile` | The Android and iPhone projects around the page |
@@ -55,15 +55,23 @@ also as its consonants (`app.sound`), folded so that both alphabets give the sam
 ش and sh. A search in either finds the other. On 272 pairs of Egyptian names, 270 match
 ([`names.txt`](../packages/core/test/names.txt)); the two that do not are written down there.
 
-**A question without a name leaves no trace of it.** The post has no author. Who asked is in `hidden_authors`, which the
-app's role cannot select from. The owner of a picture is not readable either, because a picture in such a question would
-give its writer away. Notices reach the writer through a function that does not say who that is.
+**What may not be said is stopped twice, by one file.** `manners.ts` has no dependencies. The page runs it on every
+key and shuts the button; the server runs it on every field that others read. The same goes for pictures: the model
+(4.3 MB, fetched when the first photo is chosen) runs in a worker of the page, and again beside sharp on the server.
+What is refused is not logged. Only a count for the day is kept.
 
-**Letters to the future are sealed by the database.** The words of a letter are in their own table, whose policy compares
-`opens_on` with today. Before that day not even its writer reads it back.
+**A stranger's second message is refused by a trigger.** So are the comments that pile up on one person, the text that is
+sent again and again, and the words that somebody does not want under their posts. They are in the database because
+there is more than one way in: the page, the phone apps, and whoever writes a script.
 
-**Seats, turns and queues hold when many reach at once.** Joining an event locks it, counts, and answers *going* or
-*waiting*. A test sends twenty people at five seats. A turn in office hours is a primary key, so two cannot hold it.
+**Private means the policy says so.** A post for everyone by a private account is visible through
+`app.open_to_me(author)`, in the one policy that every list, search, tag and message passes through. A test reads all of
+them as a stranger. A post that is passed on in a message is looked up as the person who reads it, so passing it on does
+not show it to anyone who could not open it.
+
+**Only Explore is ranked, and the formula is one line of SQL.** `(1 + reactions + 2 × comments) / (hours + 12)^1.2`, over
+photos shared with everyone in thirty days. It uses nothing about the person who looks, apart from leaving out whom they
+muted or blocked. The home page is in the order things were written.
 
 **The moderators' record can be checked.** Each line of `book` carries the hash of the one before. Changing or removing one
 breaks the chain at that line, and the desk says which. Its last mark can be written down elsewhere.

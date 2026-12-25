@@ -21,4 +21,4 @@ Three habits keep this code in one piece:
 
 A migration that has been released is never edited. Add another.
 
-Say in the message of a commit what changes for whoever uses it: `feat(web): take a turn in someone's office hours`.
+Say in the message of a commit what changes for whoever uses it: `feat(web): answer a story in a message`.
