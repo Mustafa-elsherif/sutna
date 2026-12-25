@@ -11,7 +11,7 @@ import { download } from "../lib/share.ts";
 import { ago } from "../lib/time.ts";
 import { redraw } from "../lib/redraw.ts";
 import { PeoplePicker, PersonRow } from "../parts/person.tsx";
-import { Empty, Spin, Switch } from "../ui/bits.tsx";
+import { Spin, Switch } from "../ui/bits.tsx";
 import { Icon, type IconName } from "../ui/icon.tsx";
 import { Radios } from "../ui/radios.tsx";
 import { toast } from "../ui/toast.tsx";
@@ -111,7 +111,7 @@ function All() {
           {say("ما نحفظه، ونسخة منه، وحذف الحساب", "What is kept, a copy of it, and account deletion")}
         </Way>
         <Way to="/settings/sessions" icon="device-mobile" title={say("الأجهزة المسجَّل دخولها", "Active sessions")} />
-        <Way to="/settings/blocked" icon="prohibit" title={say("المحظورون", "Blocked accounts")} />
+        <Way to="/settings/blocked" icon="prohibit" title={say("المحظورون والمكتومون", "Blocked and muted")} />
         {watches(me) && <Way to="/desk" icon="shield-check" title={say("مكتب المشرفين", "Moderation")} />}
         <Way to="/about" icon="info" title={say("عن صوتنا", "About Sutna")} />
       </section>
@@ -296,7 +296,7 @@ function Privacy() {
       </section>
       <section className="block way-list">
         <Way to="/settings/close" icon="star" title={say("الأصدقاء المقربون", "Close friends")} />
-        <Way to="/settings/blocked" icon="prohibit" title={say("المحظورون", "Blocked accounts")} />
+        <Way to="/settings/blocked" icon="prohibit" title={say("المحظورون والمكتومون", "Blocked and muted")} />
         <Way to="/about" icon="shield-check" title={say("ميثاق صوتنا", "Community guidelines")} />
       </section>
     </>
@@ -466,11 +466,14 @@ function Sessions() {
 
 function Blocked() {
   const { data } = useAsk<{ id: string; name: string }[]>("/me/blocks");
+  const { data: muted } = useAsk<Card[]>("/me/mutes");
+  const hear = useDo((id: string) => ask("DELETE", `/people/${id}/mute`), { done: () => stale("/") });
   const free = useDo((id: string) => ask("DELETE", `/people/${id}/block`), { done: () => stale("/") });
   return (
     <>
-      <Top title={say("المحظورون", "Blocked accounts")} />
+      <Top title={say("المحظورون والمكتومون", "Blocked and muted")} />
       <section className="block">
+        <h2>{say("المحظورون", "Blocked accounts")}</h2>
         {!data && <Spin />}
         {data?.map((p) => (
           <div className="way" key={p.id}>
@@ -481,7 +484,22 @@ function Blocked() {
             </button>
           </div>
         ))}
-        {data?.length === 0 && <Empty shape="u" title={say("لا أحد", "No one")} />}
+        {data?.length === 0 && <p className="dim quiet">{say("لا أحد", "No one")}</p>}
+      </section>
+      <section className="block">
+        <h2>{say("المكتومون", "Muted accounts")}</h2>
+        {muted?.map((c) => (
+          <PersonRow
+            of={c}
+            key={c.id}
+            end={
+              <button type="button" className="btn little" onClick={() => hear.mutate(c.id)}>
+                {say("إلغاء الكتم", "Unmute")}
+              </button>
+            }
+          />
+        ))}
+        {muted?.length === 0 && <p className="dim quiet">{say("لا أحد", "No one")}</p>}
       </section>
     </>
   );
