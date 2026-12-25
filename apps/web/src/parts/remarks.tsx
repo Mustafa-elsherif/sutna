@@ -7,6 +7,7 @@ import { number, say } from "../lib/say.ts";
 import { ago } from "../lib/time.ts";
 import { Avatar } from "../ui/avatar.tsx";
 import { Spin, Trouble } from "../ui/bits.tsx";
+import { Held, useHeld } from "../ui/held.tsx";
 import { Icon } from "../ui/icon.tsx";
 import { Sheet, useClose } from "../ui/sheet.tsx";
 import { Words } from "../ui/words.tsx";
@@ -22,7 +23,8 @@ export function Remarks({ post }: { post: Post }) {
   const [empty, setEmpty] = useState(true);
   const writer = useRef<Writing>(null);
   const put = (change: (all: Remark[]) => Remark[]) => answers.setQueryData<Remark[]>([path], (all = []) => change(all));
-  const hidden = post.mine && !post.author;
+  const [words, setWords] = useState("");
+  const held = useHeld(words, { long: true });
 
   const send = useDo(
     () => ask<Remark>("POST", path, { words: writer.current?.words(), ...(to ? { parent: to.parent ?? to.id } : {}) }),
@@ -32,6 +34,7 @@ export function Remarks({ post }: { post: Post }) {
         mendPost(post.id, (p) => ({ ...p, remarks: p.remarks + 1 }));
         writer.current?.clear();
         setEmpty(true);
+        setWords("");
         setTo(null);
         requestAnimationFrame(() =>
           document.querySelector(`#r-${made.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" }),
@@ -67,64 +70,73 @@ export function Remarks({ post }: { post: Post }) {
           </div>
         ))}
       </section>
-      <form
-        className="remark-form"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (!empty) send.mutate();
-        }}
-      >
-        {to && (
-          <p className="dim small row">
-            <span className="grow">
-              {say("رد على ", "Replying to ")}
-              <bdi className="strong">{to.author ? firstName(to.author.name) : say("صاحب السؤال", "the author")}</bdi>
-            </span>
-            <button
-              type="button"
-              className="round little"
-              onClick={() => setTo(null)}
-              aria-label={say("إلغاء الرد", "Cancel reply")}
-            >
-              <Icon name="x" />
-            </button>
-          </p>
-        )}
-        <div className="row">
-          <Avatar of={hidden ? null : me} size={36} />
-          <Writer
-            ref={writer}
-            id="remark"
-            className="input"
-            rows={1}
-            maxLength={2000}
-            placeholder={
-              hidden
-                ? say("رد دون ذكر اسمك", "Reply anonymously")
-                : post.kind === "question"
-                  ? say("اكتب إجابتك", "Write your answer")
-                  : say("اكتب تعليقًا", "Write a comment")
-            }
-            aria-label={say("تعليق", "Comment")}
-            onWrite={(w) => setEmpty(!w.trim())}
-            onKeyDown={(e) => {
-              if (
-                e.key === "Enter" &&
-                !e.shiftKey &&
-                !e.nativeEvent.isComposing &&
-                matchMedia("(pointer: fine)").matches &&
-                !document.querySelector(".picks")
-              ) {
-                e.preventDefault();
-                if (!empty) send.mutate();
+      {post.closed && !post.mine ? (
+        <p className="tip closed">
+          <Icon name="lock-simple" />
+          {say("التعليقات غير متاحة لك على هذا المنشور.", "Comments are limited on this post.")}
+        </p>
+      ) : (
+        <form
+          className="remark-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!empty && held.ok) send.mutate();
+          }}
+        >
+          {to && (
+            <p className="dim small row">
+              <span className="grow">
+                {say("رد على ", "Replying to ")}
+                <bdi className="strong">{firstName(to.author.name)}</bdi>
+              </span>
+              <button
+                type="button"
+                className="round little"
+                onClick={() => setTo(null)}
+                aria-label={say("إلغاء الرد", "Cancel reply")}
+              >
+                <Icon name="x" />
+              </button>
+            </p>
+          )}
+          <Held of={held} />
+          <div className="row">
+            <Avatar of={me} size={36} />
+            <Writer
+              ref={writer}
+              id="remark"
+              className="input"
+              rows={1}
+              maxLength={2000}
+              placeholder={
+                post.kind === "question" ? say("اكتب إجابتك", "Write your answer") : say("اكتب تعليقًا", "Write a comment")
               }
-            }}
-          />
-          <button type="submit" className="round send" disabled={empty || send.isPending} aria-label={say("إرسال", "Send")}>
-            <Icon name="paper-plane-tilt" full />
-          </button>
-        </div>
-      </form>
+              aria-label={say("تعليق", "Comment")}
+              onWrite={(w) => (setEmpty(!w.trim()), setWords(w))}
+              onKeyDown={(e) => {
+                if (
+                  e.key === "Enter" &&
+                  !e.shiftKey &&
+                  !e.nativeEvent.isComposing &&
+                  matchMedia("(pointer: fine)").matches &&
+                  !document.querySelector(".picks")
+                ) {
+                  e.preventDefault();
+                  if (!empty && held.ok) send.mutate();
+                }
+              }}
+            />
+            <button
+              type="submit"
+              className="round send"
+              disabled={empty || !held.ok || send.isPending}
+              aria-label={say("إرسال", "Send")}
+            >
+              <Icon name="paper-plane-tilt" full />
+            </button>
+          </div>
+        </form>
+      )}
     </>
   );
 }
@@ -148,27 +160,17 @@ function One({
   const chosen = post.answer === r.id;
   return (
     <div id={`r-${r.id}`} className={`remark${r.parent ? " under" : ""}${chosen ? " chosen-one" : ""}`}>
-      {r.author ? (
-        <Link href={`/people/${r.author.id}`} aria-hidden tabIndex={-1}>
-          <Avatar of={r.author} size={r.parent ? 30 : 36} />
-        </Link>
-      ) : (
-        <Avatar of={null} size={r.parent ? 30 : 36} />
-      )}
+      <Link href={`/people/${r.author.id}`} aria-hidden tabIndex={-1}>
+        <Avatar of={r.author} size={r.parent ? 30 : 36} />
+      </Link>
       <div className="grow">
         <div className="bubble">
           <div className="row">
             <span className="grow">
-              {r.author ? (
-                <Link href={`/people/${r.author.id}`} className="strong">
-                  <bdi>{r.author.name}</bdi>
-                </Link>
-              ) : (
-                <span className="strong">{r.mine ? say("أنت", "You") : say("صاحب السؤال", "Author")}</span>
-              )}
-              {!post.author || post.author.id !== r.author?.id ? null : (
-                <span className="chip purple writer-mark">{say("صاحب المنشور", "Author")}</span>
-              )}
+              <Link href={`/people/${r.author.id}`} className="strong">
+                <bdi>{r.author.name}</bdi>
+              </Link>
+              {post.author.id === r.author.id && <span className="chip purple writer-mark">{say("صاحب المنشور", "Author")}</span>}
             </span>
             {chosen && (
               <span className="chip teal">
@@ -238,7 +240,7 @@ function RemarkActs({
   });
   const choose = useDo((remark: string | null) => ask("PUT", `/posts/${post.id}/answer`, { remark }), {
     done: (_, remark) => {
-      mendPost(post.id, (p) => ({ ...p, answer: remark, settled: remark !== null }));
+      mendPost(post.id, (p) => ({ ...p, answer: remark }));
       close();
     },
   });
@@ -254,15 +256,16 @@ function RemarkActs({
         <Icon name="copy" />
         {say("نسخ النص", "Copy text")}
       </button>
-      {r.mine ? (
-        <button type="button" className="bad" onClick={() => drop.mutate()}>
-          <Icon name="trash" />
-          {say("حذف", "Delete")}
-        </button>
-      ) : (
+      {!r.mine && (
         <button type="button" onClick={report}>
           <Icon name="flag" />
           {say("إبلاغ", "Report")}
+        </button>
+      )}
+      {(r.mine || post.mine) && (
+        <button type="button" className="bad" onClick={() => drop.mutate()}>
+          <Icon name="trash" />
+          {r.mine ? say("حذف", "Delete") : say("إزالته من منشوري", "Remove from my post")}
         </button>
       )}
     </div>

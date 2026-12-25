@@ -3,8 +3,10 @@ import { useState } from "react";
 import { useLocation } from "wouter";
 import { ask, stale, useAsk, useDo } from "../lib/api.ts";
 import { say } from "../lib/say.ts";
+import { Sections } from "../parts/sections.tsx";
 import { ROOM_KINDS, RoomRow, RoomTile } from "../parts/room.tsx";
 import { Bones, Empty, Switch, Trouble } from "../ui/bits.tsx";
+import { Held, useHeld } from "../ui/held.tsx";
 import { Icon } from "../ui/icon.tsx";
 import { Photo } from "../ui/picture.tsx";
 import { usePictures } from "../ui/picker.tsx";
@@ -12,10 +14,7 @@ import { Radios } from "../ui/radios.tsx";
 import { Sheet, useClose } from "../ui/sheet.tsx";
 import { Top } from "../ui/top.tsx";
 
-export const DOORS: Record<
-  Door,
-  { icon: "globe-simple" | "lock-simple" | "eye-slash"; ar: string; en: string; help: [string, string] }
-> = {
+export const DOORS: Record<Door, { icon: "globe-simple" | "lock-simple"; ar: string; en: string; help: [string, string] }> = {
   open: {
     icon: "globe-simple",
     ar: "مفتوحة",
@@ -27,12 +26,6 @@ export const DOORS: Record<
     ar: "بطلب",
     en: "By request",
     help: ["يراها الجميع، ولا يقرأ محتواها إلا الأعضاء", "Anyone can find it, only members can read"],
-  },
-  hidden: {
-    icon: "eye-slash",
-    ar: "مخفية",
-    en: "Hidden",
-    help: ["لا يعلم بها إلا من دُعي إليها", "Only invited members can find it"],
   },
 };
 
@@ -56,6 +49,7 @@ export function Rooms() {
           </button>
         }
       />
+      <Sections />
       {error && <Trouble of={error} again={() => void refetch()} />}
       {!data && !error && <Bones />}
       {invited.length > 0 && (
@@ -123,6 +117,7 @@ function RoomForm({ of }: { of?: Room }) {
   const [tint, setTint] = useState<Tint>(of?.tint ?? "purple");
   const [leads, setLeads] = useState(of?.only_leads ?? false);
   const [closed, setClosed] = useState(of?.closed ?? false);
+  const held = useHeld([name, about], { long: true });
   const cover = usePictures([], 1);
   const picked = cover.pictures[0];
   const save = useDo(
@@ -228,7 +223,12 @@ function RoomForm({ of }: { of?: Room }) {
           set={setClosed}
         />
       )}
-      <button type="submit" className="btn main wide" disabled={name.trim().length < 2 || cover.busy || save.isPending}>
+      <Held of={held} />
+      <button
+        type="submit"
+        className="btn main wide"
+        disabled={!held.ok || name.trim().length < 2 || cover.busy || save.isPending}
+      >
         {of ? say("حفظ", "Save") : say("إنشاء", "Create")}
       </button>
     </form>

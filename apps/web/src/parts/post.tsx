@@ -4,9 +4,9 @@ import { Link, useLocation } from "wouter";
 import { ask, mendPost, stale, useDo } from "../lib/api.ts";
 import { useMe } from "../lib/me.tsx";
 import { brief, className, programName, schoolName } from "../lib/places.ts";
-import { CHEERED, many, number, say, SEATS, VOTES } from "../lib/say.ts";
+import { CHEERED, many, number, say, VOTES } from "../lib/say.ts";
 import { share } from "../lib/share.ts";
-import { ago, dayMonth, until } from "../lib/time.ts";
+import { ago, dayMonth } from "../lib/time.ts";
 import { Avatar } from "../ui/avatar.tsx";
 import { Icon, type IconName } from "../ui/icon.tsx";
 import { Sheet, useClose } from "../ui/sheet.tsx";
@@ -15,14 +15,12 @@ import { Words } from "../ui/words.tsx";
 import { Cheer, CheerMark } from "./cheer.tsx";
 import { Composer } from "./composer.tsx";
 import { ReportSheet } from "./report.tsx";
+import { SendSheet } from "./send.tsx";
 import { Gallery } from "./viewer.tsx";
 
 export const KINDS: Record<PostKind, { icon: IconName; ar: string; en: string; tint: string }> = {
   post: { icon: "note-pencil", ar: "منشور", en: "Post", tint: "" },
   question: { icon: "question", ar: "سؤال", en: "Question", tint: "purple" },
-  team: { icon: "handshake", ar: "بحث عن فريق", en: "Looking for a team", tint: "teal" },
-  lost: { icon: "binoculars", ar: "مفقود", en: "Lost", tint: "coral" },
-  found: { icon: "package", ar: "معثور عليه", en: "Found", tint: "teal" },
   notice: { icon: "megaphone-simple", ar: "إعلان", en: "Announcement", tint: "coral" },
 };
 
@@ -43,8 +41,9 @@ export function audienceName(p: Pick<Post, "audience" | "audience_is">): { icon:
   }
 }
 
-export function PostCard({ post, whole = false }: { post: Post; whole?: boolean }) {
+export function PostCard({ post, whole = false, pinned = false }: { post: Post; whole?: boolean; pinned?: boolean }) {
   const [menu, setMenu] = useState(false);
+  const [sending, setSending] = useState(false);
   const [just, setJust] = useState(false);
   const [, go] = useLocation();
   const kind = KINDS[post.kind];
@@ -60,27 +59,17 @@ export function PostCard({ post, whole = false }: { post: Post; whole?: boolean 
   return (
     <article
       className={whole ? "post whole" : "post"}
-      aria-label={`${kind[say("ar", "en") as "ar" | "en"]}: ${post.author?.name ?? say("دون اسم", "Anonymous")}`}
+      aria-label={`${kind[say("ar", "en") as "ar" | "en"]}: ${post.author.name}`}
     >
       <header className="post-head">
-        {post.author ? (
-          <Link href={`/people/${post.author.id}`} tabIndex={-1} aria-hidden>
-            <Avatar of={post.author} size={44} />
-          </Link>
-        ) : (
-          <Avatar of={null} size={44} />
-        )}
+        <Link href={`/people/${post.author.id}`} tabIndex={-1} aria-hidden>
+          <Avatar of={post.author} size={44} />
+        </Link>
         <div className="grow">
           <div className="post-by">
-            {post.author ? (
-              <Link href={`/people/${post.author.id}`} className="strong">
-                <bdi>{post.author.name}</bdi>
-              </Link>
-            ) : (
-              <span className="strong">
-                {post.mine ? say("أنت، دون ذكر اسمك", "You (anonymous)") : say("أحد أفراد الجامعة", "Anonymous member")}
-              </span>
-            )}
+            <Link href={`/people/${post.author.id}`} className="strong">
+              <bdi>{post.author.name}</bdi>
+            </Link>
             {post.room && (
               <>
                 <Icon name="caret-right" />
@@ -92,7 +81,7 @@ export function PostCard({ post, whole = false }: { post: Post; whole?: boolean 
             )}
           </div>
           <div className="dim post-when">
-            {post.author && !post.room && <span className="post-about">{brief(post.author)}</span>}
+            {!post.room && <span className="post-about">{brief(post.author)}</span>}
             <Link href={`/post/${post.id}`} title={new Date(post.at).toLocaleString(say("ar-EG-u-nu-latn", "en-GB"))}>
               {ago(post.at)}
               {post.changed && ` · ${say("مُعدَّل", "edited")}`}
@@ -104,6 +93,11 @@ export function PostCard({ post, whole = false }: { post: Post; whole?: boolean 
             )}
           </div>
         </div>
+        {pinned && post.pinned && (
+          <span className="pinned dim" title={say("مثبّت", "Pinned")}>
+            <Icon name="push-pin" full label={say("مثبّت", "Pinned")} />
+          </span>
+        )}
         <button type="button" className="round little" onClick={() => setMenu(true)} aria-label={say("خيارات", "Options")}>
           <Icon name="dots-three" />
         </button>
@@ -130,12 +124,7 @@ export function PostCard({ post, whole = false }: { post: Post; whole?: boolean 
           <Icon name="chat-circle" />
           {post.remarks > 0 && <span>{number(post.remarks)}</span>}
         </button>
-        <button
-          type="button"
-          className="act"
-          aria-label={say("إرسال", "Share")}
-          onClick={() => void share(`/post/${post.id}`, post.words.slice(0, 80))}
-        >
+        <button type="button" className="act" aria-label={say("إرسال", "Share")} onClick={() => setSending(true)}>
           <Icon name="paper-plane-tilt" />
         </button>
         <span className="grow" />
@@ -170,6 +159,7 @@ export function PostCard({ post, whole = false }: { post: Post; whole?: boolean 
         </Link>
       )}
       {menu && <PostMenu post={post} onClose={() => setMenu(false)} />}
+      {sending && <SendSheet post={post} onClose={() => setSending(false)} />}
     </article>
   );
 }
@@ -178,7 +168,6 @@ export function PostCard({ post, whole = false }: { post: Post; whole?: boolean 
 const Said = ({ post, whole }: { post: Post; whole: boolean }) => (
   <>
     {post.words && <Words of={post.words} clamp={!whole} />}
-    <Particulars post={post} />
     {post.poll && <PollBox post={post} />}
   </>
 );
@@ -186,82 +175,19 @@ const Said = ({ post, whole }: { post: Post; whole: boolean }) => (
 function Band({ post }: { post: Post }) {
   if (post.kind === "post") return null;
   const { icon, ar, en, tint } = KINDS[post.kind];
-  const settled = {
-    question: say("أُجيب عنه", "Answered"),
-    team: say("اكتمل الفريق", "Team complete"),
-    lost: say("أُعيدت", "Returned"),
-    found: say("أُعيدت إلى صاحبها", "Mark as returned"),
-  }[post.kind as string];
   return (
     <div className="chips band">
       <span className={`chip ${tint}`}>
         <Icon name={icon} full />
         {say(ar, en)}
       </span>
-      {post.settled && settled && (
+      {post.kind === "question" && post.answer && (
         <span className="chip teal">
           <Icon name="check" />
-          {settled}
+          {say("أُجيب عنه", "Answered")}
         </span>
       )}
     </div>
-  );
-}
-
-function Particulars({ post }: { post: Post }) {
-  const { seats, skills = [], until: day, place } = post.details;
-  if (post.kind === "team") {
-    return (
-      <div className="particulars">
-        {seats && (
-          <span className="chip">
-            <Icon name="user-plus" />
-            {say(`متاح ${many(seats, SEATS)}`, `${many(seats, SEATS)} open`)}
-          </span>
-        )}
-        {skills.map((s) => (
-          <span className="chip teal" key={s} dir="auto">
-            {s}
-          </span>
-        ))}
-        {day && !post.settled && (
-          <span className="chip">
-            <Icon name="clock" />
-            {until(day)}
-          </span>
-        )}
-        <Talk post={post} words={say("تواصل معهم", "Contact")} />
-      </div>
-    );
-  }
-  if (post.kind === "lost" || post.kind === "found") {
-    return (
-      <div className="particulars">
-        {place && (
-          <span className="chip" dir="auto">
-            <Icon name="map-pin" />
-            {place}
-          </span>
-        )}
-        <Talk post={post} words={post.kind === "lost" ? say("وجدتها", "I found this") : say("هذه لي", "This is mine")} />
-      </div>
-    );
-  }
-  return null;
-}
-
-/** Write to whoever posted, from the post itself. */
-function Talk({ post, words }: { post: Post; words: string }) {
-  const [, go] = useLocation();
-  const open = useDo(() => ask<{ id: string }>("POST", "/chats", { people: [post.author?.id] }), {
-    done: ({ id }) => go(`/messages/${id}`),
-  });
-  if (post.mine || post.settled || !post.author) return null;
-  return (
-    <button type="button" className="btn soft little" onClick={() => open.mutate()} disabled={open.isPending}>
-      <Icon name="chat-circle-dots" />
-      {words}
-    </button>
   );
 }
 
@@ -319,8 +245,19 @@ function PostMenu({ post, onClose }: { post: Post; onClose: () => void }) {
 function PostActs({ post, me, then }: { post: Post; me: string; then: (what: "edit" | "report") => void }) {
   const close = useClose();
   const [path, go] = useLocation();
-  const settle = useDo((settled: boolean) => ask<Post>("PATCH", `/posts/${post.id}`, { settled }), {
-    done: (p) => (mendPost(post.id, () => p), close()),
+  const change = useDo((to: { closed?: boolean; pinned?: boolean }) => ask<Post>("PATCH", `/posts/${post.id}`, to), {
+    done: (p) => {
+      mendPost(post.id, () => p);
+      stale(`/people/${me}`);
+      close();
+    },
+  });
+  const mute = useDo(() => ask("PUT", `/people/${post.author.id}/mute`), {
+    done: () => {
+      stale("/feed", "/stories", `/people/${post.author.id}`);
+      toast(say("لن ترى منشوراته في الرئيسية، ولن يعرف", "You won't see their posts in your feed. They won't know."));
+      close();
+    },
   });
   const drop = useDo(() => ask("DELETE", `/posts/${post.id}`), {
     done: () => {
@@ -330,14 +267,13 @@ function PostActs({ post, me, then }: { post: Post; me: string; then: (what: "ed
       else close();
     },
   });
-  const block = useDo(() => ask("PUT", `/people/${post.author?.id}/block`), {
+  const block = useDo(() => ask("PUT", `/people/${post.author.id}/block`), {
     done: () => {
       stale("/");
       toast(say("لن يرى أحدكما الآخر مرة أخرى", "Blocked. You won't see each other again."));
       close();
     },
   });
-  const settles = post.kind === "team" || post.kind === "lost" || post.kind === "found" || post.kind === "question";
   return (
     <div className="acts">
       <button type="button" onClick={() => (close(), void share(`/post/${post.id}`, post.words.slice(0, 80)))}>
@@ -346,12 +282,16 @@ function PostActs({ post, me, then }: { post: Post; me: string; then: (what: "ed
       </button>
       {post.mine && (
         <>
-          {settles && (
-            <button type="button" onClick={() => settle.mutate(!post.settled)}>
-              <Icon name={post.settled ? "arrow-clockwise" : "check"} />
-              {post.settled ? say("إعادة فتحه", "Reopen") : say("تم الحل", "Mark as resolved")}
+          {!post.room && (
+            <button type="button" onClick={() => change.mutate({ pinned: !post.pinned })}>
+              <Icon name="push-pin" full={post.pinned} />
+              {post.pinned ? say("إلغاء التثبيت", "Unpin from profile") : say("تثبيت في صفحتي", "Pin to profile")}
             </button>
           )}
+          <button type="button" onClick={() => change.mutate({ closed: !post.closed })}>
+            <Icon name="chat-circle" />
+            {post.closed ? say("فتح التعليقات", "Turn on comments") : say("إغلاق التعليقات", "Turn off comments")}
+          </button>
           <button type="button" onClick={() => then("edit")}>
             <Icon name="pencil-simple" />
             {say("تعديل", "Edit")}
@@ -372,11 +312,22 @@ function PostActs({ post, me, then }: { post: Post; me: string; then: (what: "ed
           <Line title={say("إبلاغ", "Report")}>{say("المشرفون وحدهم يرون البلاغ", "Only moderators will see your report")}</Line>
         </button>
       )}
-      {!post.mine && post.author && post.author.id !== me && (
+      {!post.mine && (
+        <button type="button" onClick={() => mute.mutate()}>
+          <Icon name="bell-slash" />
+          <Line title={say(`كتم ${post.author.name}`, `Mute ${post.author.name}`)}>
+            {say(
+              "تختفي منشوراته وقصصه من الرئيسية، ولا يُخطَر بذلك",
+              "Hide their posts and stories from your feed. They won't be told.",
+            )}
+          </Line>
+        </button>
+      )}
+      {!post.mine && (
         <button
           type="button"
           className="bad"
-          onClick={() => confirm(say(`هل تحظر ${post.author?.name}؟`, `Block ${post.author?.name}?`)) && block.mutate()}
+          onClick={() => confirm(say(`هل تحظر ${post.author.name}؟`, `Block ${post.author.name}?`)) && block.mutate()}
         >
           <Icon name="prohibit" />
           <Line title={say(`حظر ${post.author.name}`, `Block ${post.author.name}`)}>

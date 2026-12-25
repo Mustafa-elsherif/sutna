@@ -6,6 +6,7 @@ import { className, programName, schoolName } from "../lib/places.ts";
 import { say } from "../lib/say.ts";
 import { Avatar } from "../ui/avatar.tsx";
 import { Switch } from "../ui/bits.tsx";
+import { Held, useHeld } from "../ui/held.tsx";
 import { Icon } from "../ui/icon.tsx";
 import { Chosen, PickButton, usePictures } from "../ui/picker.tsx";
 import { Radios } from "../ui/radios.tsx";
@@ -24,9 +25,6 @@ interface Props {
 const HINTS: Record<PostKind, [string, string]> = {
   post: ["شارك خبرًا أو فكرة", "Share an update or an idea"],
   question: ["اطرح سؤالك، وسيجيبك أحد زملائك", "Ask your question"],
-  team: ["ما فكرة المشروع، ومن تحتاجون؟", "Describe your project and who you're looking for"],
-  lost: ["ماذا فقدت؟ صفه واحتفظ بتفصيلة لنفسك", "Describe the item, but keep one detail private"],
-  found: ["ماذا وجدت؟ لا تذكر تفصيلة لا يعرفها إلا صاحبها", "Describe the item, but leave out one detail only the owner knows"],
   notice: ["نص الإعلان في سطرين", "Write your announcement"],
 };
 
@@ -61,35 +59,21 @@ function Form({
   const [kind, setKind] = useState(first);
   const [empty, setEmpty] = useState(!edit?.words);
   const [audience, setAudience] = useState<Audience>("everyone");
-  const [hidden, setHidden] = useState(false);
+  const [closed, setClosed] = useState(edit?.closed ?? false);
+  const [words, setWords] = useState(edit?.words ?? "");
   const [poll, setPoll] = useState<string[] | null>(null);
-  const [seats, setSeats] = useState(edit?.details.seats ?? 1);
-  const [skills, setSkills] = useState((edit?.details.skills ?? []).join("، "));
-  const [until, setUntil] = useState(edit?.details.until ?? "");
-  const [place, setPlace] = useState(edit?.details.place ?? "");
   const pictures = usePictures(edit?.pictures);
 
-  const details = {
-    ...(kind === "team"
-      ? {
-          seats,
-          skills: skills.split(/[,،]/).flatMap((s) => (s.trim().length > 1 ? [s.trim()] : [])),
-          ...(until ? { until } : {}),
-        }
-      : {}),
-    ...((kind === "lost" || kind === "found") && place.trim() ? { place: place.trim() } : {}),
-  };
   const send = useDo(
     () => {
       const words = writer.current?.words() ?? "";
-      if (edit) return ask<Post>("PATCH", `/posts/${edit.id}`, { words, details });
+      if (edit) return ask<Post>("PATCH", `/posts/${edit.id}`, { words });
       return ask<Post>("POST", "/posts", {
         kind,
         words,
-        hidden: kind === "question" && hidden,
+        closed,
         ...(room ? { room: room.id } : { audience }),
         pictures: pictures.pictures.map((p) => p.id),
-        details,
         ...(poll ? { poll: { choices: poll.map((c) => c.trim()).filter(Boolean), days: 3 } } : {}),
       });
     },
@@ -99,7 +83,7 @@ function Form({
         if (edit) mendPost(post.id, () => post);
         else {
           stale("/feed", "/rooms", "/board", `/people/${me.id}/posts`, "/tags");
-          toast(hidden ? say("نُشر سؤالك، ولا أحد يرى اسمك", "Your question was posted anonymously") : say("نُشر", "Posted"));
+          toast(say("نُشر", "Posted"));
           scrollTo({ top: 0, behavior: "smooth" });
         }
         close();
@@ -109,16 +93,18 @@ function Form({
 
   const kinds: PostKind[] = room
     ? ["post", "question", ...(room.part === "lead" || room.part === "owner" || teaches(me) ? (["notice"] as const) : [])]
-    : ["post", "question", "team", "lost", "found", ...(teaches(me) ? (["notice"] as const) : [])];
+    : ["post", "question", ...(teaches(me) ? (["notice"] as const) : [])];
   const audiences: Audience[] = [
     "everyone",
     ...(me.class_of && me.role !== "graduate" ? (["class"] as const) : []),
     ...(me.program ? (["program"] as const) : []),
     ...(me.school ? (["school"] as const) : []),
-    ...(kind === "question" && hidden ? [] : (["followers"] as const)),
+    "followers",
   ];
   const isOf: Partial<Record<Audience, string | null>> = { class: String(me.class_of), program: me.program, school: me.school };
-  const ready = (!empty || pictures.pictures.length > 0) && !pictures.busy && (!poll || poll.filter((c) => c.trim()).length >= 2);
+  const held = useHeld([words, ...(poll ?? [])], { long: true });
+  const ready =
+    held.ok && (!empty || pictures.pictures.length > 0) && !pictures.busy && (!poll || poll.filter((c) => c.trim()).length >= 2);
   const { ar, en } = KINDS[kind];
 
   return (
@@ -156,7 +142,7 @@ function Form({
           />
         )}
         <div className="row start">
-          <Avatar of={kind === "question" && hidden ? null : me} size={42} />
+          <Avatar of={me} size={42} />
           <Writer
             ref={writer}
             first={edit?.words}
@@ -168,6 +154,7 @@ function Form({
             data-first
             onWrite={(w) => {
               setEmpty(!w.trim());
+              setWords(w);
               onWritten(w.trim() !== (edit?.words ?? "").trim());
             }}
             onPaste={(e) => {
@@ -179,58 +166,6 @@ function Form({
             }}
           />
         </div>
-
-        {kind === "team" && (
-          <div className="stack">
-            <div className="row">
-              <span className="grow strong">{say("كم عضوًا تحتاجون؟", "Members needed")}</span>
-              <Stepper value={seats} set={setSeats} from={1} to={12} />
-            </div>
-            <input
-              className="input"
-              dir="auto"
-              value={skills}
-              onChange={(e) => setSkills(e.target.value)}
-              placeholder={say("مهارات مفصولة بفاصلة: تصميم، React", "Skills, separated by commas: design, React")}
-              aria-label={say("المهارات", "Skills")}
-            />
-            <label className="field">
-              <span>{say("حتى متى؟", "Deadline")}</span>
-              <input
-                className="input"
-                type="date"
-                value={until}
-                min={new Date().toISOString().slice(0, 10)}
-                onChange={(e) => setUntil(e.target.value)}
-              />
-            </label>
-          </div>
-        )}
-        {(kind === "lost" || kind === "found") && (
-          <input
-            className="input"
-            dir="auto"
-            value={place}
-            maxLength={80}
-            onChange={(e) => setPlace(e.target.value)}
-            placeholder={say("أين؟ مثال: معمل ٣", "Location, e.g. Lab 3")}
-            aria-label={say("المكان", "Location")}
-          />
-        )}
-        {kind === "question" && !edit && (
-          <Switch
-            label={say("اسأل دون ذكر اسمك", "Ask anonymously")}
-            help={say(
-              "لا يظهر اسمك لأحد، ولا للمشرفين. لا يُكشف إلا عند أذى حقيقي، وباتفاق مشرفَين اثنين، ويُدوَّن ذلك.",
-              "Your name is hidden from everyone, including moderators. It can be revealed only in cases of real harm, with two moderators' approval, and it is always logged.",
-            )}
-            on={hidden}
-            set={(on) => {
-              setHidden(on);
-              if (on && audience === "followers") setAudience("everyone");
-            }}
-          />
-        )}
 
         {poll && (
           <fieldset className="stack poll-form">
@@ -275,6 +210,15 @@ function Form({
           </fieldset>
         )}
         <Chosen of={pictures} />
+        <Held of={held} />
+        {!edit && (
+          <Switch
+            label={say("إغلاق التعليقات", "Turn off comments")}
+            help={say("لن يعلّق أحد غيرك على هذا المنشور", "No one but you can comment on this post")}
+            on={closed}
+            set={setClosed}
+          />
+        )}
       </div>
       {!edit && (
         <footer className="sheet-foot">
@@ -321,32 +265,6 @@ const audienceWords = (a: Audience, is: string | null): string =>
       : a === "school"
         ? schoolName(is)
         : audienceName({ audience: a, audience_is: is }).words;
-
-export function Stepper({ value, set, from, to }: { value: number; set: (n: number) => void; from: number; to: number }) {
-  return (
-    <span className="stepper">
-      <button
-        type="button"
-        className="round little"
-        onClick={() => set(Math.min(to, value + 1))}
-        disabled={value >= to}
-        aria-label={say("زيادة", "More")}
-      >
-        <Icon name="plus" />
-      </button>
-      <output className="strong">{value}</output>
-      <button
-        type="button"
-        className="round little minus"
-        onClick={() => set(Math.max(from, value - 1))}
-        disabled={value <= from}
-        aria-label={say("تقليل", "Less")}
-      >
-        <span aria-hidden>−</span>
-      </button>
-    </span>
-  );
-}
 
 /** The way into writing, at the top of a page. */
 export function WriteBar({ room }: { room?: Props["room"] }) {

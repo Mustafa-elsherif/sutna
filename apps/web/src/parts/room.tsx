@@ -41,7 +41,6 @@ export function RoomRow({ of: r, end }: { of: RoomCard & Partial<Room>; end?: Re
         </span>
         <span className="dim small">
           {say(ROOM_KINDS[r.kind].ar, ROOM_KINDS[r.kind].en)} · {many(r.members, MEMBERS)}
-          {r.door === "hidden" && ` · ${say("مخفية", "Hidden")}`}
         </span>
       </span>
       {end ?? (r.new_posts ? <span className="new-count">{r.new_posts > 20 ? "+20" : number(r.new_posts)}</span> : null)}

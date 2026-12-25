@@ -1,6 +1,6 @@
 import type { CampusEvent } from "@sutna/core/types";
 import { Link } from "wouter";
-import { many, say, SEATS } from "../lib/say.ts";
+import { say } from "../lib/say.ts";
 import { clock, dayNumber, shortDay, shortMonth } from "../lib/time.ts";
 import { Faces } from "../ui/avatar.tsx";
 import { Icon } from "../ui/icon.tsx";
@@ -17,10 +17,7 @@ export function DayBlock({ at, tint }: { at: string; tint: string }) {
   );
 }
 
-export const seatsLeft = (e: CampusEvent): number | null => (e.seats === null ? null : Math.max(0, e.seats - e.going));
-
 export function EventState({ of: e }: { of: CampusEvent }) {
-  const left = seatsLeft(e);
   if (e.off) return <span className="chip coral">{say("أُلغيت", "Cancelled")}</span>;
   if (e.my_state === "going") {
     return (
@@ -30,11 +27,7 @@ export function EventState({ of: e }: { of: CampusEvent }) {
       </span>
     );
   }
-  if (e.my_state === "waiting") return <span className="chip">{say("في الانتظار", "Waiting")}</span>;
-  if (e.my_state === "maybe") return <span className="chip">{say("ربما", "Maybe")}</span>;
-  if (left === 0) return <span className="chip">{say("اكتملت", "Full")}</span>;
-  if (left !== null && left <= 15)
-    return <span className="chip coral">{say(`متبقٍ ${many(left, SEATS)}`, `${many(left, SEATS)} left`)}</span>;
+  if (e.my_state === "interested") return <span className="chip">{say("مهتم", "Interested")}</span>;
   return null;
 }
 

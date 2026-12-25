@@ -9,8 +9,16 @@ const RULES: [string, string][] = [
     "Respect privacy. Don't share anyone's photo, number or messages without permission.",
   ],
   [
-    "السؤال دون اسم لمن يتحرج من السؤال، لا لمن يقصد الإساءة.",
-    "Anonymous questions are for people who feel shy to ask, never for hurting others.",
+    "لكل منشور صاحب معروف. لا حسابات مجهولة ولا نشر دون اسم.",
+    "Every post has a name on it. There are no anonymous accounts and no anonymous posts.",
+  ],
+  [
+    "الشتائم والتهديد والمحتوى غير اللائق لا تُرسل من الأصل: يتوقف زر الإرسال حتى تعدّل النص.",
+    "Insults, threats and indecent content can't be sent at all: the send button stays shut until the text is changed.",
+  ],
+  [
+    "احترم صمت الآخرين. من لا تعرفه تصله منك رسالة واحدة حتى يقبل.",
+    "Respect people's space. Someone you don't know gets one message from you until they accept.",
   ],
   [
     "لا بيع للإجابات، ولا حلول جاهزة للواجبات، ولا أسئلة امتحانات.",
@@ -28,16 +36,17 @@ export function About() {
       <Top title={say("عن صوتنا", "About Sutna")} />
       <section className="block stack about">
         <Mark size={40} />
-        <h2>
-          {say(
-            "مكان لحياة الجامعة كلها، فيما عدا الدرجات والحضور",
-            "A place for all of university life except grades and attendance",
-          )}
-        </h2>
+        <h2>{say("شبكة اجتماعية لجامعة واحدة", "A social network for one university")}</h2>
         <p>
           {say(
-            'صوتنا من "SU Tech" ومن الصوت: اللي عندك تقوله، واللي دفعتك عايشاه. مفيش إعلانات، ومفيش خوارزمية بتقرر تشوف إيه: كل حاجة بالترتيب اللي اتكتبت بيه، وليها آخر.',
-            'Sutna is Arabic for "our voice", and begins like SU Tech. There are no ads, and no algorithm decides what you see: everything comes in the order it was written, and it has an end.',
+            "الاسم من SU Tech ومن الصوت: صوت كل من في الجامعة. صور وقصص ومجموعات ومحادثات بين أشخاص يعرف بعضهم بعضًا بأسمائهم الحقيقية. لا إعلانات، ومنشورات من تتابعهم تصلك بترتيب نشرها، ولها آخر.",
+            "Sutna is Arabic for “our voice”, and begins like SU Tech. Photos, stories, groups and conversations between people who know each other by their real names. There are no ads. Posts from people you follow come in the order they were shared, and there is an end to them.",
+          )}
+        </p>
+        <p className="dim small">
+          {say(
+            "«استكشف» وحدها مرتبة: تتقدم الصور الأحدث والأكثر تفاعلًا، بالترتيب نفسه لكل من يفتحها. لا يؤثر فيها ما تشاهده أو تبحث عنه.",
+            "Only Explore is ranked: newer photos with more reactions come first, in the same order for everyone. What you view or search for has no effect on it.",
           )}
         </p>
       </section>
