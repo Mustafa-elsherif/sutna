@@ -29,13 +29,13 @@ export function RoomPage({ id }: { id: string }) {
   const come = useDo(() => ask<Room>("PUT", `/rooms/${id}/me`), {
     done: (r) => {
       stale("/rooms", "/feed", "/counts");
-      if (r.state === "asked") toast(say("طلبك وصل لمسؤولين المجموعة", "Its leads have your request"));
+      if (r.state === "asked") toast(say("وصل طلبك إلى مسؤولي المجموعة", "Request sent to the group admins"));
     },
   });
   if (error) {
     return (
       <>
-        <Top title={say("مجموعة", "Room")} />
+        <Top title={say("مجموعة", "Group")} />
         <Trouble of={error} again={() => void refetch()} />
       </>
     );
@@ -48,7 +48,7 @@ export function RoomPage({ id }: { id: string }) {
     <>
       <header className={`cover ${room.tint}`}>
         {cover && <img src={cover} alt="" />}
-        <button type="button" className="round glass" onClick={back} aria-label={say("ارجع", "Back")}>
+        <button type="button" className="round glass" onClick={back} aria-label={say("رجوع", "Back")}>
           <Icon name="arrow-left" />
         </button>
         <span className="grow" />
@@ -60,7 +60,7 @@ export function RoomPage({ id }: { id: string }) {
         <RoomFace of={{ ...room, cover: null }} size={64} />
         <h1>
           <bdi>{room.name}</bdi>
-          {room.official && <Icon name="seal-check" full label={say("مجموعة رسمية", "An official room")} />}
+          {room.official && <Icon name="seal-check" full label={say("مجموعة رسمية", "Official group")} />}
         </h1>
         <p className="dim row wrap">
           <span className="row tight">
@@ -80,22 +80,22 @@ export function RoomPage({ id }: { id: string }) {
         )}
         <div className="row">
           <Faces of={room.leads.slice(0, 5)} size={32} />
-          <span className="dim small grow">{say("المسؤولين", "Leads")}</span>
+          <span className="dim small grow">{say("المسؤولون", "Admins")}</span>
           {room.state === null && !room.closed && (
             <button type="button" className="btn main" onClick={() => come.mutate()} disabled={come.isPending}>
-              {room.door === "open" ? say("ادخل", "Join") : say("اطلب تدخل", "Ask to join")}
+              {room.door === "open" ? say("انضم", "Join") : say("اطلب الانضمام", "Request to join")}
             </button>
           )}
-          {room.state === "asked" && <span className="chip">{say("طلبك عند المسؤولين", "Waiting for its leads")}</span>}
+          {room.state === "asked" && <span className="chip">{say("طلبك لدى المسؤولين", "Request pending")}</span>}
           {room.state === "invited" && (
             <button type="button" className="btn main" onClick={() => come.mutate()} disabled={come.isPending}>
-              {say("اقبل الدعوة", "Accept")}
+              {say("قبول الدعوة", "Accept")}
             </button>
           )}
           {room.part && (
             <button type="button" className="btn little" onClick={() => setOpen("invite")} hidden={!leads}>
               <Icon name="user-plus" />
-              {say("اعزم", "Invite")}
+              {say("دعوة", "Invite")}
             </button>
           )}
         </div>
@@ -104,7 +104,7 @@ export function RoomPage({ id }: { id: string }) {
         <>
           <div className="tabs" role="tablist">
             <button type="button" role="tab" aria-selected={tab === "posts"} onClick={() => setTab("posts")}>
-              {say("البوستات", "Posts")}
+              {say("المنشورات", "Posts")}
             </button>
             <button type="button" role="tab" aria-selected={tab === "events"} onClick={() => setTab("events")}>
               {say("الفعاليات", "Events")}
@@ -120,20 +120,20 @@ export function RoomPage({ id }: { id: string }) {
               {room.closed && (
                 <p className="tip">
                   <Icon name="lock-simple" />
-                  {say("المجموعة مقفولة. تقدر تقرا بس.", "This room is closed. It can only be read.")}
+                  {say("هذه المجموعة مغلقة. يمكن قراءتها فقط.", "This group is closed and read-only.")}
                 </p>
               )}
-              <Posts path={`/rooms/${id}/posts`} empty={<Empty shape="s" title={say("مفيش بوستات لسه", "No posts yet")} />} />
+              <Posts path={`/rooms/${id}/posts`} empty={<Empty shape="s" title={say("لا توجد منشورات بعد", "No posts yet")} />} />
             </>
           )}
           {tab === "events" && <RoomEvents room={room} />}
           {tab === "people" && <Members room={room} />}
         </>
       ) : (
-        <Empty shape="u" title={say("اللي جوه للأعضاء بس", "What is inside is for its members")}>
+        <Empty shape="u" title={say("محتواها مخصص لأعضائها", "This group is private")}>
           {room.state === "invited"
-            ? say("اقبل الدعوة، وهتشوف كل حاجة.", "Accept the invitation, and you will see everything.")
-            : say("اطلب تدخل، والمسؤولين هيردوا عليك.", "Ask to join, and its leads will answer you.")}
+            ? say("اقبل الدعوة لترى كل المحتوى.", "Accept the invitation to see everything.")
+            : say("اطلب الانضمام، وسيرد عليك المسؤولون.", "Request to join to see its posts.")}
         </Empty>
       )}
       {open === "menu" && (
@@ -163,7 +163,7 @@ function RoomEvents({ room }: { room: Room }) {
       {data?.map((e) => (
         <EventCard of={e} key={e.id} />
       ))}
-      {data?.length === 0 && <Empty shape="t" title={say("مفيش فعاليات جاية", "No events coming")} />}
+      {data?.length === 0 && <Empty shape="t" title={say("لا توجد فعاليات قادمة", "No upcoming events")} />}
       {making && <EventSheet room={room} onClose={() => setMaking(false)} />}
     </section>
   );
@@ -189,19 +189,19 @@ function Members({ room }: { room: Room }) {
             m.state === "asked" ? (
               <span className="row tight">
                 <button type="button" className="btn main little" onClick={() => letIn.mutate(m)}>
-                  {say("دخّله", "Let in")}
+                  {say("قبول", "Approve")}
                 </button>
-                <button type="button" className="round little" onClick={() => out.mutate(m)} aria-label={say("ارفض", "Decline")}>
+                <button type="button" className="round little" onClick={() => out.mutate(m)} aria-label={say("رفض", "Decline")}>
                   <Icon name="x" />
                 </button>
               </span>
             ) : (
               <span className="row tight">
-                {m.state === "invited" && <span className="chip">{say("معزوم", "Invited")}</span>}
+                {m.state === "invited" && <span className="chip">{say("مدعو", "Invited")}</span>}
                 {m.part !== "member" && (
                   <span className={`chip ${m.part === "owner" ? "purple" : ""}`}>
                     {m.part === "owner" && <Icon name="key" />}
-                    {m.part === "owner" ? say("صاحبها", "Owner") : say("مسؤول", "Lead")}
+                    {m.part === "owner" ? say("صاحب المجموعة", "Owner") : say("مسؤول", "Admin")}
                   </span>
                 )}
                 {leads && m.id !== me.id && m.part !== "owner" && (
@@ -243,21 +243,21 @@ function MemberActs({ room, of }: { room: Room; of: Member }) {
       {of.state === "in" && (
         <button type="button" onClick={() => part.mutate(of.part === "lead" ? "member" : "lead")}>
           <Icon name="shield-check" />
-          {of.part === "lead" ? say("رجّعه عضو", "Make a member") : say("خليه مسؤول", "Make a lead")}
+          {of.part === "lead" ? say("إعادته عضوًا", "Remove as admin") : say("تعيينه مسؤولًا", "Make admin")}
         </button>
       )}
       {room.part === "owner" && of.state === "in" && (
         <button
           type="button"
-          onClick={() => confirm(say(`تسلم المجموعة لـ${of.name}؟`, `Hand the room to ${of.name}?`)) && hand.mutate()}
+          onClick={() => confirm(say(`هل تسلّم المجموعة إلى ${of.name}؟`, `Transfer this group to ${of.name}?`)) && hand.mutate()}
         >
           <Icon name="key" />
-          {say("سلّمه المجموعة", "Hand over the room")}
+          {say("تسليمه المجموعة", "Transfer ownership")}
         </button>
       )}
       <button type="button" className="bad" onClick={() => out.mutate()}>
         <Icon name="door" />
-        {say("خرّجه", "Remove")}
+        {say("إخراجه", "Remove")}
       </button>
     </div>
   );
@@ -283,13 +283,13 @@ function RoomActs({ room, then }: { room: Room; then: (what: "edit" | "invite" |
     <div className="acts">
       <button type="button" onClick={() => (close(), void share(`/rooms/${room.id}`, room.name))}>
         <Icon name="link-simple" />
-        {say("انسخ اللينك", "Copy the link")}
+        {say("نسخ الرابط", "Copy link")}
       </button>
       {leads && (
         <>
           <button type="button" onClick={() => then("invite")}>
             <Icon name="user-plus" />
-            {say("اعزم ناس", "Invite people")}
+            {say("دعوة أشخاص", "Invite people")}
           </button>
           <button type="button" onClick={() => then("edit")}>
             <Icon name="sliders-horizontal" />
@@ -300,23 +300,23 @@ function RoomActs({ room, then }: { room: Room; then: (what: "edit" | "invite" |
       {room.part !== "owner" && (
         <button type="button" onClick={() => then("report")}>
           <Icon name="flag" />
-          {say("بلّغ عنها", "Report")}
+          {say("إبلاغ", "Report")}
         </button>
       )}
       {room.state && room.part !== "owner" && (
         <button type="button" className="bad" onClick={() => leave.mutate()}>
           <Icon name="door" />
-          {room.state === "in" ? say("اخرج منها", "Leave") : say("سيبها", "Never mind")}
+          {room.state === "in" ? say("مغادرة", "Leave") : say("تراجع", "Cancel")}
         </button>
       )}
       {room.part === "owner" && (
         <button
           type="button"
           className="bad"
-          onClick={() => confirm(say("تمسح المجموعة وكل اللي فيها؟", "Delete the room and everything in it?")) && drop.mutate()}
+          onClick={() => confirm(say("هل تحذف المجموعة وكل ما فيها؟", "Delete this group and all its content?")) && drop.mutate()}
         >
           <Icon name="trash" />
-          {say("امسح المجموعة", "Delete the room")}
+          {say("حذف المجموعة", "Delete group")}
         </button>
       )}
     </div>
@@ -325,7 +325,7 @@ function RoomActs({ room, then }: { room: Room; then: (what: "edit" | "invite" |
 
 function InviteSheet({ room, onClose }: { room: Room; onClose: () => void }) {
   return (
-    <Sheet title={say("اعزم ناس", "Invite people")} onClose={onClose}>
+    <Sheet title={say("دعوة أشخاص", "Invite people")} onClose={onClose}>
       <InviteForm room={room} />
     </Sheet>
   );
@@ -336,7 +336,7 @@ function InviteForm({ room }: { room: Room }) {
   const send = useDo(() => ask("POST", `/rooms/${room.id}/invite`, { people: chosen.map((c) => c.id) }), {
     done: () => {
       stale(`/rooms/${room.id}`);
-      toast(say("الدعوات اتبعتت", "Invitations sent"));
+      toast(say("أُرسلت الدعوات", "Invitations sent"));
       close();
     },
   });
@@ -349,7 +349,7 @@ function InviteForm({ room }: { room: Room }) {
         disabled={chosen.length === 0 || send.isPending}
         onClick={() => send.mutate()}
       >
-        {say("ابعت الدعوات", "Send")}
+        {say("إرسال", "Send")}
       </button>
     </div>
   );

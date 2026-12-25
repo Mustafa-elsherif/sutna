@@ -11,10 +11,10 @@ import { EventCard, EventTile } from "./event.tsx";
 const yearsAgo = (day: string): string => {
   const years = new Date().getFullYear() - Number(day.slice(0, 4));
   return years === 1
-    ? say("من سنة", "A year ago")
+    ? say("منذ عام", "A year ago")
     : years === 2
-      ? say("من سنتين", "Two years ago")
-      : say(`من ${years} سنين`, `${years} years ago`);
+      ? say("منذ عامين", "Two years ago")
+      : say(`منذ ${years} سنوات`, `${years} years ago`);
 };
 
 /** What today is like at the university, before what anyone says about it. */
@@ -22,7 +22,7 @@ export function DayStrip() {
   const { data } = useAsk<Day>("/day");
   const rides = data ? data.rides.to + data.rides.from : 0;
   return (
-    <section className="strip" aria-label={say("النهارده في الجامعة", "Today at the university")}>
+    <section className="strip" aria-label={say("اليوم في الجامعة", "Today on campus")}>
       <Link href="/campus" className="tile today">
         <span className="shapes" aria-hidden>
           <Shape of="s" tint="#e98a70" />
@@ -38,7 +38,7 @@ export function DayStrip() {
       {data?.letters.map((l) => (
         <Link href={`/letters/${l.id}`} className={`tile ${l.tint}`} key={l.id}>
           <Icon name="envelope-simple-open" full />
-          <span className="tile-top">{say("رسالة اتفتحت", "A letter opened")}</span>
+          <span className="tile-top">{say("فُتحت رسالة", "A letter was opened")}</span>
           <strong dir="auto">{l.title}</strong>
         </Link>
       ))}
@@ -51,12 +51,12 @@ export function DayStrip() {
       {rides > 0 && (
         <Link href="/campus/rides" className="tile teal">
           <Icon name="car-profile" full />
-          <span className="tile-top">{say("فيها أماكن", "With free seats")}</span>
+          <span className="tile-top">{say("بها مقاعد شاغرة", "Seats available")}</span>
           <strong>
             {rides === 1
               ? say("مشوار واحد", "One ride")
               : rides === 2
-                ? say("مشوارين", "Two rides")
+                ? say("مشواران", "Two rides")
                 : say(`${rides} مشاوير`, `${rides} rides`)}
           </strong>
         </Link>
@@ -83,7 +83,7 @@ function HoursTile({ of: h }: { of: Hours }) {
       <strong dir="auto">
         {h.mine
           ? say(`${taken} في ساعاتك المكتبية`, `${taken} in your office hours`)
-          : say(`ميعادك مع ${h.owner.name}`, `Your turn with ${h.owner.name}`)}
+          : say(`موعدك مع ${h.owner.name}`, `Your booking with ${h.owner.name}`)}
       </strong>
     </Link>
   );
@@ -95,7 +95,7 @@ export function DaySide() {
   if (!data || data.events.length === 0) return null;
   return (
     <section className="card">
-      <h2 className="card-title">{say("النهارده وبكرة", "Today and tomorrow")}</h2>
+      <h2 className="card-title">{say("اليوم وغدًا", "Today and tomorrow")}</h2>
       {data.events.slice(0, 3).map((e) => (
         <EventCard of={{ ...e, cover: null }} key={e.id} />
       ))}

@@ -39,7 +39,7 @@ export const SCHOOLS: School[] = [
         id: "electrical",
         ar: "الكهرباء والإلكترونيات",
         en: "Electrical and Electronic",
-        short: { ar: "كهربا", en: "Electrical" },
+        short: { ar: "كهرباء", en: "Electrical" },
       },
       { id: "energy", ar: "الطاقة", en: "Energy", short: { ar: "طاقة", en: "Energy" } },
       { id: "water", ar: "إدارة المياه الذكية", en: "AI Smart Water Management", short: { ar: "مياه ذكية", en: "Smart water" } },

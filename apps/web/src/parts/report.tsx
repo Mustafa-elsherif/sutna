@@ -6,20 +6,20 @@ import { Sheet, useClose } from "../ui/sheet.tsx";
 import { toast } from "../ui/toast.tsx";
 
 export const REASONS: Record<string, { ar: string; en: string }> = {
-  harassment: { ar: "مضايقة أو إهانة لحد", en: "Harassment or insult" },
-  hate: { ar: "كراهية أو عنصرية", en: "Hate" },
-  sexual: { ar: "محتوى جنسي", en: "Sexual content" },
-  violence: { ar: "عنف أو تهديد", en: "Violence or a threat" },
-  "self-harm": { ar: "حد ممكن يكون في خطر", en: "Someone may be in danger" },
-  privacy: { ar: "نشر حاجة خاصة بحد", en: "Something private about someone" },
-  spam: { ar: "إعلانات أو سبام", en: "Spam" },
-  false: { ar: "معلومة غلط أو انتحال", en: "False, or pretending to be someone" },
-  other: { ar: "حاجة تانية", en: "Something else" },
+  harassment: { ar: "مضايقة أو إهانة", en: "Harassment or insult" },
+  hate: { ar: "كراهية أو عنصرية", en: "Hate speech" },
+  sexual: { ar: "محتوى غير لائق", en: "Inappropriate content" },
+  violence: { ar: "عنف أو تهديد", en: "Violence or threats" },
+  "self-harm": { ar: "شخص قد يكون في خطر", en: "Someone may be at risk" },
+  privacy: { ar: "انتهاك خصوصية", en: "Privacy violation" },
+  spam: { ar: "إعلانات أو رسائل مزعجة", en: "Spam" },
+  false: { ar: "معلومة خاطئة أو انتحال شخصية", en: "False information or impersonation" },
+  other: { ar: "سبب آخر", en: "Something else" },
 };
 
 export function ReportSheet({ kind, target, onClose }: { kind: string; target: string; onClose: () => void }) {
   return (
-    <Sheet title={say("إيه المشكلة؟", "What is wrong?")} onClose={onClose} narrow>
+    <Sheet title={say("ما المشكلة؟", "Why are you reporting this?")} onClose={onClose} narrow>
       <ReportForm kind={kind} target={target} />
     </Sheet>
   );
@@ -31,7 +31,7 @@ function ReportForm({ kind, target }: { kind: string; target: string }) {
   const [words, setWords] = useState("");
   const send = useDo(() => ask("POST", "/reports", { kind, target, reason, words }), {
     done: () => {
-      toast(say("وصل للمشرفين. شكرا إنك خدت بالك.", "The moderators have it. Thank you for looking out."));
+      toast(say("وصل البلاغ إلى المشرفين. شكرًا لانتباهك.", "Thanks for reporting. Our moderators will review it."));
       close();
     },
   });
@@ -52,8 +52,8 @@ function ReportForm({ kind, target }: { kind: string; target: string }) {
       {reason === "self-harm" && (
         <p className="tip coral">
           {say(
-            "لو حد في خطر دلوقتي، كلم الإسعاف ١٢٣ أو أمن الجامعة فورا، وبعدها ابعت البلاغ.",
-            "If someone is in danger right now, call an ambulance on 123 or campus security first, then send this.",
+            "إن كان أحد في خطر الآن، فاتصل فورًا بالإسعاف ١٢٣ أو بأمن الجامعة، ثم أرسل البلاغ.",
+            "If someone is in immediate danger, call an ambulance on 123 or campus security first, then submit this report.",
           )}
         </p>
       )}
@@ -62,12 +62,12 @@ function ReportForm({ kind, target }: { kind: string; target: string }) {
         value={words}
         maxLength={1000}
         onChange={(e) => setWords(e.target.value)}
-        placeholder={say("حابب تقول حاجة للمشرفين؟ (اختياري)", "Anything the moderators should know? (optional)")}
+        placeholder={say("هل من شيء يجدر بالمشرفين معرفته؟ (اختياري)", "Additional details (optional)")}
         aria-label={say("تفاصيل", "Details")}
         dir="auto"
       />
       <button type="submit" className="btn main wide" disabled={!reason || send.isPending}>
-        {say("ابعت البلاغ", "Send the report")}
+        {say("إرسال البلاغ", "Submit report")}
       </button>
     </form>
   );

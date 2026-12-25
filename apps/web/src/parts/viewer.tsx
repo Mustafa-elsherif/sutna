@@ -19,7 +19,7 @@ export function Viewer({ of, from, onClose, caption }: { of: Picture[]; from: nu
     <dialog
       ref={box}
       className="viewer"
-      aria-label={say("الصور", "Pictures")}
+      aria-label={say("الصور", "Photos")}
       onCancel={onClose}
       onClose={onClose}
       onKeyDown={(e) => {
@@ -43,7 +43,7 @@ export function Viewer({ of, from, onClose, caption }: { of: Picture[]; from: nu
           </figure>
         ))}
       </div>
-      <button type="button" className="round" onClick={onClose} aria-label={say("اقفل", "Close")}>
+      <button type="button" className="round" onClick={onClose} aria-label={say("إغلاق", "Close")}>
         <Icon name="x" />
       </button>
       {(of.length > 1 || caption || of[at]?.words) && (
@@ -70,12 +70,7 @@ export function Gallery({ of }: { of: Picture[] }) {
           // One picture keeps its own shape, within what a phone can show at once.
           const ratio = of.length === 1 ? String(Math.min(1.91, Math.max(0.8, p.width / p.height))) : undefined;
           return (
-            <button
-              type="button"
-              key={p.id}
-              onClick={() => setOpen(i)}
-              aria-label={p.words || say("افتح الصورة", "Open the picture")}
-            >
+            <button type="button" key={p.id} onClick={() => setOpen(i)} aria-label={p.words || say("فتح الصورة", "View photo")}>
               <Photo
                 of={p}
                 ratio={ratio}

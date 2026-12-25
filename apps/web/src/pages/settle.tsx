@@ -48,9 +48,9 @@ function WhoAmI({ me, next }: { me: Me; next: () => void }) {
         save.mutate();
       }}
     >
-      <h1>{say("أهلا بيك. نتعرف؟", "Welcome. Who are you?")}</h1>
+      <h1>{say("أهلًا بك. لنتعارف.", "Welcome. Set up your profile")}</h1>
       <label className="field">
-        <span>{say("اسمك زي ما الناس بتناديك", "Your name, as people call you")}</span>
+        <span>{say("اسمك كما ينادونك", "Name")}</span>
         <input
           className="input"
           required
@@ -60,13 +60,15 @@ function WhoAmI({ me, next }: { me: Me; next: () => void }) {
           onChange={(e) => setName(e.target.value)}
           dir="auto"
         />
-        <small>{say("عربي أو إنجليزي. الناس هتلاقيك بالاتنين.", "In Arabic or English. People will find you by either.")}</small>
+        <small>
+          {say("بالعربية أو الإنجليزية. سيجدك الناس بكلتيهما.", "Use Arabic or English. People can find you with either.")}
+        </small>
       </label>
       <PlaceFields of={place} set={setPlace} student={student} />
       <p className="tip">
         {say(
-          "ده اللي بيحدد مين يشوف اللي بيتكتب لدفعتك وبرنامجك، فاختاره صح.",
-          "This decides who sees what is written to your class and program, so choose it right.",
+          "يحدد هذا الاختيار من يرى ما يُكتب لدفعتك وبرنامجك، فاختره بدقة.",
+          "This determines which class and program posts you can see, so please choose carefully.",
         )}
       </p>
       <button
@@ -74,7 +76,7 @@ function WhoAmI({ me, next }: { me: Me; next: () => void }) {
         className="btn main wide"
         disabled={save.isPending || name.trim().length < 2 || (student && (!place.program || !place.class_of))}
       >
-        {say("كمّل", "Go on")}
+        {say("متابعة", "Continue")}
       </button>
     </form>
   );
@@ -86,20 +88,20 @@ function MyPhoto({ me, next }: { me: Me; next: () => void }) {
   const save = useDo(() => ask("PATCH", "/me", { photo: picked?.id }), { done: next });
   return (
     <section className="stack roomy">
-      <h1>{say(`حط صورتك يا ${firstName(me.name)}`, `Add your photo, ${firstName(me.name)}`)}</h1>
+      <h1>{say(`أضف صورتك يا ${firstName(me.name)}`, `Add your photo, ${firstName(me.name)}`)}</h1>
       <p className="dim">
-        {say("زمايلك هيعرفوك منها. ممكن تعملها بعدين.", "It is how your classmates will know you. It can wait.")}
+        {say("بها يعرفك زملاؤك، ويمكن إضافتها لاحقًا.", "Help your classmates recognise you. You can add it later.")}
       </p>
-      <button type="button" className="person-photo big" onClick={photo.choose} aria-label={say("اختار صورة", "Choose a photo")}>
+      <button type="button" className="person-photo big" onClick={photo.choose} aria-label={say("اختر صورة", "Choose a photo")}>
         <Avatar of={{ ...me, photo: picked?.id ?? null }} size={168} />
         <span className="camera">{photo.busy ? <Spin /> : <Icon name="camera" />}</span>
       </button>
       {photo.field}
       <button type="button" className="btn main wide" disabled={!picked || save.isPending} onClick={() => save.mutate()}>
-        {say("حلوة، كمّل", "Good, go on")}
+        {say("جيدة، تابع", "Continue")}
       </button>
       <button type="button" className="btn wide" onClick={next}>
-        {say("بعدين", "Later")}
+        {say("لاحقًا", "Skip for now")}
       </button>
     </section>
   );
@@ -114,7 +116,7 @@ function Around({ done }: { done: () => void }) {
   });
   return (
     <section className="stack roomy">
-      <h1>{say("ابدأ من هنا", "Start here")}</h1>
+      <h1>{say("ابدأ من هنا", "Suggested for you")}</h1>
       {!rooms && <Spin />}
       <div>
         {rooms?.others.slice(0, 5).map((r) => (
@@ -133,11 +135,11 @@ function Around({ done }: { done: () => void }) {
             >
               {joined.has(r.id)
                 ? r.door === "open"
-                  ? say("دخلت", "Joined")
-                  : say("طلبت", "Asked")
+                  ? say("انضممت", "Joined")
+                  : say("أرسلت الطلب", "Requested")
                 : r.door === "open"
-                  ? say("ادخل", "Join")
-                  : say("اطلب", "Ask")}
+                  ? say("انضم", "Join")
+                  : say("اطلب", "Request")}
             </button>
           </div>
         ))}
@@ -157,7 +159,7 @@ function Around({ done }: { done: () => void }) {
           done();
         }}
       >
-        {say("يلا بينا", "Let us go")}
+        {say("هيا بنا", "Get started")}
       </button>
     </section>
   );

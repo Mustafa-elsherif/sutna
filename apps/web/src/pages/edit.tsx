@@ -42,7 +42,7 @@ export function Tokens({
           {of.map((w) => (
             <button type="button" className="chip" key={w} onClick={() => set(of.filter((x) => x !== w))}>
               <bdi>{w}</bdi>
-              <Icon name="x" label={say("شيله", "Remove")} />
+              <Icon name="x" label={say("إزالة", "Remove")} />
             </button>
           ))}
         </div>
@@ -65,7 +65,7 @@ export function Tokens({
             }}
             onBlur={add}
           />
-          <button type="button" className="round soft-round" onClick={add} aria-label={say("ضيف", "Add")}>
+          <button type="button" className="round soft-round" onClick={add} aria-label={say("إضافة", "Add")}>
             <Icon name="plus" />
           </button>
         </div>
@@ -97,7 +97,7 @@ export function EditPage() {
     {
       done: () => {
         stale("/me", `/people/${me.id}`, "/feed");
-        toast(say("اتحفظ", "Saved"));
+        toast(say("تم الحفظ", "Saved"));
         go(`/people/${me.id}`);
       },
     },
@@ -111,14 +111,14 @@ export function EditPage() {
       }}
     >
       <Top
-        title={say("صفحتي", "My page")}
+        title={say("صفحتي", "Profile")}
         end={
           <button
             type="submit"
             className="btn main little"
             disabled={save.isPending || photo.busy || cover.busy || form.name.trim().length < 2}
           >
-            {say("احفظ", "Save")}
+            {say("حفظ", "Save")}
           </button>
         }
       />
@@ -126,14 +126,14 @@ export function EditPage() {
         {coverUrl && <img src={coverUrl} alt="" />}
         <button type="button" className="btn little glass" onClick={cover.choose}>
           <Icon name="camera" />
-          {say("الغلاف", "Cover")}
+          {say("الغلاف", "Cover photo")}
         </button>
         {(me.cover || newCover) && !gone.cover && (
           <button
             type="button"
             className="round little glass"
             onClick={() => (cover.setPictures([]), setGone((g) => ({ ...g, cover: true })))}
-            aria-label={say("شيل الغلاف", "Remove the cover")}
+            aria-label={say("إزالة الغلاف", "Remove cover photo")}
           >
             <Icon name="trash" />
           </button>
@@ -142,12 +142,7 @@ export function EditPage() {
       </div>
       <section className="person-head">
         <div className="row">
-          <button
-            type="button"
-            className="person-photo"
-            onClick={photo.choose}
-            aria-label={say("غيّر الصورة", "Change the photo")}
-          >
+          <button type="button" className="person-photo" onClick={photo.choose} aria-label={say("تغيير الصورة", "Change photo")}>
             <Avatar of={shown} size={104} />
             <span className="camera">
               <Icon name="camera" />
@@ -160,14 +155,14 @@ export function EditPage() {
               className="btn little"
               onClick={() => (photo.setPictures([]), setGone((g) => ({ ...g, photo: true })))}
             >
-              {say("من غير صورة", "No photo")}
+              {say("بدون صورة", "Remove photo")}
             </button>
           )}
         </div>
       </section>
       <section className="block stack roomy">
         <label className="field">
-          <span>{say("اسمك زي ما الناس بتناديك", "Your name, as people call you")}</span>
+          <span>{say("اسمك كما ينادونك", "Name")}</span>
           <input
             className="input"
             required
@@ -179,14 +174,14 @@ export function EditPage() {
           />
           <small>
             {say(
-              "لو مختلف عن سجل الجامعة، الاتنين بيبانوا في صفحتك: ",
-              "When it differs from the university's list, both show on your page: ",
+              "إن اختلف عن سجل الجامعة ظهر الاسمان في صفحتك: ",
+              "If this differs from the university record, both names appear on your profile: ",
             )}
             <bdi>{me.listed_as}</bdi>
           </small>
         </label>
         <label className="field">
-          <span>{say("سطر عنك", "One line about you")}</span>
+          <span>{say("سطر يعرّف بك", "Headline")}</span>
           <input
             className="input"
             maxLength={120}
@@ -196,7 +191,7 @@ export function EditPage() {
           />
         </label>
         <label className="field">
-          <span>{say("عنك أكتر", "More about you")}</span>
+          <span>{say("نبذة أوسع عنك", "About")}</span>
           <textarea
             className="input"
             maxLength={1200}
@@ -206,34 +201,34 @@ export function EditPage() {
           />
         </label>
         <div className="field">
-          <span>{say("شاطر في إيه؟", "What are you good at?")}</span>
+          <span>{say("ما الذي تتقنه؟", "Skills")}</span>
           <Tokens
             of={form.skills}
             set={(to) => set("skills", to)}
             most={24}
             label={say("مهارة", "Skill")}
-            placeholder={say("مهارة، وبعدها Enter", "A skill, then Enter")}
+            placeholder={say("اكتب مهارة ثم اضغط Enter", "Type a skill and press Enter")}
           />
         </div>
         <div className="field">
-          <span>{say("لينكاتك", "Your links")}</span>
+          <span>{say("روابطك", "Links")}</span>
           <Tokens
             of={form.links}
             set={(to) => set("links", to)}
             most={6}
-            label={say("لينك", "Link")}
+            label={say("رابط", "Link")}
             placeholder="github.com/…"
           />
         </div>
         <div className="field">
-          <span>{say("مكانك في الجامعة", "Your place at the university")}</span>
+          <span>{say("موقعك في الجامعة", "At the university")}</span>
           <p className="row">
             <span className="grow">
               {[programName(me.program), me.class_of && className(me.class_of)].filter(Boolean).join(" · ") ||
-                say("مش متحدد", "Not set")}
+                say("غير محدد", "Not set")}
             </span>
             <button type="button" className="btn little" onClick={() => setPlacing(true)}>
-              {say("غيّره", "Change")}
+              {say("تغيير", "Change")}
             </button>
           </p>
         </div>
@@ -255,7 +250,7 @@ export function PlaceFields({ of, set, student }: { of: Place; set: (to: Place) 
   return (
     <>
       <label className="field">
-        <span>{student ? say("بتدرس إيه؟", "What do you study?") : say("بتشتغل مع مين؟", "Whom do you work with?")}</span>
+        <span>{student ? say("ماذا تدرس؟", "Program") : say("مع من تعمل؟", "School or program")}</span>
         <select
           className="input"
           value={of.program ?? (of.school ? `school:${of.school}` : "")}
@@ -265,7 +260,7 @@ export function PlaceFields({ of, set, student }: { of: Place; set: (to: Place) 
             else set({ ...of, program: v || null, school: SCHOOLS.find((s) => s.programs.some((p) => p.id === v))?.id ?? null });
           }}
         >
-          <option value="">{student ? say("اختار البرنامج", "Choose the program") : say("مش تابع لكلية", "No school")}</option>
+          <option value="">{student ? say("اختر البرنامج", "Choose a program") : say("غير تابع لكلية", "No school")}</option>
           {SCHOOLS.map((s) => (
             <optgroup label={s[languageNow()]} key={s.id}>
               {!student && <option value={`school:${s.id}`}>{say(`كل ${s.ar}`, `All of ${s.en}`)}</option>}
@@ -280,13 +275,13 @@ export function PlaceFields({ of, set, student }: { of: Place; set: (to: Place) 
       </label>
       {student && (
         <label className="field">
-          <span>{say("هتتخرج سنة كام؟", "When will you graduate?")}</span>
+          <span>{say("في أي عام تتخرج؟", "Graduation year")}</span>
           <select
             className="input"
             value={of.class_of ?? ""}
             onChange={(e) => set({ ...of, class_of: Number(e.target.value) || null })}
           >
-            <option value="">{say("اختار الدفعة", "Choose the class")}</option>
+            <option value="">{say("اختر الدفعة", "Choose a year")}</option>
             {Array.from({ length: 9 }, (_, i) => now - 3 + i).map((y) => (
               <option value={y} key={y}>
                 {className(y)}
@@ -301,7 +296,7 @@ export function PlaceFields({ of, set, student }: { of: Place; set: (to: Place) 
 
 function PlaceSheet({ onClose }: { onClose: () => void }) {
   return (
-    <Sheet title={say("مكانك في الجامعة", "Your place at the university")} onClose={onClose} narrow>
+    <Sheet title={say("موقعك في الجامعة", "At the university")} onClose={onClose} narrow>
       <PlaceForm />
     </Sheet>
   );
@@ -327,17 +322,14 @@ function PlaceForm() {
     >
       <PlaceFields of={place} set={setPlace} student={student} />
       <p className="tip">
-        {say(
-          "بيتغير مرة كل أربع شهور، عشان اللي بيتكتب لدفعة يفضل ليها.",
-          "This changes once in four months, so that what is written to a class stays with it.",
-        )}
+        {say("يمكن تغييره مرة كل أربعة أشهر، ليبقى ما يُكتب لكل دفعة خاصًا بها.", "You can change this once every four months.")}
       </p>
       <button
         type="submit"
         className="btn main wide"
         disabled={save.isPending || (student && (!place.program || !place.class_of))}
       >
-        {say("احفظ", "Save")}
+        {say("حفظ", "Save")}
       </button>
     </form>
   );
@@ -345,7 +337,7 @@ function PlaceForm() {
 
 export function ProjectSheet({ of, onClose }: { of?: Project; onClose: () => void }) {
   return (
-    <Sheet title={of ? say("عدّل المشروع", "Edit the project") : say("مشروع جديد", "New project")} onClose={onClose}>
+    <Sheet title={of ? say("تعديل المشروع", "Edit project") : say("مشروع جديد", "New project")} onClose={onClose}>
       <ProjectForm of={of} />
     </Sheet>
   );
@@ -387,12 +379,12 @@ function ProjectForm({ of }: { of?: Project }) {
     >
       <button type="button" className="drop" onClick={picture.choose}>
         {shown ? <Photo of={shown} ratio="1.9" sizes="520px" /> : <Icon name="camera" />}
-        {!shown && say("صورة للمشروع", "A picture of it")}
+        {!shown && say("صورة للمشروع", "Project photo")}
       </button>
       {picture.field}
       <div className="two uneven">
         <label className="field">
-          <span>{say("اسمه", "Name")}</span>
+          <span>{say("الاسم", "Name")}</span>
           <input
             className="input"
             required
@@ -418,11 +410,11 @@ function ProjectForm({ of }: { of?: Project }) {
         </label>
       </div>
       <label className="field">
-        <span>{say("بيعمل إيه؟", "What does it do?")}</span>
+        <span>{say("ماذا يفعل؟", "Description")}</span>
         <textarea className="input" maxLength={1200} value={about} onChange={(e) => setAbout(e.target.value)} dir="auto" />
       </label>
       <label className="field">
-        <span>{say("لينك", "Link")}</span>
+        <span>{say("رابط", "Link")}</span>
         <input
           className="input ltr"
           inputMode="url"
@@ -432,20 +424,20 @@ function ProjectForm({ of }: { of?: Project }) {
         />
       </label>
       <div className="field">
-        <span>{say("مين معاك فيه؟", "Who made it with you?")}</span>
+        <span>{say("من شاركك فيه؟", "Collaborators")}</span>
         <PeoplePicker chosen={mates} set={setMates} most={12} />
       </div>
       <div className="row">
         <button type="submit" className="btn main grow" disabled={save.isPending || picture.busy || title.trim().length < 2}>
-          {say("احفظ", "Save")}
+          {say("حفظ", "Save")}
         </button>
         {of && (
           <button
             type="button"
             className="btn bad"
-            onClick={() => confirm(say("تمسح المشروع من صفحتك؟", "Take the project off your page?")) && drop.mutate()}
+            onClick={() => confirm(say("هل تزيل المشروع من صفحتك؟", "Remove this project from your profile?")) && drop.mutate()}
           >
-            {say("امسح", "Delete")}
+            {say("حذف", "Delete")}
           </button>
         )}
       </div>

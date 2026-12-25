@@ -80,92 +80,106 @@ export function troubleIn(e: unknown): string {
   const { code, wait } = e instanceof Refused ? e : { code: "broken", wait: 0 };
   switch (code) {
     case "offline":
-      return say("مفيش نت. جرب تاني لما يرجع.", "You are offline. Try again when it is back.");
+      return say("لا يوجد اتصال بالإنترنت. حاول مرة أخرى عند عودته.", "You're offline. Check your connection and try again.");
     case "slow-down":
       return wait > 90
-        ? say(`براحة شوية. جرب بعد ${Math.ceil(wait / 60)} دقيقة.`, `Easy. Try again in ${Math.ceil(wait / 60)} minutes.`)
-        : say(`براحة شوية. جرب بعد ${wait} ثانية.`, `Easy. Try again in ${wait} seconds.`);
+        ? say(
+            `محاولات كثيرة. حاول مرة أخرى بعد ${Math.ceil(wait / 60)} دقيقة.`,
+            `Too many attempts. Try again in ${Math.ceil(wait / 60)} minutes.`,
+          )
+        : say(`محاولات كثيرة. حاول مرة أخرى بعد ${wait} ثانية.`, `Too many attempts. Try again in ${wait} seconds.`);
     case "not-allowed":
-      return say("ده مش متاح ليك.", "You cannot do that here.");
+      return say("هذا الإجراء غير متاح لك.", "You don't have permission to do that.");
     case "not-there":
-      return say("الحاجة دي مش موجودة، أو مش ليك.", "It is not there, or not for you.");
+      return say("هذا المحتوى غير موجود أو غير متاح لك.", "This content isn't available.");
     case "too-soon":
-      return say("غيرت دفعتك أو برنامجك قريب. استنى شوية.", "You changed your class or program not long ago. Wait a while.");
+      return say(
+        "غيّرت دفعتك أو برنامجك مؤخرًا. انتظر قليلًا.",
+        "You changed your class or program recently. Please try again later.",
+      );
     case "nothing-written":
-      return say("اكتب حاجة الأول.", "Write something first.");
+      return say("اكتب شيئًا أولًا.", "Please write something first.");
     case "not-a-picture":
-      return say("الملف ده مش صورة نعرف نفتحها.", "That is not a picture we can open.");
+      return say("هذا الملف ليس صورة يمكننا فتحها.", "This file isn't a supported image.");
+    case "manners-picture":
+      return say(
+        "هذه الصورة غير لائقة ولا يمكن نشرها. إن كان ذلك خطأ فتواصل مع المشرفين.",
+        "This image was blocked as inappropriate. If you think this is a mistake, contact the moderators.",
+      );
     case "no-moving-pictures":
       return say(
         "الصور المتحركة والملصقات غير مسموح بها. أرسل صورة ثابتة.",
-        "Moving pictures and stickers are not allowed. Send a still picture.",
+        "Animated images aren't allowed. Please upload a still photo.",
       );
     case "no-stickers":
       return say(
-        "هذه ملصق أو صورة مقصوصة، وصوتنا للصور الحقيقية والمستندات فقط.",
-        "That is a sticker or a cut-out. Sutna takes real pictures and documents only.",
+        "هذا ملصق أو صورة مقصوصة، وصوتنا للصور الحقيقية والمستندات فقط.",
+        "Stickers aren't allowed. Please upload a photo or a document.",
       );
     case "picture-too-small":
-      return say("الصورة صغيرة جدًا لتكون صورة حقيقية.", "That picture is too small to be a real one.");
+      return say("الصورة صغيرة جدًا لتكون صورة حقيقية.", "This image is too small. Please upload a larger one.");
     case "too-big":
-      return say("الصورة كبيرة أوي.", "That picture is too large.");
+      return say("حجم الصورة كبير جدًا.", "This image is too large.");
     case "full":
       return say("المشوار اكتمل.", "The ride is full.");
     case "turn-taken":
-      return say("حد سبقك للميعاد ده. اختار غيره.", "Someone was faster. Pick another turn.");
+      return say("سبقك أحدهم إلى هذا الموعد. اختر موعدًا آخر.", "This slot was just booked. Please choose another.");
     case "hours-crossed":
-      return say("عندك ساعات تانية في نفس الوقت.", "You have other hours at that time.");
+      return say("لديك ساعات أخرى في الوقت نفسه.", "You already have office hours at that time.");
     case "already-past":
     case "already-left":
-      return say("الوقت ده فات.", "That time has passed.");
+      return say("هذا الوقت قد مضى.", "This time has already passed.");
     case "over":
-      return say("الفعالية خلصت أو اتلغت.", "The event is over or was called off.");
+      return say("انتهت الفعالية أو أُلغيت.", "This event has ended or was cancelled.");
     case "closed":
-      return say("المجموعة دي مقفولة.", "This room is closed.");
+      return say("هذه المجموعة مغلقة.", "This group is closed.");
     case "owner-stays":
-      return say("سلّم المجموعة لحد تاني الأول.", "Hand the room to someone else first.");
+      return say("سلّم المجموعة إلى شخص آخر أولًا.", "Transfer ownership of the group first.");
     case "not-on-the-list":
-      return say("الكود ده مش لحد حاضر، أو دخل قبل كده.", "This code is not a guest's, or was used already.");
+      return say("هذا الرمز ليس لأحد الحضور، أو استُخدم من قبل.", "This code isn't valid for this event, or it was already used.");
     case "already":
-      return say("عملتها قبل كده.", "That is done already.");
+      return say("سبق أن فعلت ذلك.", "You've already done this.");
     case "paused":
       return say(
-        `تم رفض ما كتبته أكثر من مرة، لذلك تم إيقاف الكتابة ${Math.ceil(wait / 60)} دقيقة. المنشورات والرسائل السابقة لم تتغير.`,
-        `Your writing was refused more than once, so writing is paused for ${Math.ceil(wait / 60)} minutes. Nothing you posted before has changed.`,
+        `رُفض ما كتبته أكثر من مرة، لذا أُوقفت الكتابة مؤقتًا لمدة ${Math.ceil(wait / 60)} دقيقة. لم يتغير شيء من منشوراتك السابقة.`,
+        `Several of your posts broke the community guidelines. You can write again in ${Math.ceil(wait / 60)} minutes.`,
       );
     case "manners-insult":
       return say(
-        "فيه كلمة مسيئة في اللي كتبته. صوتنا بأسماء حقيقية داخل الجامعة، فمن فضلك أعد صياغتها.",
-        "There is an insult in what you wrote. Sutna carries real names inside the university, so please put it another way.",
+        "يتضمن النص عبارة مسيئة. يُرجى إعادة الصياغة بما يليق بمجتمع الجامعة.",
+        "Your text contains offensive language. Please rephrase it respectfully.",
       );
     case "manners-sexual":
       return say(
-        "اللي كتبته فيه لفظ جنسي، وده غير مسموح به هنا.",
-        "What you wrote contains sexual language, which is not allowed here.",
+        "يتضمن النص لفظًا غير لائق، وهو غير مسموح به هنا.",
+        "Your text contains inappropriate language, which isn't allowed here.",
       );
     case "manners-slur":
       return say(
-        "فيه كلمة فيها إهانة لدين أحد أو أصله أو شكله أو إعاقته، وهذا غير مقبول.",
-        "That word insults somebody's religion, origin, body or disability, and it is not accepted.",
+        "يتضمن النص إساءة إلى دين أو أصل أو هيئة أو إعاقة، وهذا مخالف لميثاق صوتنا.",
+        "Your text contains discriminatory language, which violates the community guidelines.",
       );
     case "manners-contact":
       return say(
-        "لا تنشر رقم هاتف أو رقم قومي أو بريدًا إلكترونيًا في مكان عام. أرسله في رسالة خاصة.",
-        "Do not publish a phone number, a national number or an email in public. Send it in a private message.",
+        "لا تنشر رقم هاتف أو رقمًا قوميًا أو بريدًا إلكترونيًا في مكان عام. أرسله في رسالة خاصة.",
+        "Don't share phone numbers, national IDs or emails publicly. Send them in a private message instead.",
       );
     case "manners-emoji":
-      return say("رموز كثيرة أو رمز غير لائق. استخدم كلماتك.", "Too many faces, or one that is not decent. Use your words.");
+      return say(
+        "عدد الرموز التعبيرية كبير، أو أحدها غير لائق. يُرجى تعديل النص.",
+        "Too many emoji, or one that isn't appropriate. Please edit your text.",
+      );
     case "manners-shouting":
       return say(
-        "الكتابة بحروف كبيرة أو بعلامات كثيرة تُقرأ كصياح. اكتبها عاديًا.",
-        "Capitals and rows of marks read as shouting. Write it plainly.",
+        "الحروف الكبيرة والعلامات المتكررة تُقرأ على أنها صياح. يُرجى كتابة النص بصورة عادية.",
+        "Please avoid writing in all capitals or repeating punctuation.",
       );
     case "not-understood":
-      return say("فيه حاجة ناقصة أو مكتوبة غلط.", "Something is missing or not written right.");
+      return say("هناك بيانات ناقصة أو غير صحيحة.", "Some information is missing or invalid.");
     case "suspended":
-      return say("حسابك موقوف. كلم مشرفي صوتنا.", "Your account is suspended. Talk to Sutna's moderators.");
+      return say("حسابك موقوف. تواصل مع مشرفي صوتنا.", "Your account is suspended. Please contact the moderators.");
     default:
-      return say("حصلت مشكلة عندنا. جرب تاني.", "Something broke on our side. Try again.");
+      return say("حدث خلل لدينا. حاول مرة أخرى.", "Something went wrong. Please try again.");
   }
 }
 

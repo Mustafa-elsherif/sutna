@@ -41,15 +41,15 @@ interface Line {
 }
 
 const KIND: Record<string, [string, string]> = {
-  post: ["بوست", "Post"],
+  post: ["منشور", "Post"],
   remark: ["تعليق", "Comment"],
   person: ["شخص", "Person"],
   message: ["رسالة", "Message"],
   event: ["فعالية", "Event"],
   ride: ["مشوار", "Ride"],
-  room: ["مجموعة", "Room"],
-  moment: ["صورة في كتاب", "Picture in a book"],
-  letter: ["رسالة لدفعة", "Letter"],
+  room: ["مجموعة", "Group"],
+  moment: ["صورة في كتاب", "Class book photo"],
+  letter: ["رسالة إلى دفعة", "Letter"],
 };
 
 export function DeskPage() {
@@ -59,20 +59,20 @@ export function DeskPage() {
   if (!watches(me)) return <Trouble of={null} />;
   return (
     <>
-      <Top title={say("مكتب المشرفين", "The moderators' desk")} />
+      <Top title={say("مكتب المشرفين", "Moderation")} />
       <div className="tabs" role="tablist">
         <button type="button" role="tab" aria-selected={tab === "reports"} onClick={() => setTab("reports")}>
           {say("البلاغات", "Reports")}
           {data && data.reports.length > 0 && <span className="new-count">{number(data.reports.length)}</span>}
         </button>
         <button type="button" role="tab" aria-selected={tab === "numbers"} onClick={() => setTab("numbers")}>
-          {say("أرقام", "Numbers")}
+          {say("أرقام", "Insights")}
         </button>
         <button type="button" role="tab" aria-selected={tab === "book"} onClick={() => setTab("book")}>
-          {say("السجل", "The record")}
+          {say("السجل", "Audit log")}
         </button>
         <button type="button" role="tab" aria-selected={tab === "people"} onClick={() => setTab("people")}>
-          {say("الناس", "People")}
+          {say("المستخدمون", "People")}
         </button>
       </div>
       {error && <Trouble of={error} />}
@@ -83,8 +83,8 @@ export function DeskPage() {
             <ReportCard of={r} key={r.id} />
           ))}
           {data.reports.length === 0 && (
-            <Empty shape="t" title={say("مفيش بلاغات", "No reports")}>
-              {say("كل حاجة هادية.", "All is quiet.")}
+            <Empty shape="t" title={say("لا توجد بلاغات", "No reports")}>
+              {say("كل شيء هادئ.", "You're all caught up.")}
             </Empty>
           )}
         </section>
@@ -114,48 +114,54 @@ function ReportCard({ of: r }: { of: Report }) {
         <span className="chip coral">{say(reason.ar, reason.en)}</span>
         <span className="chip">{say(...(KIND[r.kind] ?? [r.kind, r.kind]))}</span>
         {r.count > 1 && <span className="chip">{say(`${r.count} بلاغات`, `${r.count} reports`)}</span>}
+        {r.held && (
+          <span className="chip teal">
+            <Icon name="eye-slash" />
+            {say("محجوب حتى المراجعة", "Hidden until reviewed")}
+          </span>
+        )}
         {r.hidden && (
           <span className="chip purple">
             <Icon name="eye-slash" />
-            {say("من غير اسم", "Without a name")}
+            {say("دون اسم", "Anonymous")}
           </span>
         )}
         <span className="dim small">{ago(r.at)}</span>
       </header>
       {picture && <img src={picture} alt="" className="mini" />}
       <blockquote dir="auto">
-        {(pictureId ? r.copy.split("\n").slice(1).join("\n") : r.copy) || say("(صورة من غير كلام)", "(a picture without words)")}
+        {(pictureId ? r.copy.split("\n").slice(1).join("\n") : r.copy) || say("(صورة دون وصف)", "(photo without caption)")}
       </blockquote>
       {r.words && (
         <p className="small" dir="auto">
-          <span className="dim">{say("اللي بلّغ قال: ", "Who reported it said: ")}</span>
+          <span className="dim">{say("قال المبلِّغ: ", "Reporter's note: ")}</span>
           {r.words}
         </p>
       )}
       <footer className="row">
         {to && (
           <Link href={to} className="btn little">
-            {say("شوفها مكانها", "See it in place")}
+            {say("عرضها في موضعها", "View in context")}
           </Link>
         )}
         {r.hidden && (
           <button type="button" className="btn little" onClick={() => setOpen("opening")}>
             <Icon name="key" />
-            {say("مين كتبها؟", "Who wrote it?")}
+            {say("من كتبها؟", "View author")}
           </button>
         )}
         <span className="grow" />
         <button type="button" className="btn main little" onClick={() => setOpen("judge")}>
-          {say("احكم", "Decide")}
+          {say("اتخذ القرار", "Review")}
         </button>
       </footer>
       {open === "judge" && (
-        <Sheet title={say("القرار", "The decision")} onClose={() => setOpen(null)} narrow>
+        <Sheet title={say("القرار", "Decision")} onClose={() => setOpen(null)} narrow>
           <Judge of={r} />
         </Sheet>
       )}
       {open === "opening" && (
-        <Sheet title={say("فتح اسم", "Opening a name")} onClose={() => setOpen(null)} narrow>
+        <Sheet title={say("كشف اسم", "Identity requests")} onClose={() => setOpen(null)} narrow>
           <Opening of={r} />
         </Sheet>
       )}
@@ -180,7 +186,7 @@ function Judge({ of: r }: { of: Report }) {
         minLength={3}
         maxLength={300}
         onChange={(e) => setWhy(e.target.value)}
-        placeholder={say("ليه؟ السبب بيتكتب في السجل باسمك", "Why? The reason goes in the record, with your name")}
+        placeholder={say("ما السبب؟ يُدوَّن السبب في السجل باسمك", "Reason (saved in the audit log under your name)")}
         aria-label={say("السبب", "Reason")}
         dir="auto"
       />
@@ -190,7 +196,7 @@ function Judge({ of: r }: { of: Report }) {
         disabled={why.trim().length < 3 || decide.isPending}
         onClick={() => decide.mutate(true)}
       >
-        {r.kind === "person" ? say("أوقف حسابه", "Suspend them") : say("شيلها", "Remove it")}
+        {r.kind === "person" ? say("إيقاف الحساب", "Suspend account") : say("إزالتها", "Remove content")}
       </button>
       <button
         type="button"
@@ -198,7 +204,7 @@ function Judge({ of: r }: { of: Report }) {
         disabled={why.trim().length < 3 || decide.isPending}
         onClick={() => decide.mutate(false)}
       >
-        {say("سيبها، مفيهاش حاجة", "Keep it, nothing is wrong")}
+        {say("إبقاؤها، لا مخالفة فيها", "Keep, no violation")}
       </button>
     </div>
   );
@@ -214,11 +220,11 @@ function Opening({ of: r }: { of: Report }) {
   if (who) {
     return (
       <p>
-        {say("كتبها ", "It was written by ")}
+        {say("كتبها ", "Written by ")}
         <Link href={`/people/${who.id}`} className="strong at">
           <bdi>{who.name}</bdi>
         </Link>
-        {say("، وده اتسجل.", ", and this was written down.")}
+        {say("، وقد سُجّل ذلك.", ". This was recorded in the audit log.")}
       </p>
     );
   }
@@ -226,8 +232,8 @@ function Opening({ of: r }: { of: Report }) {
     <div className="stack">
       <p className="tip">
         {say(
-          "اللي سأل من غير اسمه اتوعد إن محدش يعرفه. الاسم بيتفتح بس لو فيه أذى، وبموافقة مشرفين اتنين، وكل خطوة بتتكتب في السجل.",
-          "Whoever asked without a name was promised that nobody would know. It is opened only for harm, by two moderators, and each step is written down.",
+          "وُعد صاحب السؤال بألا يُعرف اسمه. لا يُكشف الاسم إلا عند وقوع أذى، وبموافقة مشرفَين اثنين، وتُدوَّن كل خطوة في السجل.",
+          "Anonymous authors are protected. An identity is revealed only in cases of harm, with the approval of two moderators, and every step is logged.",
         )}
       </p>
       {!r.opening && (
@@ -238,7 +244,7 @@ function Opening({ of: r }: { of: Report }) {
             maxLength={1000}
             value={why}
             onChange={(e) => setWhy(e.target.value)}
-            placeholder={say("إيه الأذى اللي يستاهل؟", "What harm calls for it?")}
+            placeholder={say("ما الضرر الذي يستدعي ذلك؟", "What harm justifies this request?")}
             aria-label={say("السبب", "Reason")}
             dir="auto"
           />
@@ -248,7 +254,7 @@ function Opening({ of: r }: { of: Report }) {
             disabled={why.trim().length < 10 || request.isPending}
             onClick={() => request.mutate()}
           >
-            {say("اطلب فتحه", "Ask to open it")}
+            {say("اطلب كشفه", "Request identity")}
           </button>
         </>
       )}
@@ -260,10 +266,10 @@ function Opening({ of: r }: { of: Report }) {
             <span dir="auto">{r.opening.reason}</span>
           </p>
           {r.opening.by_me && !r.opening.opened ? (
-            <p className="dim">{say("مستني مشرف تاني يوافق.", "Another moderator has to agree.")}</p>
+            <p className="dim">{say("في انتظار موافقة مشرف آخر.", "Waiting for a second moderator to approve.")}</p>
           ) : (
             <button type="button" className="btn bad wide" onClick={() => agree.mutate()}>
-              {r.opening.opened ? say("شوف الاسم", "Read the name") : say("موافق، افتحه", "I agree, open it")}
+              {r.opening.opened ? say("عرض الاسم", "View name") : say("أوافق، اكشفه", "Approve request")}
             </button>
           )}
         </>
@@ -275,13 +281,13 @@ function Opening({ of: r }: { of: Report }) {
 function TheNumbers({ of: n }: { of: Numbers }) {
   const most = Math.max(1, ...n.weeks.map((w) => w.posts + w.remarks));
   const TILES: [number, string, string][] = [
-    [n.people, "على صوتنا", "On Sutna"],
-    [n.week, "فتحوه الأسبوع ده", "Here this week"],
-    [n.day, "فتحوه آخر ٢٤ ساعة", "Here in the last 24 hours"],
-    [n.rooms, "مجموعة", "Rooms"],
-    [n.guests, "حضروا فعاليات", "Came to events"],
-    [n.rides, "ركبوا مع زمايلهم", "Shared a ride"],
-    [n.moments, "صورة في كتب الدفعات", "Pictures in class books"],
+    [n.people, "على صوتنا", "Members"],
+    [n.week, "نشط هذا الأسبوع", "Active this week"],
+    [n.day, "نشط خلال ٢٤ ساعة", "Active in the last 24 hours"],
+    [n.rooms, "مجموعة", "Groups"],
+    [n.guests, "حضروا فعاليات", "Event check-ins"],
+    [n.rides, "تشاركوا مشوارًا", "Shared rides"],
+    [n.moments, "صورة في كتب الدفعات", "Photos in class books"],
   ];
   return (
     <section className="block stack">
@@ -293,7 +299,7 @@ function TheNumbers({ of: n }: { of: Numbers }) {
           </div>
         ))}
       </div>
-      <h2>{say("مين هنا؟", "Who is here?")}</h2>
+      <h2>{say("من هنا؟", "Members by program")}</h2>
       <table className="plain">
         <tbody>
           {(Object.entries(n.roles) as [Role, number][])
@@ -311,18 +317,16 @@ function TheNumbers({ of: n }: { of: Numbers }) {
             ))}
         </tbody>
       </table>
-      <h2>{say("اتكتب كام في الأسبوع", "Written each week")}</h2>
+      <h2>{say("ما كُتب أسبوعيًا", "Weekly activity")}</h2>
       <table className="columns">
-        <caption className="sr">
-          {say("البوستات والتعليقات في آخر ٨ أسابيع", "Posts and comments in the last eight weeks")}
-        </caption>
+        <caption className="sr">{say("المنشورات والتعليقات في آخر ٨ أسابيع", "Posts and comments, last 8 weeks")}</caption>
         <tbody>
           {n.weeks.map((w) => (
             <tr key={w.week}>
               <th scope="row">{dayMonth(w.week)}</th>
               <td
                 style={{ height: `${((w.posts + w.remarks) / most) * 100}%` }}
-                title={say(`${w.posts} بوست و${w.remarks} تعليق`, `${w.posts} posts and ${w.remarks} comments`)}
+                title={say(`${w.posts} منشورًا و${w.remarks} تعليقًا`, `${w.posts} posts and ${w.remarks} comments`)}
               >
                 <span>{number(w.posts + w.remarks)}</span>
               </td>
@@ -331,30 +335,30 @@ function TheNumbers({ of: n }: { of: Numbers }) {
         </tbody>
       </table>
       <p className="dim small">
-        {say("أرقام بس. محدش يقدر يعرف منها مين عمل إيه.", "Numbers only. Nobody can tell from them who did what.")}
+        {say("أرقام فقط. لا يمكن لأحد أن يعرف منها من فعل ماذا.", "Totals only. No individual activity can be identified.")}
       </p>
     </section>
   );
 }
 
 const ACTIONS: Record<string, [string, string]> = {
-  "removed post": ["شال بوست", "removed a post"],
-  "removed remark": ["شال تعليق", "removed a comment"],
-  "removed person": ["أوقف حساب", "suspended someone"],
-  "removed message": ["شال رسالة", "removed a message"],
-  "removed event": ["شال فعالية", "removed an event"],
-  "removed ride": ["شال مشوار", "removed a ride"],
-  "removed room": ["قفل مجموعة", "closed a room"],
-  "removed moment": ["شال صورة من كتاب", "removed a picture"],
-  "removed letter": ["شال رسالة لدفعة", "removed a letter"],
-  "let back": ["رجّع حساب", "let someone back"],
-  "asked to open": ["طلب فتح اسم", "asked to open a name"],
-  "agreed to open": ["وافق على فتح اسم", "agreed to open a name"],
-  "read a hidden name": ["قرا اسم اتفتح", "read an opened name"],
-  "made moderator": ["خلّى حد مشرف", "made a moderator"],
-  "no longer moderator": ["شال الإشراف من حد", "took moderation from someone"],
-  "made official": ["خلّى مجموعة رسمية", "made a room official"],
-  "no longer official": ["شال الصفة الرسمية", "took official standing away"],
+  "removed post": ["أزال منشورًا", "removed a post"],
+  "removed remark": ["أزال تعليقًا", "removed a comment"],
+  "removed person": ["أوقف حسابًا", "suspended an account"],
+  "removed message": ["أزال رسالة", "removed a message"],
+  "removed event": ["أزال فعالية", "removed an event"],
+  "removed ride": ["أزال مشوارًا", "removed a ride"],
+  "removed room": ["أغلق مجموعة", "closed a group"],
+  "removed moment": ["أزال صورة من كتاب", "removed a photo"],
+  "removed letter": ["أزال رسالة إلى دفعة", "removed a letter"],
+  "let back": ["أعاد تفعيل حساب", "reinstated an account"],
+  "asked to open": ["طلب كشف اسم", "requested an identity"],
+  "agreed to open": ["وافق على كشف اسم", "approved an identity request"],
+  "read a hidden name": ["اطّلع على اسم كُشف", "viewed a revealed identity"],
+  "made moderator": ["عيّن مشرفًا", "made a moderator"],
+  "no longer moderator": ["أنهى إشراف أحدهم", "removed a moderator"],
+  "made official": ["جعل مجموعة رسمية", "marked a group as official"],
+  "no longer official": ["أزال الصفة الرسمية", "removed official status"],
 };
 
 function Book() {
@@ -366,21 +370,21 @@ function Book() {
         <Icon name={data.broken ? "warning-circle" : "shield-check"} />
         {data.broken
           ? say(
-              `السطر ${data.broken} اتغير أو اتشال من وراه.`,
+              `تغيّر السطر ${data.broken} أو حُذف خارج النظام.`,
               `Line ${data.broken} was changed, or one before it was taken out.`,
             )
           : say(
-              "السجل سليم: كل سطر مربوط باللي قبله، ومفيش حاجة اتغيرت أو اتشالت.",
-              "The record is whole: each line is tied to the one before it, and none was changed or taken out.",
+              "السجل سليم: كل سطر مرتبط بما قبله، ولم يُغيَّر شيء أو يُحذف.",
+              "Audit log verified: every entry is linked to the one before it, and nothing was changed or removed.",
             )}
       </p>
       {data.mark && (
         <p className="dim small">
-          {say("علامة آخر سطر: ", "The mark of the last line: ")}
+          {say("بصمة آخر سطر: ", "Fingerprint of the last entry: ")}
           <bdi className="strong">{data.mark}</bdi>.{" "}
           {say(
-            "لو كتبتها عندك النهارده، تعرف بعدين إن مفيش حاجة قبلها اتكتبت من جديد.",
-            "Keep it somewhere else, and later you can tell that nothing before it was written anew.",
+            "احتفظ بها في مكان آخر لتتحقق لاحقًا من أن ما سبقها لم يُكتب من جديد.",
+            "Store it elsewhere to verify later that no earlier entry was rewritten.",
           )}
         </p>
       )}
@@ -390,11 +394,11 @@ function Book() {
           <div className="book-line" key={l.n}>
             <span className="dim small">{number(l.n)}</span>
             <span className="grow">
-              <bdi className="strong">{l.actor?.name ?? say("حد ساب صوتنا", "Someone who left")}</bdi>{" "}
+              <bdi className="strong">{l.actor?.name ?? say("شخص غادر صوتنا", "Former member")}</bdi>{" "}
               {words
                 ? say(...words)
                 : l.action.startsWith("kept")
-                  ? say("ساب حاجة اتبلّغ عنها", "kept something that was reported")
+                  ? say("أبقى على محتوى مُبلَّغ عنه", "kept reported content")
                   : l.action}
               {l.words && (
                 <span className="dim small block" dir="auto">
@@ -406,7 +410,7 @@ function Book() {
           </div>
         );
       })}
-      {data.lines.length === 0 && <Empty shape="u" title={say("لسه مفيش حاجة في السجل", "Nothing in the record yet")} />}
+      {data.lines.length === 0 && <Empty shape="u" title={say("لا يوجد شيء في السجل بعد", "No entries yet")} />}
     </section>
   );
 }
@@ -421,14 +425,14 @@ function People({ admin, suspended }: { admin: boolean; suspended: Desk["suspend
       setBack(null);
       setWhy("");
       setChosen([]);
-      toast(say("اتعمل، واتكتب في السجل", "Done, and written in the record"));
+      toast(say("نُفِّذ، ودُوِّن في السجل", "Done and recorded in the audit log"));
     },
   });
   const one = chosen[0];
   return (
     <>
       <section className="block stack">
-        <h2>{say("حسابات موقوفة", "Suspended")}</h2>
+        <h2>{say("حسابات موقوفة", "Suspended accounts")}</h2>
         {suspended.map((s) => (
           <div key={s.id} className="stack">
             <div className="row">
@@ -437,7 +441,7 @@ function People({ admin, suspended }: { admin: boolean; suspended: Desk["suspend
                 <span className="dim small block ltr">{s.email}</span>
               </span>
               <button type="button" className="btn little" onClick={() => setBack(s.id)}>
-                {say("رجّعه", "Let back")}
+                {say("إعادة تفعيله", "Reinstate")}
               </button>
             </div>
             {back === s.id && (
@@ -455,22 +459,22 @@ function People({ admin, suspended }: { admin: boolean; suspended: Desk["suspend
                   required
                   value={why}
                   onChange={(e) => setWhy(e.target.value)}
-                  placeholder={say("ليه؟", "Why?")}
+                  placeholder={say("ما السبب؟", "Why?")}
                   aria-label={say("السبب", "Reason")}
                   dir="auto"
                 />
                 <button type="submit" className="btn main little">
-                  {say("رجّعه", "Let back")}
+                  {say("إعادة تفعيله", "Reinstate")}
                 </button>
               </form>
             )}
           </div>
         ))}
-        {suspended.length === 0 && <p className="dim small">{say("محدش", "Nobody")}</p>}
+        {suspended.length === 0 && <p className="dim small">{say("لا أحد", "No one")}</p>}
       </section>
       {admin && (
         <section className="block stack">
-          <h2>{say("الصفات والإشراف", "Roles and moderation")}</h2>
+          <h2>{say("الصفات والإشراف", "Roles and moderators")}</h2>
           <PeoplePicker chosen={chosen} set={(all) => setChosen(all.slice(-1))} most={1} />
           {one && (
             <div className="stack">
@@ -489,10 +493,10 @@ function People({ admin, suspended }: { admin: boolean; suspended: Desk["suspend
               </div>
               <div className="row">
                 <button type="button" className="btn grow" onClick={() => change.mutate({ id: one.id, moderator: true })}>
-                  {say("خليه مشرف", "Make a moderator")}
+                  {say("تعيينه مشرفًا", "Make a moderator")}
                 </button>
                 <button type="button" className="btn grow" onClick={() => change.mutate({ id: one.id, moderator: false })}>
-                  {say("شيل الإشراف", "End moderation")}
+                  {say("إنهاء الإشراف", "Remove as moderator")}
                 </button>
               </div>
             </div>

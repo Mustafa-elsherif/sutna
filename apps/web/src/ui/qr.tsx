@@ -55,10 +55,7 @@ export function Reader({ onRead }: { onRead: (words: string) => void }) {
         });
       } catch {
         setTrouble(
-          say(
-            "مش قادرين نفتح الكاميرا. اسمح بيها من إعدادات المتصفح.",
-            "The camera did not open. Allow it in the browser's settings.",
-          ),
+          say("تعذّر فتح الكاميرا. اسمح بها من إعدادات المتصفح.", "Camera unavailable. Allow access in your browser settings."),
         );
         return;
       }

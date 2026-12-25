@@ -7,8 +7,8 @@ import { Icon, type IconName } from "../ui/icon.tsx";
 import { usePicture } from "../ui/picture.tsx";
 
 export const ROOM_KINDS: Record<RoomKind, { icon: IconName; ar: string; en: string; many: [string, string] }> = {
-  club: { icon: "star", ar: "نادي", en: "Club", many: ["نوادي", "Clubs"] },
-  course: { icon: "book-open", ar: "مادة", en: "Course", many: ["مواد", "Courses"] },
+  club: { icon: "star", ar: "نادي", en: "Club", many: ["أندية", "Clubs"] },
+  course: { icon: "book-open", ar: "مقرر", en: "Course", many: ["مقررات", "Courses"] },
   class: { icon: "graduation-cap", ar: "دفعة", en: "Class", many: ["دفعات", "Classes"] },
   project: { icon: "wrench", ar: "مشروع", en: "Project", many: ["مشاريع", "Projects"] },
   interest: { icon: "soccer-ball", ar: "هواية", en: "Interest", many: ["هوايات", "Interests"] },
@@ -41,7 +41,7 @@ export function RoomRow({ of: r, end }: { of: RoomCard & Partial<Room>; end?: Re
         </span>
         <span className="dim small">
           {say(ROOM_KINDS[r.kind].ar, ROOM_KINDS[r.kind].en)} · {many(r.members, MEMBERS)}
-          {r.door === "hidden" && ` · ${say("مخفية", "hidden")}`}
+          {r.door === "hidden" && ` · ${say("مخفية", "Hidden")}`}
         </span>
       </span>
       {end ?? (r.new_posts ? <span className="new-count">{r.new_posts > 20 ? "+20" : number(r.new_posts)}</span> : null)}

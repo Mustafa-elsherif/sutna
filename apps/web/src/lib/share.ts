@@ -12,8 +12,8 @@ export async function share(path: string, title: string): Promise<void> {
     return;
   }
   await navigator.clipboard.writeText(url).then(
-    () => toast(say("اللينك اتنسخ", "Link copied")),
-    () => prompt(say("اللينك:", "Link:"), url),
+    () => toast(say("تم نسخ الرابط", "Link copied")),
+    () => prompt(say("الرابط:", "Link:"), url),
   );
 }
 

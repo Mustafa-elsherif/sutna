@@ -20,7 +20,7 @@ export function Top({ title, end, home = false }: { title: string; end?: ReactNo
   return (
     <header className="top">
       {!home && (
-        <button type="button" className="round" onClick={back} aria-label={say("ارجع", "Back")}>
+        <button type="button" className="round" onClick={back} aria-label={say("رجوع", "Back")}>
           <Icon name="arrow-left" />
         </button>
       )}

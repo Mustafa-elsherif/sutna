@@ -3,22 +3,22 @@ import { Mark } from "../ui/mark.tsx";
 import { Top } from "../ui/top.tsx";
 
 const RULES: [string, string][] = [
-  ["إحنا زمايل. اختلف مع الكلام، مش مع صاحبه.", "We are colleagues. Disagree with what is said, not with who says it."],
+  ["نحن زملاء. اختلف مع الرأي لا مع صاحبه.", "We are colleagues. Challenge ideas, not people."],
   [
-    "متنشرش حاجة خاصة بحد من غير ما تسأله: صورته، رقمه، أو كلام بينكم.",
-    "Do not post what belongs to someone else without asking: their picture, their number, or what they told you.",
+    "لا تنشر ما يخص غيرك دون إذنه: صورته أو رقمه أو حديثًا بينكما.",
+    "Respect privacy. Don't share anyone's photo, number or messages without permission.",
   ],
   [
-    "السؤال من غير اسم للي محرج يسأل، مش للي عايز يجرح.",
-    "Asking without a name is for those too shy to ask, not for those who mean to hurt.",
+    "السؤال دون اسم لمن يتحرج من السؤال، لا لمن يقصد الإساءة.",
+    "Anonymous questions are for people who feel shy to ask, never for hurting others.",
   ],
   [
-    "مفيش بيع إجابات، ولا حلول واجبات جاهزة، ولا أسئلة امتحانات.",
-    "No selling answers, no ready-made homework, no exam questions.",
+    "لا بيع للإجابات، ولا حلول جاهزة للواجبات، ولا أسئلة امتحانات.",
+    "Academic integrity comes first: no selling answers, no ready-made homework, no exam questions.",
   ],
   [
-    "شفت حاجة غلط؟ بلّغ. المشرف بيكتب سبب قراره، ومبيقدرش يمسحه.",
-    "Something wrong? Report it. The moderator writes down why they decided, and cannot erase it.",
+    "رأيت مخالفة؟ أبلغ عنها. يدوّن المشرف سبب قراره، ولا يستطيع محوه.",
+    "See something wrong? Report it. Every moderator decision is recorded with its reason and can't be erased.",
   ],
 ];
 
@@ -29,7 +29,10 @@ export function About() {
       <section className="block stack about">
         <Mark size={64} />
         <h2>
-          {say("مكان لحياة الجامعة كلها، غير الدرجات والحضور", "A place for all of university life but grades and attendance")}
+          {say(
+            "مكان لحياة الجامعة كلها، فيما عدا الدرجات والحضور",
+            "A place for all of university life except grades and attendance",
+          )}
         </h2>
         <p>
           {say(
@@ -39,7 +42,7 @@ export function About() {
         </p>
       </section>
       <section className="block stack">
-        <h2>{say("اتفاقنا", "What we agree on")}</h2>
+        <h2>{say("ميثاقنا", "Community guidelines")}</h2>
         <ol className="rules">
           {RULES.map(([ar, en]) => (
             <li key={en}>{say(ar, en)}</li>
@@ -57,8 +60,8 @@ export function About() {
         <img src="brand/university-white.svg" alt="" width="180" height="70" className="for-dark" />
         <p>
           {say(
-            "عمله مصطفى الشريف، طالب ذكاء اصطناعي وعلوم بيانات، لجامعته. لسه مش خدمة رسمية من الجامعة، والكود مفتوح لأي حد يراجعه أو يكمل عليه.",
-            "Made by Mustafa ElSherif, a student of AI and data science, for his university. It is not an official service of the university yet, and the code is open for anyone to check or carry on.",
+            "أنشأه مصطفى الشريف، طالب الذكاء الاصطناعي وعلوم البيانات، لجامعته. ليس خدمة رسمية من الجامعة بعد، والشفرة المصدرية مفتوحة لمن يريد مراجعتها أو البناء عليها.",
+            "Built by Mustafa ElSherif, an AI and data science student, for his university. It is not an official university service yet, and the source code is open for review.",
           )}
         </p>
         <a className="at ltr" href="https://github.com/Mustafa-elsherif/sutna" target="_blank" rel="noopener noreferrer">

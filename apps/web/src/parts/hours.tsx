@@ -37,7 +37,7 @@ export function HoursCard({ of: h, named = true }: { of: Hours; named?: boolean 
         <p>
           <strong>{coming(h.starts_at)}</strong>{" "}
           <span className="dim small">
-            · <bdi>{h.place}</bdi> · {say(`${h.minutes} دقيقة لكل واحد`, `${h.minutes} minutes each`)}
+            · <bdi>{h.place}</bdi> · {say(`${h.minutes} دقيقة لكل موعد`, `${h.minutes} minutes each`)}
           </span>
         </p>
         {h.words && (
@@ -57,8 +57,10 @@ export function HoursCard({ of: h, named = true }: { of: Hours; named?: boolean 
                   <button
                     type="button"
                     className="round little"
-                    aria-label={say(`الغي ميعاد ${t.by.name}`, `Call off ${t.by.name}'s turn`)}
-                    onClick={() => confirm(say(`تلغي ميعاد ${t.by.name}؟`, `Call off ${t.by.name}'s turn?`)) && give.mutate(t.n)}
+                    aria-label={say(`إلغاء موعد ${t.by.name}`, `Cancel ${t.by.name}'s booking`)}
+                    onClick={() =>
+                      confirm(say(`هل تلغي موعد ${t.by.name}؟`, `Cancel ${t.by.name}'s booking?`)) && give.mutate(t.n)
+                    }
                   >
                     <Icon name="x" />
                   </button>
@@ -68,24 +70,27 @@ export function HoursCard({ of: h, named = true }: { of: Hours; named?: boolean 
             <div className="row">
               <span className="grow dim small">
                 {expected.length === 0
-                  ? say("محدش حجز لسه", "Nobody has taken a turn yet")
-                  : say(`${expected.length} من ${h.turns.length} اتحجزوا`, `${expected.length} of ${h.turns.length} taken`)}
+                  ? say("لم يحجز أحد بعد", "No bookings yet")
+                  : say(`حُجز ${expected.length} من ${h.turns.length}`, `${expected.length} of ${h.turns.length} booked`)}
               </span>
               <button
                 type="button"
                 className="btn little bad"
                 onClick={() =>
                   confirm(
-                    say("تلغي الساعات دي؟ اللي حاجزين هيوصلهم خبر.", "Call these hours off? Whoever has a turn is told."),
+                    say(
+                      "هل تُلغي هذه الساعات؟ سيصل الخبر إلى من حجزوا.",
+                      "Cancel these office hours? Anyone booked will be notified.",
+                    ),
                   ) && off.mutate()
                 }
               >
-                {say("الغيها", "Call off")}
+                {say("إلغاء", "Cancel")}
               </button>
             </div>
           </>
         ) : (
-          <div className="turns" role="group" aria-label={say("المواعيد", "Turns")}>
+          <div className="turns" role="group" aria-label={say("المواعيد", "Slots")}>
             {h.turns.map((t, n) => (
               <button
                 type="button"
@@ -105,14 +110,14 @@ export function HoursCard({ of: h, named = true }: { of: Hours; named?: boolean 
         {picked !== null && <Take of={h} n={picked} done={() => setPicked(null)} />}
         {mine && picked === null && !shut(mine.at) && (
           <div className="row wrap">
-            <span className="grow strong">{say(`ميعادك ${clock(mine.at)}`, `Your turn is at ${clock(mine.at)}`)}</span>
+            <span className="grow strong">{say(`موعدك ${clock(mine.at)}`, `Your slot is at ${clock(mine.at)}`)}</span>
             <button
               type="button"
               className="btn little"
               onClick={() =>
                 addToCalendar({
                   id: `${h.id}-${h.my_turn}`,
-                  title: say(`ميعاد مع ${h.owner.name}`, `With ${h.owner.name}`),
+                  title: say(`موعد مع ${h.owner.name}`, `With ${h.owner.name}`),
                   about: h.words,
                   place: h.place,
                   starts_at: mine.at,
@@ -122,10 +127,10 @@ export function HoursCard({ of: h, named = true }: { of: Hours; named?: boolean 
               }
             >
               <Icon name="calendar-plus" />
-              {say("ضيفه للتقويم", "Add to calendar")}
+              {say("إضافة إلى التقويم", "Add to calendar")}
             </button>
             <button type="button" className="btn little bad" onClick={() => give.mutate(h.my_turn as number)}>
-              {say("سيبه لغيرك", "Give it back")}
+              {say("تنازل عنه", "Cancel booking")}
             </button>
           </div>
         )}
@@ -140,7 +145,7 @@ function Take({ of: h, n, done }: { of: Hours; n: number; done: () => void }) {
   const take = useDo(() => ask("PUT", `/hours/${h.id}/turns/${n}`, { words }), {
     done: () => {
       again();
-      toast(say(`ميعادك ${at} عند ${h.owner.name}`, `You have ${at} with ${h.owner.name}`));
+      toast(say(`موعدك ${at} مع ${h.owner.name}`, `Booked: ${at} with ${h.owner.name}`));
       done();
     },
     // Someone may have been faster. Then the row shows it.
@@ -160,11 +165,11 @@ function Take({ of: h, n, done }: { of: Hours; n: number; done: () => void }) {
         value={words}
         dir="auto"
         onChange={(e) => setWords(e.target.value)}
-        placeholder={say("هتتكلموا في إيه؟ (اختياري)", "What about? (optional)")}
-        aria-label={say("هتتكلموا في إيه؟", "What about?")}
+        placeholder={say("موضوع اللقاء (اختياري)", "Topic (optional)")}
+        aria-label={say("موضوع اللقاء", "Topic")}
       />
       <button type="submit" className="btn main little" disabled={take.isPending}>
-        {say(`احجز ${at}`, `Take ${at}`)}
+        {say(`احجز ${at}`, `Book ${at}`)}
       </button>
     </form>
   );
@@ -183,15 +188,15 @@ export function HoursOf({ person, mine }: { person: string; mine: boolean }) {
         {mine && (
           <button type="button" className="btn soft little" onClick={() => setAdding(true)}>
             <Icon name="plus" />
-            {say("ضيف", "Add")}
+            {say("إضافة", "Add")}
           </button>
         )}
       </div>
       {data.length === 0 && (
         <p className="dim small">
           {say(
-            "قول إنت فاضي إمتى، والطلبة يحجزوا بدل ما يستنوا على الباب.",
-            "Say when you are free, and students take turns instead of waiting at the door.",
+            "حدد أوقات فراغك ليحجز الطلاب مواعيدهم بدل الانتظار على الباب.",
+            "Set your available times so students can book instead of waiting at the door.",
           )}
         </p>
       )}
@@ -200,7 +205,7 @@ export function HoursOf({ person, mine }: { person: string; mine: boolean }) {
       ))}
       {!all && data.length > 2 && (
         <button type="button" className="btn wide" onClick={() => setAll(true)}>
-          {say(`كمان ${data.length - 2}`, `${data.length - 2} more`)}
+          {say(`${data.length - 2} أخرى`, `${data.length - 2} more`)}
         </button>
       )}
       {adding && <HoursSheet onClose={() => setAdding(false)} />}
@@ -240,7 +245,7 @@ function HoursForm() {
     {
       done: () => {
         again();
-        toast(say("ساعاتك نزلت", "Your hours are up"));
+        toast(say("نُشرت ساعاتك المكتبية", "Your office hours are published"));
         close();
       },
     },
@@ -254,7 +259,7 @@ function HoursForm() {
       }}
     >
       <label className="field">
-        <span>{say("بتبدأ إمتى؟", "When do they begin?")}</span>
+        <span>{say("متى تبدأ؟", "Start time")}</span>
         <input
           className="input"
           type="datetime-local"
@@ -265,7 +270,7 @@ function HoursForm() {
         />
       </label>
       <label className="field">
-        <span>{say("كام دقيقة لكل واحد؟", "How long is each turn?")}</span>
+        <span>{say("كم دقيقة لكل موعد؟", "Slot length")}</span>
         <select
           className="input"
           value={minutes}
@@ -283,13 +288,13 @@ function HoursForm() {
       </label>
       <div className="row">
         <span className="grow strong">
-          {say("كام ميعاد؟", "How many turns?")}
-          <span className="dim small block">{say(`لحد ${clock(ends)}`, `Until ${clock(ends)}`)}</span>
+          {say("كم موعدًا؟", "Number of slots")}
+          <span className="dim small block">{say(`حتى ${clock(ends)}`, `Until ${clock(ends)}`)}</span>
         </span>
         <Stepper value={many} set={setMany} from={1} to={Math.min(24, Math.floor(480 / minutes))} />
       </div>
       <label className="field">
-        <span>{say("فين؟", "Where?")}</span>
+        <span>{say("أين؟", "Location")}</span>
         <input
           className="input"
           required
@@ -297,30 +302,30 @@ function HoursForm() {
           maxLength={120}
           value={place}
           onChange={(e) => setPlace(e.target.value)}
-          placeholder={say("مكتب ٢١٤، أو لينك", "Office 214, or a link")}
+          placeholder={say("مكتب ٢١٤، أو رابط", "Office 214 or a meeting link")}
           dir="auto"
         />
       </label>
       <label className="field">
-        <span>{say("حاجة تقولها للي جاي؟", "Anything to tell whoever comes?")}</span>
+        <span>{say("هل من ملاحظة لمن سيحضر؟", "Note for students")}</span>
         <input
           className="input"
           maxLength={300}
           value={words}
           onChange={(e) => setWords(e.target.value)}
-          placeholder={say("هات الكود معاك", "Bring your code")}
+          placeholder={say("أحضر معك الرمز", "Please bring your code")}
           dir="auto"
         />
       </label>
       <Switch label={say("كل أسبوع", "Every week")} on={weekly} set={setWeekly} />
       {weekly && (
         <div className="row">
-          <span className="grow strong">{say("لكام أسبوع؟", "For how many weeks?")}</span>
+          <span className="grow strong">{say("لكم أسبوعًا؟", "Number of weeks")}</span>
           <Stepper value={weeks} set={setWeeks} from={2} to={16} />
         </div>
       )}
       <button type="submit" className="btn main wide" disabled={send.isPending || place.trim().length < 2 || !at}>
-        {say("انشرها", "Put them up")}
+        {say("انشرها", "Publish")}
       </button>
     </form>
   );

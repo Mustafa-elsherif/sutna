@@ -30,7 +30,7 @@ export function Posts({ path, empty, between }: { path: string; empty: React.Rea
             <Shape of="u" />
             <Shape of="t" />
           </span>
-          {say("شفت كل الجديد. قوم شوف يومك.", "That is everything. Go on with your day.")}
+          {say("اطّلعت على كل جديد.", "You're all caught up")}
         </p>
       )}
     </>
@@ -46,10 +46,10 @@ export function Home() {
       <WriteBar />
       <div className="tabs" role="tablist">
         <button type="button" role="tab" aria-selected={view === "mine"} onClick={() => setView("mine")}>
-          {say("ليك", "For you")}
+          {say("مخصص لك", "For you")}
         </button>
         <button type="button" role="tab" aria-selected={view === "all"} onClick={() => setView("all")}>
-          {say("كل الجامعة", "The whole university")}
+          {say("الجامعة كلها", "The whole university")}
         </button>
       </div>
       <Posts
@@ -57,10 +57,10 @@ export function Home() {
         path={`/feed?view=${view}`}
         between={<MayKnow as="row" />}
         empty={
-          <Empty shape="u" title={say("لسه فاضية", "Nothing here yet")}>
+          <Empty shape="u" title={say("لا يوجد شيء هنا بعد", "Your feed is empty")}>
             {say(
-              "تابع ناس وادخل مجموعات، واللي يكتبوه هيظهر هنا بالترتيب.",
-              "Follow people and join rooms. What they write will show here, in order.",
+              "تابع زملاءك وانضم إلى المجموعات، وستظهر منشوراتهم هنا بالترتيب.",
+              "Follow people and join groups to see their posts here, newest first.",
             )}
           </Empty>
         }

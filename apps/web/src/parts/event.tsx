@@ -22,20 +22,20 @@ export const seatsLeft = (e: CampusEvent): number | null => (e.seats === null ? 
 
 export function EventState({ of: e }: { of: CampusEvent }) {
   const left = seatsLeft(e);
-  if (e.off) return <span className="chip coral">{say("اتلغت", "Called off")}</span>;
+  if (e.off) return <span className="chip coral">{say("أُلغيت", "Cancelled")}</span>;
   if (e.my_state === "going") {
     return (
       <span className="chip teal">
         <Icon name="check" />
-        {say("رايح", "Going")}
+        {say("سأحضر", "Going")}
       </span>
     );
   }
   if (e.my_state === "waiting") return <span className="chip">{say("في الانتظار", "Waiting")}</span>;
-  if (e.my_state === "maybe") return <span className="chip">{say("يمكن", "Maybe")}</span>;
+  if (e.my_state === "maybe") return <span className="chip">{say("ربما", "Maybe")}</span>;
   if (left === 0) return <span className="chip">{say("اكتملت", "Full")}</span>;
   if (left !== null && left <= 15)
-    return <span className="chip coral">{say(`فاضل ${many(left, SEATS)}`, `${many(left, SEATS)} left`)}</span>;
+    return <span className="chip coral">{say(`متبقٍ ${many(left, SEATS)}`, `${many(left, SEATS)} left`)}</span>;
   return null;
 }
 
@@ -50,7 +50,7 @@ export function EventCard({ of: e }: { of: CampusEvent }) {
         </span>
         <span className="row event-foot">
           {e.faces.length > 0 && <Faces of={e.faces.slice(0, 4)} size={24} />}
-          {e.going > 0 && <span className="dim small">{say(`${e.going} رايحين`, `${e.going} going`)}</span>}
+          {e.going > 0 && <span className="dim small">{say(`${e.going} سيحضرون`, `${e.going} going`)}</span>}
           <EventState of={e} />
         </span>
       </span>

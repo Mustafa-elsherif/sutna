@@ -7,7 +7,7 @@ export function LivelyTags({ card = false }: { card?: boolean }) {
   if (!data || data.length === 0) return null;
   return (
     <section className={card ? "card" : "block"}>
-      <h2 className={card ? "card-title" : ""}>{say("الناس بتتكلم عن", "People talk about")}</h2>
+      <h2 className={card ? "card-title" : ""}>{say("الأكثر تداولًا", "Trending on campus")}</h2>
       <div className="chips">
         {data.map((t) => (
           <Link className="chip purple" key={t.tag} href={`/tag/${encodeURIComponent(t.tag)}`}>

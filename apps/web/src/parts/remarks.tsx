@@ -52,8 +52,8 @@ export function Remarks({ post }: { post: Post }) {
         {data.length === 0 && (
           <p className="dim quiet">
             {post.kind === "question"
-              ? say("محدش جاوب لسه. تعرف الإجابة؟", "No answers yet. Do you know?")
-              : say("مفيش تعليقات لسه. ابدأ إنت.", "No comments yet. Start.")}
+              ? say("لا توجد إجابات بعد. هل تعرف الإجابة؟", "No answers yet. Be the first to help.")
+              : say("لا توجد تعليقات بعد. كن أول المعلّقين.", "No comments yet. Be the first.")}
           </p>
         )}
         {first.map((r) => (
@@ -77,14 +77,14 @@ export function Remarks({ post }: { post: Post }) {
         {to && (
           <p className="dim small row">
             <span className="grow">
-              {say("بترد على ", "Replying to ")}
-              <bdi className="strong">{to.author ? firstName(to.author.name) : say("صاحب السؤال", "the one who asked")}</bdi>
+              {say("رد على ", "Replying to ")}
+              <bdi className="strong">{to.author ? firstName(to.author.name) : say("صاحب السؤال", "the author")}</bdi>
             </span>
             <button
               type="button"
               className="round little"
               onClick={() => setTo(null)}
-              aria-label={say("سيب الرد", "Do not reply")}
+              aria-label={say("إلغاء الرد", "Cancel reply")}
             >
               <Icon name="x" />
             </button>
@@ -100,10 +100,10 @@ export function Remarks({ post }: { post: Post }) {
             maxLength={2000}
             placeholder={
               hidden
-                ? say("رد من غير اسمك", "Reply without your name")
+                ? say("رد دون ذكر اسمك", "Reply anonymously")
                 : post.kind === "question"
                   ? say("اكتب إجابتك", "Write your answer")
-                  : say("اكتب تعليق", "Write a comment")
+                  : say("اكتب تعليقًا", "Write a comment")
             }
             aria-label={say("تعليق", "Comment")}
             onWrite={(w) => setEmpty(!w.trim())}
@@ -120,7 +120,7 @@ export function Remarks({ post }: { post: Post }) {
               }
             }}
           />
-          <button type="submit" className="round send" disabled={empty || send.isPending} aria-label={say("ابعت", "Send")}>
+          <button type="submit" className="round send" disabled={empty || send.isPending} aria-label={say("إرسال", "Send")}>
             <Icon name="paper-plane-tilt" full />
           </button>
         </div>
@@ -164,16 +164,16 @@ function One({
                   <bdi>{r.author.name}</bdi>
                 </Link>
               ) : (
-                <span className="strong">{r.mine ? say("إنت", "You") : say("صاحب السؤال", "The one who asked")}</span>
+                <span className="strong">{r.mine ? say("أنت", "You") : say("صاحب السؤال", "Author")}</span>
               )}
               {!post.author || post.author.id !== r.author?.id ? null : (
-                <span className="chip purple writer-mark">{say("صاحب البوست", "Author")}</span>
+                <span className="chip purple writer-mark">{say("صاحب المنشور", "Author")}</span>
               )}
             </span>
             {chosen && (
               <span className="chip teal">
                 <Icon name="check" />
-                {say("الحل", "The answer")}
+                {say("الحل", "Accepted answer")}
               </span>
             )}
           </div>
@@ -182,7 +182,7 @@ function One({
         <div className="remark-acts dim">
           <span>
             {ago(r.at)}
-            {r.changed && ` · ${say("اتعدل", "edited")}`}
+            {r.changed && ` · ${say("مُعدَّل", "edited")}`}
           </span>
           <button
             type="button"
@@ -194,7 +194,7 @@ function One({
             }}
           >
             <Icon name="heart" full={r.cheered} />
-            {r.cheers > 0 ? number(r.cheers) : say("عجبني", "Like")}
+            {r.cheers > 0 ? number(r.cheers) : say("إعجاب", "Like")}
           </button>
           <button type="button" onClick={reply}>
             {say("رد", "Reply")}
@@ -247,22 +247,22 @@ function RemarkActs({
       {post.kind === "question" && post.mine && !r.parent && (
         <button type="button" onClick={() => choose.mutate(post.answer === r.id ? null : r.id)}>
           <Icon name="check" />
-          {post.answer === r.id ? say("مش ده الحل", "This is not the answer") : say("ده الحل", "This is the answer")}
+          {post.answer === r.id ? say("ليست هي الإجابة", "Unmark as answer") : say("هذه هي الإجابة", "Mark as answer")}
         </button>
       )}
       <button type="button" onClick={() => void navigator.clipboard.writeText(r.words).then(close, close)}>
         <Icon name="copy" />
-        {say("انسخ الكلام", "Copy the text")}
+        {say("نسخ النص", "Copy text")}
       </button>
       {r.mine ? (
         <button type="button" className="bad" onClick={() => drop.mutate()}>
           <Icon name="trash" />
-          {say("امسح", "Delete")}
+          {say("حذف", "Delete")}
         </button>
       ) : (
         <button type="button" onClick={report}>
           <Icon name="flag" />
-          {say("بلّغ عنه", "Report")}
+          {say("إبلاغ", "Report")}
         </button>
       )}
     </div>

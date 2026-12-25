@@ -10,10 +10,10 @@ import { Mark } from "../ui/mark.tsx";
 
 const TROUBLE: Record<string, [string, string]> = {
   "not-ours": [
-    "الحساب ده مش من حسابات الجامعة. ادخل بالإيميل الجامعي.",
+    "هذا الحساب ليس من حسابات الجامعة. سجّل الدخول ببريدك الجامعي.",
     "That is not a university account. Sign in with your university address.",
   ],
-  again: ["الدخول ماكملش. جرب تاني.", "The sign-in did not finish. Try again."],
+  again: ["لم يكتمل تسجيل الدخول. حاول مرة أخرى.", "The sign-in did not finish. Try again."],
 };
 
 /** Real photos of the kind of day a university has, inside the three shapes of its mark. */
@@ -80,7 +80,9 @@ export function Welcome({ demo }: { demo: boolean }) {
         lang={languageNow() === "ar" ? "en" : "ar"}
         onClick={() => {
           speak(languageNow() === "ar" ? "en" : "ar");
-          redraw();
+          // The invented people speak the visitor's language, so the demo begins again.
+          if (__DEMO__) location.reload();
+          else redraw();
         }}
       >
         {languageNow() === "ar" ? "English" : "عربي"}
@@ -91,11 +93,11 @@ export function Welcome({ demo }: { demo: boolean }) {
           <Mark size={38} />
           {say("صوتنا", "Sutna")}
         </p>
-        <h1>{say("الجامعة مش محاضرات بس", "University is more than lectures")}</h1>
+        <h1>{say("الجامعة أكثر من محاضرات", "Your university community, in one place")}</h1>
         <p className="welcome-lead">
           {say(
-            "دفعتك، ناديك، مشاويرك، أسئلتك، وصور هترجعلها بعد عشر سنين. كله في مكان واحد، ومفيهوش غير ناس الجامعة.",
-            "Your class, your club, your rides, your questions, and pictures you will come back to in ten years. All in one place, with only the people of the university in it.",
+            "دفعتك وناديك ومشاويرك وأسئلتك، وصور ستعود إليها بعد عشر سنوات. كل ذلك في مكان واحد، لأسرة الجامعة وحدها.",
+            "Your classes, clubs, events, questions and memories in one private place, for members of the university only.",
           )}
         </p>
         {trouble && (
@@ -105,7 +107,7 @@ export function Welcome({ demo }: { demo: boolean }) {
         )}
         {demo ? (
           <>
-            <h2>{say("دي نسخة تجربة. ادخل كواحد منهم:", "This is a demo. Come in as one of them:")}</h2>
+            <h2>{say("هذه نسخة تجريبية. ادخل بصفة أحدهم:", "This is a demo. Sign in as one of them:")}</h2>
             <div className="cast">
               {cast.slice(0, all ? undefined : 4).map((c) => (
                 <button type="button" key={c.id} onClick={() => void enterAs(c.id)} disabled={busy}>
@@ -121,7 +123,7 @@ export function Welcome({ demo }: { demo: boolean }) {
                 <button type="button" className="rest" onClick={() => setAll(true)}>
                   <Faces of={cast.slice(4, 9)} size={34} />
                   <span className="grow strong">
-                    {say(`أو أي حد من الـ${cast.length - 4} التانيين`, `Or any of the other ${cast.length - 4}`)}
+                    {say(`أو أي من الأعضاء الآخرين (${cast.length - 4})`, `Or choose from ${cast.length - 4} more`)}
                   </span>
                   <Icon name="caret-down" />
                 </button>
@@ -130,10 +132,10 @@ export function Welcome({ demo }: { demo: boolean }) {
             <p className="dim small">
               {__DEMO__
                 ? say(
-                    "كل الناس والكلام هنا من الخيال. كل حاجة شغالة بجد، بس جوه جهازك إنت: مفيش حاجة بتتبعت لحد، وبتتمسح لما تقفل الصفحة.",
-                    "Everyone and everything said here is invented. It all really works, but inside your own device: nothing is sent to anyone, and closing the page erases it.",
+                    "جميع الأشخاص والمنشورات هنا من نسج الخيال. كل شيء يعمل فعلًا، لكن داخل جهازك: لا يُرسَل شيء إلى أحد، ويُمحى كل شيء عند إغلاق الصفحة.",
+                    "All people and posts here are fictional. Everything runs on your device: nothing is sent anywhere, and closing the page erases it.",
                   )
-                : say("كل الناس والكلام هنا من الخيال.", "Everyone and everything said here is invented.")}
+                : say("كل الأشخاص والمحتوى هنا من نسج الخيال.", "All people and posts here are fictional.")}
             </p>
           </>
         ) : (
@@ -148,8 +150,8 @@ export function Welcome({ demo }: { demo: boolean }) {
             </button>
             <p className="dim small">
               {say(
-                "نفس إيميل الأوتلوك. الباسورد بتكتبه عند مايكروسوفت، وصوتنا مبيشوفوش.",
-                "The same as your Outlook. You type the password at Microsoft, and Sutna never sees it.",
+                "بحساب Outlook نفسه. تُدخل كلمة المرور لدى مايكروسوفت، ولا يطّلع عليها صوتنا.",
+                "Use your university Outlook account. You sign in with Microsoft, and Sutna never sees your password.",
               )}
             </p>
           </>
@@ -165,8 +167,8 @@ export function Welcome({ demo }: { demo: boolean }) {
           <img src="brand/university-white.svg" alt="" width="150" height="58" className="for-dark" />
           <p className="dim small">
             {say(
-              "مشروع عمله طالب لجامعته. لسه مش خدمة رسمية من الجامعة.",
-              "Made by a student for his university. It is not an official service of the university yet.",
+              "أنشأه طالب لجامعته. ليس خدمة رسمية من الجامعة بعد.",
+              "Built by a student for his university. Not an official university service yet.",
             )}
           </p>
         </footer>

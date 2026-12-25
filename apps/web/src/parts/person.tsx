@@ -63,7 +63,7 @@ export function MayKnow({ as }: { as: "row" | "list" }) {
   if (as === "list") {
     return (
       <section className="card">
-        <h2 className="card-title">{say("ممكن تعرفهم", "People you may know")}</h2>
+        <h2 className="card-title">{say("قد تعرفهم", "People you may know")}</h2>
         {data.slice(0, 4).map((c) => (
           <PersonRow of={c} key={c.id} end={<Follow who={c} on={false} />} />
         ))}
@@ -71,8 +71,8 @@ export function MayKnow({ as }: { as: "row" | "list" }) {
     );
   }
   return (
-    <section className="may-know" aria-label={say("ممكن تعرفهم", "People you may know")}>
-      <h2>{say("ممكن تعرفهم", "People you may know")}</h2>
+    <section className="may-know" aria-label={say("قد تعرفهم", "People you may know")}>
+      <h2>{say("قد تعرفهم", "People you may know")}</h2>
       <div className="strip">
         {data.map((c) => (
           <div className="person-card" key={c.id}>
@@ -105,7 +105,7 @@ export function PeoplePicker({ chosen, set, most = 49 }: { chosen: Card[]; set: 
           {chosen.map((c) => (
             <button type="button" className="chip" key={c.id} onClick={() => set(chosen.filter((x) => x.id !== c.id))}>
               <bdi>{c.name}</bdi>
-              <Icon name="x" label={say("شيله", "Remove")} />
+              <Icon name="x" label={say("إزالة", "Remove")} />
             </button>
           ))}
         </div>
@@ -115,8 +115,8 @@ export function PeoplePicker({ chosen, set, most = 49 }: { chosen: Card[]; set: 
         type="search"
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        placeholder={say("اكتب اسم، عربي أو إنجليزي", "Type a name, in Arabic or English")}
-        aria-label={say("دوّر على حد", "Find someone")}
+        placeholder={say("اكتب اسمًا بالعربية أو الإنجليزية", "Search by name, in Arabic or English")}
+        aria-label={say("ابحث عن شخص", "Find people")}
         dir="auto"
       />
       <ul className="picks open">
@@ -137,7 +137,7 @@ export function PeoplePicker({ chosen, set, most = 49 }: { chosen: Card[]; set: 
           </li>
         ))}
         {q.trim().length > 1 && found && list.length === 0 && (
-          <li className="dim quiet">{say("ملقيناش حد بالاسم ده", "Nobody by that name")}</li>
+          <li className="dim quiet">{say("لم نجد أحدًا بهذا الاسم", "No results")}</li>
         )}
       </ul>
     </div>

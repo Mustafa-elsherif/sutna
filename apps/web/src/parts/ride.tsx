@@ -12,7 +12,7 @@ import { PersonRow } from "./person.tsx";
 
 /** The seats of the car: taken ones are full. */
 const Seats = ({ all, taken }: { all: number; taken: number }) => (
-  <span className="seats" role="img" aria-label={say(`${all - taken} فاضي من ${all}`, `${all - taken} free of ${all}`)}>
+  <span className="seats" role="img" aria-label={say(`${all - taken} مقعد متاح من ${all}`, `${all - taken} free of ${all}`)}>
     {Array.from({ length: all }, (_, i) => (
       <Icon key={i} name="armchair" full={i < taken} />
     ))}
@@ -26,7 +26,7 @@ export function RideCard({ of: r }: { of: Ride }) {
     done: () => {
       again();
       setWords(null);
-      toast(say(`طلبك وصل لـ${r.driver.name}`, `${r.driver.name} has your request`));
+      toast(say(`طلبك وصل لـ${r.driver.name}`, `Request sent to ${r.driver.name}`));
     },
   });
   const leave = useDo(() => ask("DELETE", `/rides/${r.id}/me`), { done: again });
@@ -52,7 +52,7 @@ export function RideCard({ of: r }: { of: Ride }) {
         <Link href={`/people/${r.driver.id}`} className="row">
           <Avatar of={r.driver} size={34} />
           <span className="grow small">
-            <bdi className="strong">{r.mine ? say("إنت السواق", "You are driving") : r.driver.name}</bdi>
+            <bdi className="strong">{r.mine ? say("أنت السائق", "You're driving") : r.driver.name}</bdi>
             {!r.mine && <span className="dim block">{about(r.driver)}</span>}
           </span>
           <Seats all={r.seats} taken={r.taken} />
@@ -61,7 +61,7 @@ export function RideCard({ of: r }: { of: Ride }) {
           {r.for_women && (
             <span className="chip coral">
               <Icon name="gender-female" />
-              {say("للبنات بس", "Women only")}
+              {say("للطالبات فقط", "Women only")}
             </span>
           )}
           {r.spot && (
@@ -70,7 +70,7 @@ export function RideCard({ of: r }: { of: Ride }) {
               {r.spot}
             </span>
           )}
-          {r.off && <span className="chip coral">{say("اتلغى", "Called off")}</span>}
+          {r.off && <span className="chip coral">{say("أُلغي", "Cancelled")}</span>}
         </div>
         {r.words && (
           <p className="small" dir="auto">
@@ -82,7 +82,7 @@ export function RideCard({ of: r }: { of: Ride }) {
           <>
             {r.my_state === null && words === null && (
               <button type="button" className="btn soft little" onClick={() => setWords("")} disabled={free === 0}>
-                {free === 0 ? say("اكتمل", "Full") : say("اطلب مكان", "Ask for a seat")}
+                {free === 0 ? say("اكتمل", "Full") : say("اطلب مقعدًا", "Request a seat")}
               </button>
             )}
             {r.my_state === null && words !== null && (
@@ -102,19 +102,19 @@ export function RideCard({ of: r }: { of: Ride }) {
                   maxLength={200}
                   value={words}
                   onChange={(e) => setWords(e.target.value)}
-                  placeholder={say("كلمة للسواق (اختياري)", "A word to the driver (optional)")}
-                  aria-label={say("كلمة للسواق", "A word to the driver")}
+                  placeholder={say("رسالة إلى السائق (اختياري)", "Message to the driver (optional)")}
+                  aria-label={say("رسالة إلى السائق", "Message to the driver")}
                 />
                 <button type="submit" className="btn main little" disabled={join.isPending}>
-                  {say("اطلب", "Ask")}
+                  {say("اطلب", "Request")}
                 </button>
               </form>
             )}
             {r.my_state === "asked" && (
               <p className="row small">
-                <span className="grow dim">{say("مستني رد السواق", "Waiting for the driver")}</span>
+                <span className="grow dim">{say("في انتظار رد السائق", "Request pending")}</span>
                 <button type="button" className="btn little" onClick={() => leave.mutate()}>
-                  {say("سيبها", "Never mind")}
+                  {say("تراجع", "Cancel")}
                 </button>
               </p>
             )}
@@ -122,19 +122,19 @@ export function RideCard({ of: r }: { of: Ride }) {
               <p className="row small">
                 <span className="grow chip teal">
                   <Icon name="check" />
-                  {say("مكانك محجوز", "Your seat is saved")}
+                  {say("مقعدك محجوز", "Seat confirmed")}
                 </span>
                 <button
                   type="button"
                   className="btn little"
-                  onClick={() => confirm(say("تسيب مكانك؟", "Give up your seat?")) && leave.mutate()}
+                  onClick={() => confirm(say("هل تتنازل عن مقعدك؟", "Cancel your seat?")) && leave.mutate()}
                 >
-                  {say("مش هاجي", "I am not coming")}
+                  {say("لن أحضر", "Cancel seat")}
                 </button>
               </p>
             )}
             {r.my_state === "no" && (
-              <p className="dim small">{say("السواق مش قادر ياخدك المرة دي", "The driver cannot take you this time")}</p>
+              <p className="dim small">{say("لا يستطيع السائق اصطحابك هذه المرة", "The driver couldn't accept your request")}</p>
             )}
           </>
         )}
@@ -154,21 +154,21 @@ export function RideCard({ of: r }: { of: Ride }) {
                         disabled={free === 0}
                         onClick={() => answer.mutate({ person: p.id, yes: true })}
                       >
-                        {say("أهلا بيه", "Welcome")}
+                        {say("قبول", "Accept")}
                       </button>
                       <button
                         type="button"
                         className="round little"
                         onClick={() => answer.mutate({ person: p.id, yes: false })}
-                        aria-label={say("اعتذر له", "Decline")}
+                        aria-label={say("اعتذار", "Decline")}
                       >
                         <Icon name="x" />
                       </button>
                     </span>
                   ) : p.state === "in" ? (
-                    <span className="chip teal">{say("راكب", "In")}</span>
+                    <span className="chip teal">{say("مؤكَّد", "Confirmed")}</span>
                   ) : (
-                    <span className="chip">{say("اعتذرت له", "Declined")}</span>
+                    <span className="chip">{say("تم الاعتذار", "Declined")}</span>
                   )
                 }
               />
@@ -178,11 +178,11 @@ export function RideCard({ of: r }: { of: Ride }) {
                 type="button"
                 className="btn little"
                 onClick={() =>
-                  confirm(say("تلغي المشوار؟ اللي راكبين هيوصلهم خبر.", "Call the ride off? Your riders will be told.")) &&
+                  confirm(say("هل تُلغي المشوار؟ سيصل الخبر إلى الراكبين.", "Cancel this ride? Your riders will be notified.")) &&
                   off.mutate()
                 }
               >
-                {say("إلغاء المشوار", "Call it off")}
+                {say("إلغاء المشوار", "Cancel")}
               </button>
             )}
           </>

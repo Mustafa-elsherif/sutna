@@ -22,19 +22,19 @@ interface Props {
 }
 
 const HINTS: Record<PostKind, [string, string]> = {
-  post: ["إيه الأخبار؟", "What is going on?"],
-  question: ["اسأل، وحد هيرد", "Ask, and someone will answer"],
-  team: ["بتعملوا إيه، ومحتاجين مين؟", "What are you making, and whom do you need?"],
-  lost: ["ضاع منك إيه؟ اوصفه من غير ما تقول كل حاجة", "What did you lose? Describe it, but keep one detail to yourself"],
-  found: ["لقيت إيه؟ سيب تفصيلة صاحبها بس يعرفها", "What did you find? Leave out one detail that only the owner knows"],
-  notice: ["التنبيه في سطرين", "The announcement, in two lines"],
+  post: ["شارك خبرًا أو فكرة", "Share an update or an idea"],
+  question: ["اطرح سؤالك، وسيجيبك أحد زملائك", "Ask your question"],
+  team: ["ما فكرة المشروع، ومن تحتاجون؟", "Describe your project and who you're looking for"],
+  lost: ["ماذا فقدت؟ صفه واحتفظ بتفصيلة لنفسك", "Describe the item, but keep one detail private"],
+  found: ["ماذا وجدت؟ لا تذكر تفصيلة لا يعرفها إلا صاحبها", "Describe the item, but leave out one detail only the owner knows"],
+  notice: ["نص الإعلان في سطرين", "Write your announcement"],
 };
 
 export function Composer({ kind = "post", room, edit, onClose }: Props) {
   const written = useRef(false);
   return (
     <Sheet
-      title={edit ? say("عدّل", "Edit") : room ? room.name : say("بوست جديد", "New post")}
+      title={edit ? say("تعديل", "Edit") : room ? room.name : say("منشور جديد", "New post")}
       onClose={onClose}
       keeps={() => written.current}
       bare
@@ -99,9 +99,7 @@ function Form({
         if (edit) mendPost(post.id, () => post);
         else {
           stale("/feed", "/rooms", "/board", `/people/${me.id}/posts`, "/tags");
-          toast(
-            hidden ? say("سؤالك نزل، ومحدش شايف اسمك", "Your question is up, and nobody sees your name") : say("نزل", "Posted"),
-          );
+          toast(hidden ? say("نُشر سؤالك، ولا أحد يرى اسمك", "Your question was posted anonymously") : say("نُشر", "Posted"));
           scrollTo({ top: 0, behavior: "smooth" });
         }
         close();
@@ -139,19 +137,19 @@ function Form({
       }}
     >
       <header className="sheet-head">
-        <button type="button" className="round" onClick={close} aria-label={say("اقفل", "Close")}>
+        <button type="button" className="round" onClick={close} aria-label={say("إغلاق", "Close")}>
           <Icon name="x" />
         </button>
-        <h2 className="grow">{edit ? say("عدّل", "Edit") : kind === "post" ? say("بوست جديد", "New post") : say(ar, en)}</h2>
+        <h2 className="grow">{edit ? say("تعديل", "Edit") : kind === "post" ? say("منشور جديد", "New post") : say(ar, en)}</h2>
         <button type="submit" className="btn main little" disabled={!ready || send.isPending}>
-          {edit ? say("احفظ", "Save") : say("انشر", "Post")}
+          {edit ? say("حفظ", "Save") : say("نشر", "Post")}
         </button>
       </header>
       <div className="sheet-body">
         {!edit && (
           <Radios
             className="kinds"
-            label={say("نوع البوست", "Kind of post")}
+            label={say("نوع المنشور", "Post type")}
             value={kind}
             set={setKind}
             of={kinds.map((value) => ({ value, label: say(KINDS[value].ar, KINDS[value].en), icon: KINDS[value].icon }))}
@@ -185,7 +183,7 @@ function Form({
         {kind === "team" && (
           <div className="stack">
             <div className="row">
-              <span className="grow strong">{say("ناقصكم كام؟", "How many do you need?")}</span>
+              <span className="grow strong">{say("كم عضوًا تحتاجون؟", "Members needed")}</span>
               <Stepper value={seats} set={setSeats} from={1} to={12} />
             </div>
             <input
@@ -193,11 +191,11 @@ function Form({
               dir="auto"
               value={skills}
               onChange={(e) => setSkills(e.target.value)}
-              placeholder={say("مهارات، مفصولة بفاصلة: تصميم، React", "Skills, with commas: design, React")}
+              placeholder={say("مهارات مفصولة بفاصلة: تصميم، React", "Skills, separated by commas: design, React")}
               aria-label={say("المهارات", "Skills")}
             />
             <label className="field">
-              <span>{say("لحد إمتى؟", "Until when?")}</span>
+              <span>{say("حتى متى؟", "Deadline")}</span>
               <input
                 className="input"
                 type="date"
@@ -215,16 +213,16 @@ function Form({
             value={place}
             maxLength={80}
             onChange={(e) => setPlace(e.target.value)}
-            placeholder={say("فين؟ مثلا: معمل ٣", "Where? For example: lab 3")}
-            aria-label={say("المكان", "Place")}
+            placeholder={say("أين؟ مثال: معمل ٣", "Location, e.g. Lab 3")}
+            aria-label={say("المكان", "Location")}
           />
         )}
         {kind === "question" && !edit && (
           <Switch
-            label={say("اسأل من غير اسمك", "Ask without your name")}
+            label={say("اسأل دون ذكر اسمك", "Ask anonymously")}
             help={say(
-              "اسمك مش هيبان لحد، ولا للمشرفين. بيتفتح بس لو فيه أذى حقيقي، وباتفاق مشرفين اتنين، وبيتسجل.",
-              "Nobody sees it, moderators included. It is opened only for real harm, when two moderators agree, and that is written down.",
+              "لا يظهر اسمك لأحد، ولا للمشرفين. لا يُكشف إلا عند أذى حقيقي، وباتفاق مشرفَين اثنين، ويُدوَّن ذلك.",
+              "Your name is hidden from everyone, including moderators. It can be revealed only in cases of real harm, with two moderators' approval, and it is always logged.",
             )}
             on={hidden}
             set={(on) => {
@@ -236,7 +234,7 @@ function Form({
 
         {poll && (
           <fieldset className="stack poll-form">
-            <legend className="sr">{say("اختيارات التصويت", "Choices")}</legend>
+            <legend className="sr">{say("خيارات التصويت", "Poll options")}</legend>
             {poll.map((choice, i) => (
               // The choices are told apart only by their places.
               // oxlint-disable-next-line react/no-array-index-key
@@ -246,8 +244,8 @@ function Form({
                   dir="auto"
                   value={choice}
                   maxLength={80}
-                  placeholder={say(`اختيار ${i + 1}`, `Choice ${i + 1}`)}
-                  aria-label={say(`اختيار ${i + 1}`, `Choice ${i + 1}`)}
+                  placeholder={say(`الخيار ${i + 1}`, `Option ${i + 1}`)}
+                  aria-label={say(`الخيار ${i + 1}`, `Option ${i + 1}`)}
                   onChange={(e) => setPoll(poll.map((c, n) => (n === i ? e.target.value : c)))}
                 />
                 {poll.length > 2 && (
@@ -255,7 +253,7 @@ function Form({
                     type="button"
                     className="round little"
                     onClick={() => setPoll(poll.filter((_, n) => n !== i))}
-                    aria-label={say("شيله", "Remove")}
+                    aria-label={say("إزالة", "Remove")}
                   >
                     <Icon name="x" />
                   </button>
@@ -266,12 +264,12 @@ function Form({
               {poll.length < 6 && (
                 <button type="button" className="btn little" onClick={() => setPoll([...poll, ""])}>
                   <Icon name="plus" />
-                  {say("اختيار كمان", "Another")}
+                  {say("خيار آخر", "Add option")}
                 </button>
               )}
-              <span className="grow dim small">{say("بيخلص بعد ٣ أيام", "Closes in 3 days")}</span>
+              <span className="grow dim small">{say("ينتهي بعد ٣ أيام", "Ends in 3 days")}</span>
               <button type="button" className="btn little bad" onClick={() => setPoll(null)}>
-                {say("شيل التصويت", "Remove")}
+                {say("إزالة التصويت", "Remove")}
               </button>
             </div>
           </fieldset>
@@ -299,7 +297,7 @@ function Form({
           ) : (
             <label className="to">
               <Icon name={audienceName({ audience, audience_is: null }).icon} />
-              <span className="sr">{say("مين يشوفه؟", "Who sees it?")}</span>
+              <span className="sr">{say("من يراه؟", "Audience")}</span>
               <select value={audience} onChange={(e) => setAudience(e.target.value as Audience)}>
                 {audiences.map((a) => (
                   <option value={a} key={a}>
@@ -332,7 +330,7 @@ export function Stepper({ value, set, from, to }: { value: number; set: (n: numb
         className="round little"
         onClick={() => set(Math.min(to, value + 1))}
         disabled={value >= to}
-        aria-label={say("زوّد", "More")}
+        aria-label={say("زيادة", "More")}
       >
         <Icon name="plus" />
       </button>
@@ -342,7 +340,7 @@ export function Stepper({ value, set, from, to }: { value: number; set: (n: numb
         className="round little minus"
         onClick={() => set(Math.max(from, value - 1))}
         disabled={value <= from}
-        aria-label={say("قلّل", "Less")}
+        aria-label={say("تقليل", "Less")}
       >
         <span aria-hidden>−</span>
       </button>
@@ -355,14 +353,19 @@ export function WriteBar({ room }: { room?: Props["room"] }) {
   const me = useMe();
   const [open, setOpen] = useState<PostKind | null>(null);
   return (
-    <section className="write-bar" aria-label={say("اكتب", "Write")}>
+    <section className="write-bar" aria-label={say("اكتب", "Create")}>
       <Avatar of={me} size={42} />
       <button type="button" className="grow say" onClick={() => setOpen("post")}>
         {room
-          ? say("قول حاجة للمجموعة", "Say something to the room")
-          : say(`إيه الأخبار يا ${firstName(me.name)}؟`, `What is going on, ${firstName(me.name)}?`)}
+          ? say("اكتب شيئًا للمجموعة", "Write something to the group")
+          : say(`شارك شيئًا مع زملائك يا ${firstName(me.name)}`, `Share something with your campus, ${firstName(me.name)}`)}
       </button>
-      <button type="button" className="round" onClick={() => setOpen("question")} aria-label={say("اسأل سؤال", "Ask a question")}>
+      <button
+        type="button"
+        className="round"
+        onClick={() => setOpen("question")}
+        aria-label={say("اطرح سؤالًا", "Ask a question")}
+      >
         <Icon name="question" />
       </button>
       {open && <Composer kind={open} room={room} onClose={() => setOpen(null)} />}

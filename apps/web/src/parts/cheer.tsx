@@ -5,12 +5,12 @@ import { number, say } from "../lib/say.ts";
 import { Icon, type IconName } from "../ui/icon.tsx";
 
 export const CHEERS: Record<CheerKind, { icon: IconName; ar: string; en: string }> = {
-  like: { icon: "thumbs-up", ar: "عجبني", en: "Like" },
-  love: { icon: "heart", ar: "حبيته", en: "Love" },
-  bravo: { icon: "hands-clapping", ar: "برافو", en: "Bravo" },
-  laugh: { icon: "smiley", ar: "ضحكني", en: "Funny" },
-  idea: { icon: "lightbulb", ar: "فادني", en: "Helpful" },
-  sad: { icon: "smiley-sad", ar: "زعلني", en: "Sad" },
+  like: { icon: "thumbs-up", ar: "إعجاب", en: "Like" },
+  love: { icon: "heart", ar: "أحببته", en: "Love" },
+  bravo: { icon: "hands-clapping", ar: "أحسنت", en: "Bravo" },
+  laugh: { icon: "smiley", ar: "طريف", en: "Funny" },
+  idea: { icon: "lightbulb", ar: "مفيد", en: "Helpful" },
+  sad: { icon: "smiley-sad", ar: "مؤثر", en: "Sad" },
 };
 const ORDER: CheerKind[] = ["like", "love", "bravo", "laugh", "idea", "sad"];
 

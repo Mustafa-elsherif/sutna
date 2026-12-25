@@ -103,7 +103,7 @@ test("a phone is called only for whoever is away, has accepted, and wants to hea
   await basem.patch(`/chats/${chat.id}`, { hushed: true });
   await aya.post(`/chats/${chat.id}/messages`, { words: "تالت" });
   await aya.put(`/people/${basem.id}/follow`);
-  await vi.waitFor(() => expect(pushed.map((p) => p.note.body)).toEqual(["Aya بيتابعك"]), 5_000);
+  await vi.waitFor(() => expect(pushed.map((p) => p.note.body)).toEqual(["بدأ Aya متابعتك"]), 5_000);
   pushed.length = 0;
   await basem.patch("/me", { quiet: ["follow", "cheer"], language: "en" });
   const p = await basem.post("/posts", { words: "Hello" });

@@ -33,7 +33,7 @@ export function PersonPage({ id }: { id: string }) {
   if (error) {
     return (
       <>
-        <Top title={say("صفحة شخص", "A page")} />
+        <Top title={say("صفحة شخص", "Profile")} />
         <Trouble of={error} again={() => void refetch()} />
       </>
     );
@@ -46,7 +46,7 @@ export function PersonPage({ id }: { id: string }) {
     <>
       <header className={`cover person ${shape === "t" ? "teal" : shape === "u" ? "purple" : "coral"}`}>
         {cover ? <img src={cover} alt={p.cover?.words} /> : <Shape of={shape} tint="rgb(255 255 255 / 0.16)" />}
-        <button type="button" className="round glass" onClick={back} aria-label={say("ارجع", "Back")}>
+        <button type="button" className="round glass" onClick={back} aria-label={say("رجوع", "Back")}>
           <Icon name="arrow-left" />
         </button>
         <span className="grow" />
@@ -74,12 +74,12 @@ export function PersonPage({ id }: { id: string }) {
           <span className="grow" />
           {mine ? (
             <>
-              <Link href="/card" className="round soft-round" aria-label={say("كارتي", "My card")}>
+              <Link href="/card" className="round soft-round" aria-label={say("بطاقتي", "My card")}>
                 <Icon name="qr-code" />
               </Link>
               <Link href="/me/edit" className="btn little">
                 <Icon name="pencil-simple" />
-                {say("عدّل صفحتي", "Edit my page")}
+                {say("تعديل صفحتي", "Edit profile")}
               </Link>
             </>
           ) : (
@@ -88,7 +88,7 @@ export function PersonPage({ id }: { id: string }) {
                 type="button"
                 className="round soft-round"
                 onClick={() => talk.mutate()}
-                aria-label={say("ابعت رسالة", "Message")}
+                aria-label={say("مراسلة", "Message")}
               >
                 <Icon name="chat-circle-dots" />
               </button>
@@ -101,7 +101,7 @@ export function PersonPage({ id }: { id: string }) {
         </h1>
         {p.listed_as && (
           <p className="dim small">
-            {say("في سجل الجامعة: ", "On the university's list: ")}
+            {say("في سجل الجامعة: ", "University record: ")}
             <bdi>{p.listed_as}</bdi>
           </p>
         )}
@@ -124,20 +124,20 @@ export function PersonPage({ id }: { id: string }) {
           </span>
           {p.program && <span className="chip">{programName(p.program)}</span>}
           {p.class_of && <span className="chip">{className(p.class_of)}</span>}
-          {!mine && p.follows_me && <span className="chip teal">{say("بيتابعك", "Follows you")}</span>}
+          {!mine && p.follows_me && <span className="chip teal">{say("يتابعك", "Follows you")}</span>}
         </p>
         <p className="row counts">
           <button type="button" onClick={() => setOpen("followers")}>
-            <strong>{number(p.followers)}</strong> <span className="dim">{say("متابعين", "followers")}</span>
+            <strong>{number(p.followers)}</strong> <span className="dim">{say("متابعون", "followers")}</span>
           </button>
           <button type="button" onClick={() => setOpen("following")}>
-            <strong>{number(p.following)}</strong> <span className="dim">{say("بيتابع", "following")}</span>
+            <strong>{number(p.following)}</strong> <span className="dim">{say("يتابعون", "following")}</span>
           </button>
           <span className="grow" />
           {!mine && teaches(me) && (p.role === "student" || p.role === "graduate") && (
             <button type="button" className="btn soft little" onClick={() => setOpen("thanks")}>
               <Icon name="star" full />
-              {say("اشكره", "Thank them")}
+              {say("وجّه له الشكر", "Recommend")}
             </button>
           )}
         </p>
@@ -145,7 +145,7 @@ export function PersonPage({ id }: { id: string }) {
       {teaches(p) && <HoursOf person={p.id} mine={mine} />}
       <div className="tabs" role="tablist">
         <button type="button" role="tab" aria-selected={tab === "posts"} onClick={() => setTab("posts")}>
-          {say("البوستات", "Posts")}
+          {say("المنشورات", "Posts")}
         </button>
         <button type="button" role="tab" aria-selected={tab === "projects"} onClick={() => setTab("projects")}>
           {say("المشاريع", "Projects")}
@@ -156,7 +156,7 @@ export function PersonPage({ id }: { id: string }) {
         </button>
       </div>
       {tab === "posts" && (
-        <Posts path={`/people/${id}/posts`} empty={<Empty shape="s" title={say("مكتبش حاجة لسه", "Nothing written yet")} />} />
+        <Posts path={`/people/${id}/posts`} empty={<Empty shape="s" title={say("لم يكتب شيئًا بعد", "No information yet")} />} />
       )}
       {tab === "projects" && <Projects of={p} mine={mine} />}
       {tab === "about" && <About of={p} mine={mine} />}
@@ -179,7 +179,7 @@ function PersonActs({ of: p, report }: { of: Person; report: () => void }) {
   const block = useDo(() => ask("PUT", `/people/${p.id}/block`), {
     done: () => {
       stale("/");
-      toast(say("مش هتشوفوا بعض تاني", "You will not see each other again"));
+      toast(say("لن يرى أحدكما الآخر مرة أخرى", "Blocked. You won't see each other again."));
       back();
     },
   });
@@ -187,21 +187,22 @@ function PersonActs({ of: p, report }: { of: Person; report: () => void }) {
     <div className="acts">
       <button type="button" onClick={() => (close(), void share(`/people/${p.id}`, p.name))}>
         <Icon name="link-simple" />
-        {say("انسخ لينك الصفحة", "Copy the link")}
+        {say("نسخ رابط الصفحة", "Copy link")}
       </button>
       <button type="button" onClick={report}>
         <Icon name="flag" />
-        {say("بلّغ عنه", "Report")}
+        {say("إبلاغ", "Report")}
       </button>
-      <button type="button" className="bad" onClick={() => confirm(say(`تحظر ${p.name}؟`, `Block ${p.name}?`)) && block.mutate()}>
+      <button
+        type="button"
+        className="bad"
+        onClick={() => confirm(say(`هل تحظر ${p.name}؟`, `Block ${p.name}?`)) && block.mutate()}
+      >
         <Icon name="prohibit" />
         <span>
-          {say("احظره", "Block")}
+          {say("حظر", "Block")}
           <small>
-            {say(
-              "مش هتشوفوا بعض في أي مكان هنا، ومش هيتقاله",
-              "You will not see each other anywhere here, and they are not told",
-            )}
+            {say("لن يرى أحدكما الآخر هنا، ولن يُخطَر بذلك", "You won't see each other on Sutna, and they won't be notified")}
           </small>
         </span>
       </button>
@@ -212,19 +213,19 @@ function PersonActs({ of: p, report }: { of: Person; report: () => void }) {
 function Circle({ of: p, side, onClose }: { of: Person; side: "followers" | "following"; onClose: () => void }) {
   const { data } = useAsk<Card[]>(`/people/${p.id}/${side}`);
   return (
-    <Sheet title={side === "followers" ? say("متابعين", "Followers") : say("بيتابع", "Following")} onClose={onClose}>
+    <Sheet title={side === "followers" ? say("متابعون", "Followers") : say("يتابعون", "Following")} onClose={onClose}>
       {!data && <Spin />}
       {data?.map((c) => (
         <PersonRow of={c} key={c.id} />
       ))}
-      {data?.length === 0 && <p className="dim quiet">{say("محدش لسه", "Nobody yet")}</p>}
+      {data?.length === 0 && <p className="dim quiet">{say("لا أحد بعد", "No one yet")}</p>}
     </Sheet>
   );
 }
 
 function ThanksSheet({ of: p, onClose }: { of: Person; onClose: () => void }) {
   return (
-    <Sheet title={say(`شكر لـ${p.name}`, `Thank ${p.name}`)} onClose={onClose} narrow>
+    <Sheet title={say(`شكر لـ${p.name}`, `Recommend ${p.name}`)} onClose={onClose} narrow>
       <ThanksForm of={p} />
     </Sheet>
   );
@@ -248,10 +249,7 @@ function ThanksForm({ of: p }: { of: Person }) {
       }}
     >
       <p className="dim small">
-        {say(
-          "بيفضل على صفحته باسمك، وأي حد بيشوفها يعرف إنه شاطر في إيه.",
-          "It stays on their page with your name, and tells whoever reads it what they are good at.",
-        )}
+        {say("يبقى على صفحته باسمك، ويعرّف من يقرؤه بما يتقنه.", "Your recommendation appears on their profile with your name.")}
       </p>
       <textarea
         data-first
@@ -261,8 +259,8 @@ function ThanksForm({ of: p }: { of: Person }) {
         maxLength={240}
         value={words}
         onChange={(e) => setWords(e.target.value)}
-        placeholder={say("على إيه؟", "For what?")}
-        aria-label={say("على إيه؟", "For what?")}
+        placeholder={say("على ماذا؟", "What are you recommending them for?")}
+        aria-label={say("على ماذا؟", "What are you recommending them for?")}
         dir="auto"
       />
       <input
@@ -270,12 +268,12 @@ function ThanksForm({ of: p }: { of: Person }) {
         maxLength={40}
         value={skill}
         onChange={(e) => setSkill(e.target.value)}
-        placeholder={say("مهارة (اختياري)", "A skill (optional)")}
+        placeholder={say("مهارة (اختياري)", "Skill (optional)")}
         aria-label={say("مهارة", "Skill")}
         dir="auto"
       />
       <button type="submit" className="btn main wide" disabled={words.trim().length < 3 || send.isPending}>
-        {say("اشكره", "Thank them")}
+        {say("وجّه له الشكر", "Recommend")}
       </button>
     </form>
   );
@@ -288,7 +286,7 @@ function Projects({ of: p, mine }: { of: Person; mine: boolean }) {
       {mine && (
         <button type="button" className="btn soft wide" onClick={() => setEdit("new")}>
           <Icon name="plus" />
-          {say("ضيف مشروع", "Add a project")}
+          {say("إضافة مشروع", "Add project")}
         </button>
       )}
       {p.projects.map((j) => (
@@ -300,7 +298,7 @@ function Projects({ of: p, mine }: { of: Person; mine: boolean }) {
             </h2>
             <span className="dim">{j.year}</span>
             {mine && (
-              <button type="button" className="round little" onClick={() => setEdit(j)} aria-label={say("عدّل", "Edit")}>
+              <button type="button" className="round little" onClick={() => setEdit(j)} aria-label={say("تعديل", "Edit")}>
                 <Icon name="pencil-simple" />
               </button>
             )}
@@ -320,13 +318,13 @@ function Projects({ of: p, mine }: { of: Person; mine: boolean }) {
             {j.link && (
               <a className="btn little" href={j.link} target="_blank" rel="noopener noreferrer nofollow ugc">
                 <Icon name="link-simple" />
-                {say("شوفه", "See it")}
+                {say("عرضه", "View")}
               </a>
             )}
           </div>
         </article>
       ))}
-      {p.projects.length === 0 && !mine && <Empty shape="t" title={say("مفيش مشاريع لسه", "No projects yet")} />}
+      {p.projects.length === 0 && !mine && <Empty shape="t" title={say("لا توجد مشاريع بعد", "No projects yet")} />}
       {edit && <ProjectSheet of={edit === "new" ? undefined : edit} onClose={() => setEdit(null)} />}
     </section>
   );
@@ -362,7 +360,7 @@ function About({ of: p, mine }: { of: Person; mine: boolean }) {
       )}
       {p.thanks.length > 0 && (
         <section className="block">
-          <h2>{say("شكر من أساتذته", "Thanks from those who taught them")}</h2>
+          <h2>{say("شكر من أساتذته", "Recommendations from faculty")}</h2>
           {p.thanks.map((t) => (
             <figure className="thanks" key={t.id}>
               <Avatar of={t.giver} size={44} />
@@ -381,8 +379,8 @@ function About({ of: p, mine }: { of: Person; mine: boolean }) {
                 <button
                   type="button"
                   className="round little"
-                  onClick={() => confirm(say("تشيله من صفحتك؟", "Take it off your page?")) && drop.mutate(t.id)}
-                  aria-label={say("شيله", "Remove")}
+                  onClick={() => confirm(say("هل تزيله من صفحتك؟", "Remove from your profile?")) && drop.mutate(t.id)}
+                  aria-label={say("إزالة", "Remove")}
                 >
                   <Icon name="x" />
                 </button>
@@ -393,14 +391,14 @@ function About({ of: p, mine }: { of: Person; mine: boolean }) {
       )}
       {p.rooms.length > 0 && (
         <section className="block">
-          <h2>{say("في المجموعات", "In the rooms")}</h2>
+          <h2>{say("في المجموعات", "Groups")}</h2>
           {p.rooms.map((r) => (
             <RoomRow of={r} key={r.id} />
           ))}
         </section>
       )}
       <p className="dim small quiet">
-        {say(`على صوتنا من ${monthYear(p.joined_at)}`, `On Sutna since ${monthYear(p.joined_at)}`)}
+        {say(`على صوتنا منذ ${monthYear(p.joined_at)}`, `On Sutna since ${monthYear(p.joined_at)}`)}
       </p>
     </>
   );

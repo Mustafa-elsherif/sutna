@@ -34,7 +34,7 @@ export function Campus({ part = "events" }: { part?: string }) {
   return (
     <>
       <Top home title={say("الجامعة", "Campus")} end={<New part={here} />} />
-      <nav className="tabs" aria-label={say("أقسام الجامعة", "Parts of campus")}>
+      <nav className="tabs" aria-label={say("أقسام الجامعة", "Campus sections")}>
         {PARTS.map(([p, ar, en]) => (
           <Link key={p} href={p === "events" ? "/campus" : `/campus/${p}`} aria-current={p === here ? "page" : undefined} replace>
             {say(ar, en)}
@@ -48,8 +48,8 @@ export function Campus({ part = "events" }: { part?: string }) {
         <Posts
           path="/board/team?open=true"
           empty={
-            <Empty shape="t" title={say("مفيش فرق بتدور على حد", "No team is looking for anyone")}>
-              {say("عندك فكرة أو مسابقة؟ اكتب محتاج مين.", "Have an idea or a contest? Say whom you need.")}
+            <Empty shape="t" title={say("لا يوجد فريق يبحث عن أعضاء", "No open teams")}>
+              {say("هل لديك فكرة أو مسابقة؟ اذكر من تحتاج.", "Have an idea or a competition? Post who you're looking for.")}
             </Empty>
           }
         />
@@ -69,7 +69,7 @@ function New({ part }: { part: Part }) {
     hours: ["ساعات", "Hours"],
     rides: ["مشوار", "Ride"],
     teams: ["فريق", "Team"],
-    lost: ["ضاع أو لقيت", "Lost or found"],
+    lost: ["مفقود أو معثور عليه", "Lost or found"],
     questions: ["سؤال", "Question"],
   };
   const close = () => setOpen(false);
@@ -105,7 +105,7 @@ function Events() {
   const days = group(data ?? [], (e) => new Date(e.starts_at).toDateString());
   const nameOf = (day: string): string => {
     const away = daysAway(day);
-    return away === 0 ? say("النهارده", "Today") : away === 1 ? say("بكرة", "Tomorrow") : fullDate(day);
+    return away === 0 ? say("اليوم", "Today") : away === 1 ? say("غدًا", "Tomorrow") : fullDate(day);
   };
   return (
     <>
@@ -113,9 +113,9 @@ function Events() {
         value={when}
         set={setWhen}
         of={[
-          ["coming", "الجاي", "Coming"],
-          ["mine", "بتاعتي", "Mine"],
-          ["past", "اللي فات", "Past"],
+          ["coming", "القادمة", "Upcoming"],
+          ["mine", "فعالياتي", "Inbox"],
+          ["past", "السابقة", "Past"],
         ]}
       />
       {error && <Trouble of={error} again={() => void refetch()} />}
@@ -131,10 +131,14 @@ function Events() {
       {data?.length === 0 && (
         <Empty
           shape="t"
-          title={when === "mine" ? say("مش رايح حاجة لسه", "You are going to nothing yet") : say("مفيش فعاليات", "No events")}
+          title={
+            when === "mine"
+              ? say("لم تسجل حضورك في أي فعالية بعد", "You haven't joined any events yet")
+              : say("لا توجد فعاليات", "No events yet")
+          }
         >
           {when === "coming" &&
-            say("اعمل واحدة: ورشة، ماتش، أو قعدة مذاكرة.", "Make one: a workshop, a match, or a study evening.")}
+            say("أنشئ واحدة: ورشة، أو مباراة، أو جلسة مذاكرة.", "Create one: a workshop, a match or a study session.")}
         </Empty>
       )}
     </>
@@ -154,13 +158,13 @@ function OfficeHours() {
     <>
       <p className="tip">
         {say(
-          "كل واحد بياخد دوره من غير طابور على الباب. اللي بتحجز عنده بس هو اللي يعرف إنه إنت.",
-          "Everyone gets a turn, and nobody queues at the door. Only the one you take it with knows it was you.",
+          "لكل طالب موعده دون انتظار على الباب. ولا يعرف بحجزك إلا من حجزت لديه.",
+          "Book a slot instead of waiting at the door. Only the person you book with can see your name.",
         )}
       </p>
       {mine.length > 0 && (
         <section className="block">
-          <h2>{teaches(me) ? say("ساعاتك", "Your hours") : say("مواعيدك", "Your turns")}</h2>
+          <h2>{teaches(me) ? say("ساعاتك", "Your office hours") : say("مواعيدك", "Your bookings")}</h2>
           {mine.map((h) => (
             <HoursCard of={h} key={h.id} />
           ))}
@@ -168,19 +172,19 @@ function OfficeHours() {
       )}
       {others.length > 0 && (
         <section className="block">
-          <h2>{say("الجاي في مدرستك", "Coming in your school")}</h2>
+          <h2>{say("القادم في مدرستك", "Upcoming in your school")}</h2>
           {others.map((h) => (
             <HoursCard of={h} key={h.id} />
           ))}
         </section>
       )}
       {mine.length + others.length === 0 && (
-        <Empty shape="u" title={say("مفيش ساعات مكتبية معلنة", "No office hours have been put up")}>
+        <Empty shape="u" title={say("لا توجد ساعات مكتبية معلنة", "No office hours available")}>
           {teaches(me)
-            ? say("قول إنت فاضي إمتى، والطلبة يحجزوا دورهم.", "Say when you are free, and students take turns.")
+            ? say("حدد أوقات فراغك، ويحجز الطلبة أدوارهم.", "Set your available times so students can book a slot.")
             : say(
-                "لما دكتور أو معيد ينزل ساعاته هتلاقيها هنا وعلى صفحته.",
-                "When someone who teaches you puts them up, they are here and on their page.",
+                "حين ينشر عضو هيئة تدريس أو معيد ساعاته، ستجدها هنا وعلى صفحته.",
+                "Office hours published by your instructors appear here and on their profiles.",
               )}
         </Empty>
       )}
@@ -197,16 +201,16 @@ function Rides() {
         value={view}
         set={setView}
         of={[
-          ["to", "رايح الجامعة", "To campus"],
-          ["from", "راجع منها", "From campus"],
+          ["to", "إلى الجامعة", "To campus"],
+          ["from", "من الجامعة", "From campus"],
           ["mine", "مشاويري", "My rides"],
         ]}
       />
       <p className="tip">
         <Icon name="shield-check" />
         {say(
-          "المكان بالظبط بيبان بعد ما السواق يوافق. شوف صفحة السواق الأول، وقول لحد إنك راكب معاه.",
-          "The exact meeting place shows once the driver agrees. Look at the driver's page first, and tell someone whom you ride with.",
+          "تظهر نقطة اللقاء بعد موافقة السائق. اطّلع على صفحته أولًا، وأخبر أحدًا بأنك سترافقه.",
+          "The exact pickup point appears once the driver accepts. Check the driver's profile first, and tell someone who you're riding with.",
         )}
       </p>
       {error && <Trouble of={error} again={() => void refetch()} />}
@@ -215,8 +219,8 @@ function Rides() {
         <RideCard of={r} key={r.id} />
       ))}
       {data?.length === 0 && (
-        <Empty shape="t" title={say("مفيش مشاوير", "No rides")}>
-          {say("رايح بعربيتك؟ خد حد معاك.", "Driving anyway? Take someone along.")}
+        <Empty shape="t" title={say("لا توجد مشاوير", "No rides")}>
+          {say("ستقود سيارتك على أي حال؟ اصطحب معك أحدًا.", "Driving to campus? Offer a seat.")}
         </Empty>
       )}
     </>
@@ -231,8 +235,8 @@ function Lost() {
         value={kind}
         set={setKind}
         of={[
-          ["found", "حاجات اتلقت", "Found"],
-          ["lost", "حاجات ضايعة", "Lost"],
+          ["found", "معثورات", "Found"],
+          ["lost", "مفقودات", "Lost"],
         ]}
       />
       <Posts
@@ -241,7 +245,7 @@ function Lost() {
         empty={
           <Empty
             shape="s"
-            title={kind === "lost" ? say("مفيش حاجة ضايعة", "Nothing is lost") : say("محدش لقى حاجة", "Nothing was found")}
+            title={kind === "lost" ? say("لا توجد مفقودات", "No lost items") : say("لم يعثر أحد على شيء", "No found items")}
           />
         }
       />
@@ -257,14 +261,14 @@ function Questions() {
         value={open}
         set={setOpen}
         of={[
-          ["open", "مستنية إجابة", "Waiting for an answer"],
+          ["open", "بانتظار إجابة", "Unanswered"],
           ["all", "كل الأسئلة", "All questions"],
         ]}
       />
       <Posts
         key={open}
         path={`/board/question?open=${open === "open"}`}
-        empty={<Empty shape="u" title={say("مفيش أسئلة", "No questions")} />}
+        empty={<Empty shape="u" title={say("لا توجد أسئلة", "No questions yet")} />}
       />
     </>
   );
@@ -313,15 +317,13 @@ function RideForm() {
         value={way}
         set={setWay}
         of={[
-          ["to", "رايح الجامعة", "To campus"],
-          ["from", "راجع منها", "From campus"],
+          ["to", "إلى الجامعة", "To campus"],
+          ["from", "من الجامعة", "From campus"],
         ]}
       />
       <label className="field">
         <span>
-          {way === "to"
-            ? say("هتتحرك منين؟", "Where do you set out from?")
-            : say("راجع على فين؟", "Where are you going back to?")}
+          {way === "to" ? say("من أين تنطلق؟", "Where are you leaving from?") : say("إلى أين تعود؟", "Where are you heading?")}
         </span>
         <input
           className="input"
@@ -340,12 +342,12 @@ function RideForm() {
         </datalist>
       </label>
       <label className="field">
-        <span>{say("هتتقابلوا فين بالظبط؟", "Where exactly do you meet?")}</span>
+        <span>{say("أين يكون اللقاء تحديدًا؟", "Exact pickup point")}</span>
         <input className="input" maxLength={120} value={spot} onChange={(e) => setSpot(e.target.value)} dir="auto" />
-        <small>{say("مش هيبان غير للي توافق عليهم", "Shown only to those you accept")}</small>
+        <small>{say("يظهر لمن توافق عليهم فقط", "Visible only to riders you accept")}</small>
       </label>
       <label className="field">
-        <span>{say("إمتى؟", "When?")}</span>
+        <span>{say("متى؟", "When?")}</span>
         <input
           className="input"
           type="datetime-local"
@@ -356,23 +358,23 @@ function RideForm() {
         />
       </label>
       <div className="row">
-        <span className="grow strong">{say("كام مكان فاضي؟", "How many free seats?")}</span>
+        <span className="grow strong">{say("كم مقعدًا شاغرًا؟", "Available seats")}</span>
         <Stepper value={seats} set={setSeats} from={1} to={14} />
       </div>
-      <Switch label={say("للبنات بس", "Women only")} on={women} set={setWomen} />
+      <Switch label={say("للطالبات فقط", "Women only")} on={women} set={setWomen} />
       <label className="field">
-        <span>{say("حاجة تانية؟", "Anything else?")}</span>
+        <span>{say("هل من شيء آخر؟", "Anything else?")}</span>
         <input
           className="input"
           maxLength={300}
           value={words}
           onChange={(e) => setWords(e.target.value)}
-          placeholder={say("بنقسم البنزين، مفيش تدخين", "We share the petrol, no smoking")}
+          placeholder={say("نتقاسم الوقود، والتدخين ممنوع", "Fuel is shared, no smoking")}
           dir="auto"
         />
       </label>
       <button type="submit" className="btn main wide" disabled={send.isPending || area.trim().length < 2}>
-        {say("انشر المشوار", "Offer the ride")}
+        {say("نشر المشوار", "Publish ride")}
       </button>
     </form>
   );

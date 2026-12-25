@@ -49,14 +49,14 @@ export function Search() {
   const none = data && data.people.length + data.rooms.length + data.events.length + data.posts.length === 0;
   const TABS: [Only | null, string, string][] = [
     [null, "الكل", "All"],
-    ["people", "ناس", "People"],
-    ["posts", "بوستات", "Posts"],
-    ["rooms", "مجموعات", "Rooms"],
+    ["people", "أشخاص", "People"],
+    ["posts", "منشورات", "Posts"],
+    ["rooms", "مجموعات", "Groups"],
     ["events", "فعاليات", "Events"],
   ];
   return (
     <>
-      <h1 className="sr">{say("دوّر", "Search")}</h1>
+      <h1 className="sr">{say("ابحث", "Search")}</h1>
       <form
         className="top search-top"
         role="search"
@@ -66,7 +66,7 @@ export function Search() {
           (document.activeElement as HTMLElement | null)?.blur();
         }}
       >
-        <button type="button" className="round" onClick={back} aria-label={say("ارجع", "Back")}>
+        <button type="button" className="round" onClick={back} aria-label={say("رجوع", "Back")}>
           <Icon name="arrow-left" />
         </button>
         <label className="search-box grow">
@@ -80,8 +80,8 @@ export function Search() {
             dir="auto"
             onChange={(e) => setTyped(e.target.value)}
             onBlur={keep}
-            placeholder={say("ناس، بوستات، مجموعات", "People, posts, rooms")}
-            aria-label={say("دوّر", "Search")}
+            placeholder={say("أشخاص، منشورات، مجموعات", "Search people, posts and groups")}
+            aria-label={say("ابحث", "Search")}
           />
         </label>
       </form>
@@ -98,7 +98,7 @@ export function Search() {
           {!data && isFetching && <Spin />}
           {data && data.people.length > 0 && (
             <section className="block">
-              <h2>{say("ناس", "People")}</h2>
+              <h2>{say("أشخاص", "People")}</h2>
               {data.people.map((c) => (
                 <PersonRow of={c} key={c.id} />
               ))}
@@ -106,7 +106,7 @@ export function Search() {
           )}
           {data && data.rooms.length > 0 && (
             <section className="block">
-              <h2>{say("مجموعات", "Rooms")}</h2>
+              <h2>{say("مجموعات", "Groups")}</h2>
               {data.rooms.map((r) => (
                 <RoomRow of={r} key={r.id} />
               ))}
@@ -122,15 +122,18 @@ export function Search() {
           )}
           {data && data.posts.length > 0 && (
             <section>
-              <h2 className="part">{say("بوستات", "Posts")}</h2>
+              <h2 className="part">{say("منشورات", "Posts")}</h2>
               {data.posts.map((p) => (
                 <PostCard post={p} key={p.id} />
               ))}
             </section>
           )}
           {none && (
-            <Empty shape="s" title={say("ملقيناش حاجة", "Nothing found")}>
-              {say("جرب كلمة تانية. الأسماء بتتكتب عربي أو إنجليزي.", "Try another word. Names work in Arabic or English.")}
+            <Empty shape="s" title={say("لم نجد شيئًا", "No results")}>
+              {say(
+                "جرّب كلمة أخرى. تُكتب الأسماء بالعربية أو الإنجليزية.",
+                "Try another keyword. Names work in Arabic or English.",
+              )}
             </Empty>
           )}
         </>
@@ -139,9 +142,9 @@ export function Search() {
           {past.length > 0 && (
             <section className="block">
               <header className="row">
-                <h2 className="grow">{say("دورت على", "You looked for")}</h2>
+                <h2 className="grow">{say("بحثت عن", "Recent searches")}</h2>
                 <button type="button" className="at" onClick={() => (memory.write(KEY, null), setPast([]))}>
-                  {say("امسح", "Clear")}
+                  {say("حذف", "Clear")}
                 </button>
               </header>
               <div className="chips">

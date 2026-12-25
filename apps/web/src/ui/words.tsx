@@ -58,7 +58,7 @@ export function Words({ of, clamp = false }: { of: string; clamp?: boolean }) {
       </div>
       {state === "cut" && (
         <button type="button" className="more" onClick={() => setState("opened")}>
-          {say("اقرأ الباقي", "Read the rest")}
+          {say("اقرأ البقية", "See more")}
         </button>
       )}
     </>

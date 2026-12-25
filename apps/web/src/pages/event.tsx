@@ -47,7 +47,7 @@ export function EventPage({ id }: { id: string }) {
         ) : (
           <Shape of={e.tint === "coral" ? "s" : e.tint === "teal" ? "t" : "u"} tint="rgb(255 255 255 / 0.16)" />
         )}
-        <button type="button" className="round glass" onClick={back} aria-label={say("ارجع", "Back")}>
+        <button type="button" className="round glass" onClick={back} aria-label={say("رجوع", "Back")}>
           <Icon name="arrow-left" />
         </button>
         <span className="grow" />
@@ -55,7 +55,7 @@ export function EventPage({ id }: { id: string }) {
           type="button"
           className="round glass"
           onClick={() => void share(`/events/${e.id}`, e.title)}
-          aria-label={say("ابعت", "Share")}
+          aria-label={say("إرسال", "Share")}
         >
           <Icon name="share-network" />
         </button>
@@ -76,7 +76,7 @@ export function EventPage({ id }: { id: string }) {
           <span>
             {fullDate(e.starts_at)}
             <span className="dim block">
-              {clock(e.starts_at)} {say("لحد", "to")} {clock(e.ends_at)}
+              {clock(e.starts_at)} {say("حتى", "to")} {clock(e.ends_at)}
             </span>
           </span>
         </p>
@@ -88,7 +88,7 @@ export function EventPage({ id }: { id: string }) {
           <div className="row">
             <Icon name="armchair" />
             <span className="grow">
-              {say(`${number(e.going)} من ${number(e.seats)} مكان`, `${number(e.going)} of ${number(e.seats)} seats`)}
+              {say(`${number(e.going)} من ${number(e.seats)} مقعد`, `${number(e.going)} of ${number(e.seats)} seats`)}
               <span className="meter">
                 <span style={{ width: `${Math.min(100, (e.going / e.seats) * 100)}%` }} />
               </span>
@@ -114,28 +114,28 @@ export function EventPage({ id }: { id: string }) {
             <>
               <button type="button" className="btn main grow" onClick={() => setOpen("pass")}>
                 <Icon name="ticket" full />
-                {say("تذكرتي", "My pass")}
+                {say("بطاقتي", "My ticket")}
               </button>
               <button type="button" className="btn" onClick={() => leave.mutate()} disabled={leave.isPending || e.came}>
-                {say("مش هاجي", "Not coming")}
+                {say("لن ألتحق", "Can't go")}
               </button>
             </>
           ) : e.my_state === "waiting" ? (
             <>
               <p className="grow dim small">
                 {say(
-                  "إنت في الانتظار. أول ما مكان يفضى هيبقى ليك وهنقولك.",
-                  "You are waiting. When a seat opens it is yours, and we will tell you.",
+                  "أنت في قائمة الانتظار. عند توفر مقعد سيكون لك وسنخطرك.",
+                  "You're on the waiting list. We'll notify you when a seat opens.",
                 )}
               </p>
               <button type="button" className="btn" onClick={() => leave.mutate()}>
-                {say("خلاص", "Never mind")}
+                {say("تراجع", "Cancel")}
               </button>
             </>
           ) : (
             <>
               <button type="button" className="btn main grow" onClick={() => join.mutate("going")} disabled={join.isPending}>
-                {left === 0 ? say("ادخل الانتظار", "Join the queue") : say("هاجي", "I am coming")}
+                {left === 0 ? say("الانضمام إلى قائمة الانتظار", "Join waiting list") : say("سأحضر", "Going")}
               </button>
               <button
                 type="button"
@@ -143,7 +143,7 @@ export function EventPage({ id }: { id: string }) {
                 aria-pressed={e.my_state === "maybe"}
                 onClick={() => (e.my_state === "maybe" ? leave.mutate() : join.mutate("maybe"))}
               >
-                {say("يمكن", "Maybe")}
+                {say("ربما", "Maybe")}
               </button>
             </>
           )}
@@ -151,18 +151,18 @@ export function EventPage({ id }: { id: string }) {
             type="button"
             className="round"
             onClick={() => addToCalendar({ ...e, path: `/events/${e.id}` })}
-            aria-label={say("ضيفها للتقويم", "Add to calendar")}
+            aria-label={say("إضافة إلى التقويم", "Add to calendar")}
           >
             <Icon name="calendar-plus" />
           </button>
         </section>
       )}
-      {e.off && <p className="tip coral">{say("الفعالية دي اتلغت", "This event was called off")}</p>}
+      {e.off && <p className="tip coral">{say("أُلغيت هذه الفعالية", "This event was cancelled")}</p>}
       {e.mine && !e.off && (
         <section className="event-acts">
           <button type="button" className="btn soft grow" onClick={() => setOpen("door")}>
             <Icon name="scan" />
-            {say("سجّل الحضور عند الباب", "Check people in at the door")}
+            {say("تسجيل الحضور عند الباب", "Check in guests")}
           </button>
         </section>
       )}
@@ -175,8 +175,8 @@ export function EventPage({ id }: { id: string }) {
       {e.going > 0 && (
         <section className="block">
           <button type="button" className="row wide" onClick={() => setOpen("guests")}>
-            <h2 className="grow">{say(`رايحين (${number(e.going)})`, `Going (${number(e.going)})`)}</h2>
-            <span className="at">{say("شوف الكل", "See all")}</span>
+            <h2 className="grow">{say(`الحضور (${number(e.going)})`, `Going (${number(e.going)})`)}</h2>
+            <span className="at">{say("عرض الكل", "See all")}</span>
           </button>
           {e.faces.slice(0, 3).map((c) => (
             <PersonRow of={c} key={c.id} />
@@ -216,29 +216,30 @@ function EventActs({ event: e, then }: { event: CampusEvent; then: (what: "edit"
         <>
           <button type="button" onClick={() => then("edit")}>
             <Icon name="pencil-simple" />
-            {say("عدّل", "Edit")}
+            {say("تعديل", "Edit")}
           </button>
           <button
             type="button"
             className="bad"
             onClick={() =>
-              confirm(say("تلغي الفعالية؟ كل اللي رايحين هيوصلهم خبر.", "Call it off? Everyone going will be told.")) &&
-              off.mutate()
+              confirm(
+                say("هل تُلغي الفعالية؟ سيصل الخبر إلى جميع المسجَّلين.", "Cancel this event? Everyone attending will be notified."),
+              ) && off.mutate()
             }
           >
             <Icon name="prohibit" />
-            {say("إلغاء الفعالية", "Call it off")}
+            {say("إلغاء الفعالية", "Cancel")}
           </button>
         </>
       ) : (
         <>
           <button type="button" onClick={() => talk.mutate()}>
             <Icon name="chat-circle-dots" />
-            {say("اسأل المنظم", "Ask the host")}
+            {say("اسأل المنظّم", "Contact host")}
           </button>
           <button type="button" onClick={() => then("report")}>
             <Icon name="flag" />
-            {say("بلّغ عنها", "Report")}
+            {say("إبلاغ", "Report")}
           </button>
         </>
       )}
@@ -250,21 +251,21 @@ function PassSheet({ event: e, onClose }: { event: CampusEvent; onClose: () => v
   const me = useMe();
   const { data } = useAsk<{ pass: string | null }>(`/events/${e.id}/pass`);
   return (
-    <Sheet title={say("تذكرتي", "My pass")} onClose={onClose} narrow>
+    <Sheet title={say("بطاقتي", "My ticket")} onClose={onClose} narrow>
       <div className={`pass ${e.tint}`}>
         <DayBlock at={e.starts_at} tint={e.tint} />
         <h3 dir="auto">{e.title}</h3>
         <p className="dim">
           {clock(e.starts_at)} · <bdi>{e.place}</bdi>
         </p>
-        {data?.pass ? <Code of={data.pass} label={say("كود الدخول", "The code for the door")} /> : <Spin />}
+        {data?.pass ? <Code of={data.pass} label={say("رمز الدخول", "Your ticket")} /> : <Spin />}
         <p className="strong">
           <bdi>{me.name}</bdi>
         </p>
         <p className="dim small">
           {e.came
-            ? say("دخلت بيها خلاص", "Used at the door already")
-            : say("وريها عند الباب. بتشتغل مرة واحدة.", "Show it at the door. It works once.")}
+            ? say("استُخدمت عند الباب", "Already checked in")
+            : say("اعرضها عند الباب. تصلح لمرة واحدة.", "Show this at the entrance. It can be used once.")}
         </p>
       </div>
     </Sheet>
@@ -285,20 +286,20 @@ function DoorSheet({ event: e, onClose }: { event: CampusEvent; onClose: () => v
     },
   });
   const onRead = (words: string) => {
-    if (!/^[0-9a-f-]{36}$/.test(words)) return setBad(say("ده مش كود من صوتنا", "That is not a code of Sutna's"));
+    if (!/^[0-9a-f-]{36}$/.test(words)) return setBad(say("هذا الرمز ليس من صوتنا", "This isn't a Sutna ticket"));
     check.mutate(words, {
       onError: (error) => {
         navigator.vibrate?.([80, 60, 80]);
         setBad(
           error instanceof Refused && error.code === "not-on-the-list"
-            ? say("الكود ده دخل قبل كده، أو مش للفعالية دي", "This code was used already, or is for another event")
-            : say("حصلت مشكلة. جرب تاني.", "Something went wrong. Try again."),
+            ? say("استُخدم هذا الرمز من قبل، أو هو لفعالية أخرى", "This ticket was already used, or is for another event")
+            : say("حدث خطأ. حاول مرة أخرى.", "Something went wrong. Please try again."),
         );
       },
     });
   };
   return (
-    <Sheet title={say("تسجيل الحضور", "At the door")} onClose={onClose}>
+    <Sheet title={say("تسجيل الحضور", "Check-in")} onClose={onClose}>
       <Reader onRead={onRead} />
       <div aria-live="assertive">
         {bad && <p className="tip coral">{bad}</p>}
@@ -319,7 +320,7 @@ function DoorSheet({ event: e, onClose }: { event: CampusEvent; onClose: () => v
 function GuestsSheet({ event: e, onClose }: { event: CampusEvent; onClose: () => void }) {
   const { data } = useAsk<(Card & { state: string; came: boolean })[]>(`/events/${e.id}/guests`);
   return (
-    <Sheet title={say("الحاضرين", "Guests")} onClose={onClose}>
+    <Sheet title={say("الحضور", "Guests")} onClose={onClose}>
       {!data && <Spin />}
       {data?.map((g) => (
         <PersonRow
@@ -329,12 +330,12 @@ function GuestsSheet({ event: e, onClose }: { event: CampusEvent; onClose: () =>
             g.came ? (
               <span className="chip teal">
                 <Icon name="check" />
-                {say("وصل", "Here")}
+                {say("حضر", "Checked in")}
               </span>
             ) : g.state === "waiting" ? (
-              <span className="chip">{say("مستني", "Waiting")}</span>
+              <span className="chip">{say("في الانتظار", "Waiting")}</span>
             ) : g.state === "maybe" ? (
-              <span className="chip">{say("يمكن", "Maybe")}</span>
+              <span className="chip">{say("ربما", "Maybe")}</span>
             ) : null
           }
         />
@@ -345,7 +346,7 @@ function GuestsSheet({ event: e, onClose }: { event: CampusEvent; onClose: () =>
 
 export function EventSheet({ of, room, onClose }: { of?: CampusEvent; room?: Room; onClose: () => void }) {
   return (
-    <Sheet title={of ? say("عدّل الفعالية", "Edit the event") : say("فعالية جديدة", "New event")} onClose={onClose}>
+    <Sheet title={of ? say("تعديل الفعالية", "Edit event") : say("فعالية جديدة", "New event")} onClose={onClose}>
       <EventForm of={of} room={room} />
     </Sheet>
   );
@@ -416,7 +417,7 @@ function EventForm({ of, room }: { of?: CampusEvent; room?: Room }) {
         />
       </label>
       <label className="field">
-        <span>{say("فين؟", "Where?")}</span>
+        <span>{say("أين؟", "Location")}</span>
         <input
           className="input"
           required
@@ -424,7 +425,7 @@ function EventForm({ of, room }: { of?: CampusEvent; room?: Room }) {
           maxLength={120}
           value={place}
           onChange={(e) => setPlace(e.target.value)}
-          placeholder={say("معمل، مدرج، ملعب", "A lab, a hall, the pitch")}
+          placeholder={say("معمل، أو مدرج، أو ملعب", "Lab, hall or pitch")}
           dir="auto"
         />
       </label>
@@ -445,13 +446,13 @@ function EventForm({ of, room }: { of?: CampusEvent; room?: Room }) {
           />
         </label>
         <label className="field">
-          <span>{say("لحد", "To")}</span>
+          <span>{say("حتى", "To")}</span>
           <input className="input" type="datetime-local" required value={to} min={from} onChange={(e) => setTo(e.target.value)} />
         </label>
       </div>
-      {backwards && <p className="tip coral">{say("بتخلص قبل ما تبدأ", "It ends before it begins")}</p>}
+      {backwards && <p className="tip coral">{say("تنتهي قبل أن تبدأ", "End time must be after the start time")}</p>}
       <label className="field">
-        <span>{say("كام مكان؟", "How many seats?")}</span>
+        <span>{say("كم مقعدًا؟", "Capacity")}</span>
         <input
           className="input"
           type="number"
@@ -460,12 +461,12 @@ function EventForm({ of, room }: { of?: CampusEvent; room?: Room }) {
           max={5000}
           value={seats}
           onChange={(e) => setSeats(e.target.value)}
-          placeholder={say("سيبها فاضية لو مفتوحة للكل", "Leave empty when there is room for all")}
+          placeholder={say("اتركها فارغة إن كانت مفتوحة للجميع", "Leave empty for unlimited")}
         />
         {seats && (
           <small>
             {say(
-              `بعد ${many(Number(seats), SEATS)} الباقي بيستنى، وأي مكان يفضى بيروح للأول`,
+              `العدد ${many(Number(seats), SEATS)}، ثم تبدأ قائمة الانتظار ويُمنح كل مقعد يتوفر لأول من فيها`,
               `After ${many(Number(seats), SEATS)} the rest wait, and a seat that opens goes to the first`,
             )}
           </small>
@@ -490,7 +491,7 @@ function EventForm({ of, room }: { of?: CampusEvent; room?: Room }) {
         {picked && <Photo of={picked} ratio="1.6" sizes="90px" className="mini" />}
         <button type="button" className="btn little" onClick={cover.choose} disabled={cover.busy}>
           <Icon name="image" />
-          {say("صورة", "Picture")}
+          {say("صورة", "Photo")}
         </button>
         {cover.field}
       </div>
@@ -499,7 +500,7 @@ function EventForm({ of, room }: { of?: CampusEvent; room?: Room }) {
         className="btn main wide"
         disabled={save.isPending || cover.busy || backwards || title.trim().length < 3 || place.trim().length < 2}
       >
-        {of ? say("احفظ", "Save") : say("اعملها", "Make it")}
+        {of ? say("حفظ", "Save") : say("إنشاء", "Create")}
       </button>
     </form>
   );

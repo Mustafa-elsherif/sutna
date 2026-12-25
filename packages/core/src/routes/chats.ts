@@ -44,7 +44,7 @@ async function ring(a: Act<unknown>, chat: string, message: Message): Promise<vo
     if (host.live.isHere(t.person)) continue;
     await push(host, t.pushes, {
       title: t.title ? `${t.actor} · ${t.title}` : t.actor,
-      body: message.words ? readable(message.words) : t.language === "ar" ? "بعت صورة" : "Sent a picture",
+      body: message.words ? readable(message.words) : t.language === "ar" ? "أرسل صورة" : "Sent a photo",
       path: `/messages/${chat}`,
       tag: `chat ${chat}`,
     });

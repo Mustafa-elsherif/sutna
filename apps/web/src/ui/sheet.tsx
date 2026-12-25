@@ -38,7 +38,7 @@ export function Sheet({ title, onClose, children, foot, narrow, keeps, bare }: P
   const close = () => {
     const dialog = box.current;
     if (!dialog || dialog.classList.contains("going")) return;
-    if (keeps?.() && !confirm(say("تقفل وتسيب اللي كتبته؟", "Close and lose what you wrote?"))) return;
+    if (keeps?.() && !confirm(say("هل تغلق النافذة وتترك ما كتبته؟", "Discard your changes?"))) return;
     dialog.classList.add("going");
     // The end of the animation, or a little later where there is none.
     const done = setTimeout(onClose, 260);
@@ -66,7 +66,7 @@ export function Sheet({ title, onClose, children, foot, narrow, keeps, bare }: P
           {!bare && (
             <header className="sheet-head">
               <h2 className="grow">{title}</h2>
-              <button type="button" className="round" onClick={close} aria-label={say("اقفل", "Close")}>
+              <button type="button" className="round" onClick={close} aria-label={say("إغلاق", "Close")}>
                 <Icon name="x" />
               </button>
             </header>

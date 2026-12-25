@@ -20,19 +20,19 @@ export const DOORS: Record<
     icon: "globe-simple",
     ar: "مفتوحة",
     en: "Open",
-    help: ["أي حد في الجامعة يقرا ويدخل", "Anyone at the university reads and joins"],
+    help: ["يمكن لأي فرد في الجامعة القراءة والانضمام", "Anyone at the university can read and join"],
   },
   ask: {
     icon: "lock-simple",
     ar: "بطلب",
     en: "By request",
-    help: ["الكل شايف إنها موجودة، والأعضاء بس بيقروا", "Everyone sees that it exists, only members read"],
+    help: ["يراها الجميع، ولا يقرأ محتواها إلا الأعضاء", "Anyone can find it, only members can read"],
   },
   hidden: {
     icon: "eye-slash",
     ar: "مخفية",
     en: "Hidden",
-    help: ["محدش يعرف عنها غير اللي اتعزم", "Only those invited know of it"],
+    help: ["لا يعلم بها إلا من دُعي إليها", "Only invited members can find it"],
   },
 };
 
@@ -48,11 +48,11 @@ export function Rooms() {
     <>
       <Top
         home
-        title={say("المجموعات", "Rooms")}
+        title={say("المجموعات", "Groups")}
         end={
           <button type="button" className="btn soft little" onClick={() => setMaking(true)}>
             <Icon name="plus" />
-            {say("مجموعة جديدة", "New room")}
+            {say("مجموعة جديدة", "New group")}
           </button>
         }
       />
@@ -60,21 +60,21 @@ export function Rooms() {
       {!data && !error && <Bones />}
       {invited.length > 0 && (
         <section className="block">
-          <h2>{say("اتعزمت على", "You are invited to")}</h2>
+          <h2>{say("دُعيت إلى", "You're invited to")}</h2>
           {invited.map((r) => (
-            <RoomRow of={r} key={r.id} end={<span className="chip coral">{say("شوف الدعوة", "See")}</span>} />
+            <RoomRow of={r} key={r.id} end={<span className="chip coral">{say("عرض الدعوة", "View")}</span>} />
           ))}
         </section>
       )}
       {data && (
         <section className="block">
-          <h2>{say("مجموعاتي", "My rooms")}</h2>
+          <h2>{say("مجموعاتي", "My groups")}</h2>
           {mine.map((r) => (
             <RoomRow of={r} key={r.id} />
           ))}
           {mine.length === 0 && (
-            <Empty shape="s" title={say("مش في أي مجموعة لسه", "You are in no room yet")}>
-              {say("ادخل دفعتك أو نادي بيعجبك من تحت.", "Join your class or a club you like from below.")}
+            <Empty shape="s" title={say("لست في أي مجموعة بعد", "You haven't joined any groups yet")}>
+              {say("انضم إلى دفعتك أو إلى ناد يعجبك من القائمة أدناه.", "Join your class or a club below.")}
             </Empty>
           )}
         </section>
@@ -82,7 +82,7 @@ export function Rooms() {
       {data && data.others.length > 0 && (
         <section className="block">
           <h2>{say("اكتشف", "Discover")}</h2>
-          <div className="chips scroll" role="group" aria-label={say("النوع", "Kind")}>
+          <div className="chips scroll" role="group" aria-label={say("النوع", "Type")}>
             <button type="button" className="chip" aria-pressed={kind === null} onClick={() => setKind(null)}>
               {say("الكل", "All")}
             </button>
@@ -107,7 +107,7 @@ export function Rooms() {
 
 export function RoomSheet({ of, onClose }: { of?: Room; onClose: () => void }) {
   return (
-    <Sheet title={of ? say("إعدادات المجموعة", "Room settings") : say("مجموعة جديدة", "New room")} onClose={onClose}>
+    <Sheet title={of ? say("إعدادات المجموعة", "Group settings") : say("مجموعة جديدة", "New group")} onClose={onClose}>
       <RoomForm of={of} />
     </Sheet>
   );
@@ -160,9 +160,9 @@ function RoomForm({ of }: { of?: Room }) {
       </label>
       {!of && (
         <div className="field">
-          <span>{say("نوعها", "Kind")}</span>
+          <span>{say("نوعها", "Type")}</span>
           <Radios
-            label={say("نوعها", "Kind")}
+            label={say("نوعها", "Type")}
             value={kind}
             set={setKind}
             of={(Object.keys(ROOM_KINDS) as RoomKind[]).map((value) => ({
@@ -174,14 +174,14 @@ function RoomForm({ of }: { of?: Room }) {
         </div>
       )}
       <label className="field">
-        <span>{say("عن إيه؟", "What is it about?")}</span>
+        <span>{say("عن ماذا؟", "Description")}</span>
         <textarea className="input" maxLength={1200} value={about} onChange={(e) => setAbout(e.target.value)} dir="auto" />
       </label>
       <div className="field">
-        <span>{say("مين يدخل؟", "Who comes in?")}</span>
+        <span>{say("من ينضم إليها؟", "Privacy")}</span>
         <Radios
           look="list"
-          label={say("مين يدخل؟", "Who comes in?")}
+          label={say("من ينضم إليها؟", "Privacy")}
           value={door}
           set={setDoor}
           of={(Object.keys(DOORS) as Door[]).map((value) => ({
@@ -193,7 +193,7 @@ function RoomForm({ of }: { of?: Room }) {
         />
       </div>
       <div className="field">
-        <span>{say("شكلها", "Its look")}</span>
+        <span>{say("مظهرها", "Colour")}</span>
         <div className="row">
           {(["purple", "coral", "teal"] as const).map((t) => (
             <button
@@ -209,27 +209,27 @@ function RoomForm({ of }: { of?: Room }) {
           {picked && <Photo of={picked} ratio="1.6" sizes="90px" className="mini" />}
           <button type="button" className="btn little" onClick={cover.choose} disabled={cover.busy}>
             <Icon name="image" />
-            {say("صورة غلاف", "Cover")}
+            {say("صورة غلاف", "Cover photo")}
           </button>
           {cover.field}
         </div>
       </div>
       <Switch
-        label={say("المسؤولين بس اللي ينشروا", "Only its leads post")}
-        help={say("مناسب للمكاتب والتنبيهات. الكل يقدر يعلق.", "Right for offices and announcements. Everyone may comment.")}
+        label={say("المسؤولون وحدهم ينشرون", "Only admins can post")}
+        help={say("مناسب للمكاتب والإعلانات. للجميع حق التعليق.", "Best for offices and announcements. Everyone can comment.")}
         on={leads}
         set={setLeads}
       />
       {of && (
         <Switch
-          label={say("اقفل المجموعة", "Close the room")}
-          help={say("تفضل مقروءة، ومحدش يكتب فيها", "It stays to be read, and nobody writes in it")}
+          label={say("إغلاق المجموعة", "Close group")}
+          help={say("تبقى متاحة للقراءة، ولا يكتب فيها أحد", "Members can still read it, but no one can post")}
           on={closed}
           set={setClosed}
         />
       )}
       <button type="submit" className="btn main wide" disabled={name.trim().length < 2 || cover.busy || save.isPending}>
-        {of ? say("احفظ", "Save") : say("اعملها", "Make it")}
+        {of ? say("حفظ", "Save") : say("إنشاء", "Create")}
       </button>
     </form>
   );

@@ -29,11 +29,11 @@ export const daysAway = (at: string | number | Date): number => Math.round((midn
 /** How long ago, as one would say it. */
 export function ago(at: string): string {
   const past = Date.now() - Date.parse(at);
-  if (past < 60_000) return say("دلوقتي", "now");
-  if (past < HOUR) return say(`من ${Math.floor(past / 60_000)} د`, `${Math.floor(past / 60_000)}m`);
-  if (past < 12 * HOUR || daysAway(at) === 0) return say(`من ${Math.floor(past / HOUR)} س`, `${Math.floor(past / HOUR)}h`);
+  if (past < 60_000) return say("الآن", "now");
+  if (past < HOUR) return say(`منذ ${Math.floor(past / 60_000)} د`, `${Math.floor(past / 60_000)}m`);
+  if (past < 12 * HOUR || daysAway(at) === 0) return say(`منذ ${Math.floor(past / HOUR)} س`, `${Math.floor(past / HOUR)}h`);
   const days = -daysAway(at);
-  if (days === 1) return say("امبارح", "yesterday");
+  if (days === 1) return say("أمس", "yesterday");
   if (days < 7) return weekday(at);
   return new Date(at).getFullYear() === new Date().getFullYear() ? dayMonth(at) : `${dayMonth(at)} ${new Date(at).getFullYear()}`;
 }
@@ -43,11 +43,11 @@ export function coming(at: string): string {
   const days = daysAway(at);
   const day =
     days === 0
-      ? say("النهارده", "Today")
+      ? say("اليوم", "Today")
       : days === 1
-        ? say("بكرة", "Tomorrow")
+        ? say("غدًا", "Tomorrow")
         : days === -1
-          ? say("امبارح", "Yesterday")
+          ? say("أمس", "Yesterday")
           : days > 1 && days < 7
             ? weekday(at)
             : `${weekday(at)} ${dayMonth(at)}`;
@@ -56,12 +56,12 @@ export function coming(at: string): string {
 
 export function until(day: string): string {
   const days = daysAway(`${day}T00:00`);
-  if (days <= 0) return say("النهارده", "today");
-  if (days < 60) return say(`باقي ${many(days, DAYS)}`, `${many(days, DAYS)} left`);
+  if (days <= 0) return say("اليوم", "today");
+  if (days < 60) return say(`متبقٍ ${many(days, DAYS)}`, `${many(days, DAYS)} left`);
   const months = Math.round(days / 30.44);
-  if (months < 24) return say(`باقي ${months} شهر`, `${months} months left`);
+  if (months < 24) return say(`متبقٍ ${months} شهرًا`, `${months} months left`);
   const years = Math.round(days / 365.25);
-  return say(`باقي ${years} ${years <= 10 ? "سنين" : "سنة"}`, `${years} years left`);
+  return say(`متبقٍ ${years} ${years <= 10 ? "سنوات" : "سنة"}`, `${years} years left`);
 }
 
 /** For <input type="datetime-local">, in the time of this place. */

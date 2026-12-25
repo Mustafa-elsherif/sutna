@@ -55,7 +55,7 @@ export function Chosen({ of }: { of: Pictures }) {
             type="button"
             className="round little"
             onClick={() => of.setPictures((all) => all.filter((x) => x.id !== p.id))}
-            aria-label={say("شيل الصورة", "Remove the picture")}
+            aria-label={say("إزالة الصورة", "Remove photo")}
           >
             <Icon name="x" />
           </button>
@@ -70,7 +70,7 @@ export function Chosen({ of }: { of: Pictures }) {
 
 export const PickButton = ({ of, children }: { of: Pictures; children?: ReactNode }) => (
   <>
-    <button type="button" className={children ? "btn" : "round"} onClick={of.choose} aria-label={say("ضيف صور", "Add pictures")}>
+    <button type="button" className={children ? "btn" : "round"} onClick={of.choose} aria-label={say("إضافة صور", "Add photos")}>
       <Icon name="image" />
       {children}
     </button>

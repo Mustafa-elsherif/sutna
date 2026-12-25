@@ -1,4 +1,4 @@
-/** Two languages, side by side where they are used. `say("المجموعات", "Rooms")` gives the one in use.
+/** Two languages, side by side where they are used. `say("المجموعات", "Groups")` gives the one in use.
  * Changing the language draws the whole page again, so nothing else has to listen. */
 
 export type Language = "ar" | "en";
@@ -50,7 +50,7 @@ const short = {
 };
 export const number = (n: number): string => (n < 10_000 ? plain : short)[language].format(n);
 
-/** Arabic counts one, two, three to ten, and more in four ways: ["تعليق", "تعليقين", "تعليقات", "تعليق"]. */
+/** Arabic counts one, two, three to ten, and more in four ways: ["تعليق", "تعليقان", "تعليقات", "تعليق"]. */
 export type Counted = readonly [
   ar: readonly [one: string, two: string, few: string, many: string],
   en: readonly [one: string, many: string],
@@ -65,38 +65,38 @@ export function many(n: number, [ar, en]: Counted): string {
 }
 
 export const REMARKS: Counted = [
-  ["تعليق", "تعليقين", "تعليقات", "تعليق"],
+  ["تعليق", "تعليقان", "تعليقات", "تعليق"],
   ["comment", "comments"],
 ];
 export const PEOPLE: Counted = [
-  ["شخص", "شخصين", "أشخاص", "شخص"],
+  ["شخص", "شخصان", "أشخاص", "شخص"],
   ["person", "people"],
 ];
 export const MEMBERS: Counted = [
-  ["عضو", "عضوين", "أعضاء", "عضو"],
+  ["عضو", "عضوان", "أعضاء", "عضو"],
   ["member", "members"],
 ];
 export const VOTES: Counted = [
-  ["صوت", "صوتين", "أصوات", "صوت"],
+  ["صوت", "صوتان", "أصوات", "صوت"],
   ["vote", "votes"],
 ];
 export const SEATS: Counted = [
-  ["مكان", "مكانين", "أماكن", "مكان"],
+  ["مقعد", "مقعدان", "مقاعد", "مقعد"],
   ["seat", "seats"],
 ];
 export const DAYS: Counted = [
-  ["يوم", "يومين", "أيام", "يوم"],
+  ["يوم", "يومان", "أيام", "يوم"],
   ["day", "days"],
 ];
 export const PICTURES: Counted = [
-  ["صورة", "صورتين", "صور", "صورة"],
-  ["picture", "pictures"],
+  ["صورة", "صورتان", "صور", "صورة"],
+  ["photo", "photos"],
 ];
 export const FOLLOWERS: Counted = [
-  ["متابع", "متابعين", "متابعين", "متابع"],
+  ["متابع", "متابعون", "متابعون", "متابع"],
   ["follower", "followers"],
 ];
 export const POSTS: Counted = [
-  ["بوست", "بوستين", "بوستات", "بوست"],
+  ["منشور", "منشوران", "منشورات", "منشور"],
   ["post", "posts"],
 ];

@@ -47,7 +47,7 @@ export function Memories({ year }: { year?: string }) {
           )
         }
       />
-      <nav className="shelf" aria-label={say("كتب الدفعات", "The class books")}>
+      <nav className="shelf" aria-label={say("كتب الدفعات", "Class books")}>
         {years.map((y) => (
           <BookCover
             key={y}
@@ -71,7 +71,7 @@ function BookCover({ book, open, go }: { book: Book; open: boolean; go: () => vo
     <button type="button" className={open ? "book open" : "book"} aria-pressed={open} onClick={go}>
       <span className="book-cover">{url && <img src={url} alt="" loading="lazy" />}</span>
       <span className="strong">{className(book.class_of)}</span>
-      <span className="dim small">{book.moments > 0 ? many(book.moments, PICTURES) : say("لسه فاضي", "Empty yet")}</span>
+      <span className="dim small">{book.moments > 0 ? many(book.moments, PICTURES) : say("فارغ حتى الآن", "No photos yet")}</span>
     </button>
   );
 }
@@ -88,19 +88,16 @@ function TheBook({ year, adds, add }: { year: number; adds: boolean; add: () => 
     return (
       <Empty
         shape="s"
-        title={say(`كتاب دفعة ${year} لسه فاضي`, `The book of ${year} is empty`)}
+        title={say(`كتاب دفعة ${year} فارغ حتى الآن`, `The book of ${year} is empty`)}
         act={
           adds && (
             <button type="button" className="btn main" onClick={add}>
-              {say("حط أول صورة", "Add the first picture")}
+              {say("أضف أول صورة", "Add the first photo")}
             </button>
           )
         }
       >
-        {say(
-          "كل صورة هنا بتفضل للدفعة، حتى بعد ما تتخرجوا.",
-          "Every picture here stays with the class, after you have graduated too.",
-        )}
+        {say("كل صورة هنا تبقى للدفعة، حتى بعد التخرج.", "Every photo here stays with the class, even after graduation.")}
       </Empty>
     );
   }
@@ -208,20 +205,20 @@ function MomentBody({ of: m, year, report }: { of: Moment; year: number; report:
           }}
         >
           <Icon name="heart" full={m.loved} />
-          {m.loves > 0 ? number(m.loves) : say("حبيتها", "Love it")}
+          {m.loves > 0 ? number(m.loves) : say("أعجبتني", "Love")}
         </button>
         <span className="grow" />
         {m.mine ? (
           <button
             type="button"
             className="round"
-            onClick={() => confirm(say("تشيلها من الكتاب؟", "Take it out of the book?")) && drop.mutate()}
-            aria-label={say("امسح", "Delete")}
+            onClick={() => confirm(say("هل تزيلها من الكتاب؟", "Remove from the class book?")) && drop.mutate()}
+            aria-label={say("حذف", "Delete")}
           >
             <Icon name="trash" />
           </button>
         ) : (
-          <button type="button" className="round" onClick={report} aria-label={say("بلّغ عنها", "Report")}>
+          <button type="button" className="round" onClick={report} aria-label={say("إبلاغ", "Report")}>
             <Icon name="flag" />
           </button>
         )}
@@ -249,7 +246,7 @@ function MomentForm({ year }: { year: number }) {
     {
       done: () => {
         stale("/moments", "/classes", "/day");
-        toast(say("بقت في الكتاب", "It is in the book"));
+        toast(say("أصبحت في الكتاب", "Added to the class book"));
         close();
       },
     },
@@ -266,16 +263,16 @@ function MomentForm({ year }: { year: number }) {
       {pictures.pictures.length < 10 && (
         <button type="button" className="drop" onClick={pictures.choose}>
           <Icon name="camera" />
-          {pictures.pictures.length === 0 ? say("اختار صور", "Choose pictures") : say("كمان", "More")}
+          {pictures.pictures.length === 0 ? say("اختر صورًا", "Choose photos") : say("المزيد", "More")}
         </button>
       )}
       {pictures.field}
       <label className="field">
-        <span>{say("كانت إيه؟", "What was it?")}</span>
+        <span>{say("ما المناسبة؟", "Caption")}</span>
         <input className="input" maxLength={300} value={words} onChange={(e) => setWords(e.target.value)} dir="auto" />
       </label>
       <label className="field">
-        <span>{say("كانت إمتى؟", "When was it?")}</span>
+        <span>{say("متى كانت؟", "Date")}</span>
         <input
           className="input"
           type="date"
@@ -287,14 +284,14 @@ function MomentForm({ year }: { year: number }) {
         />
       </label>
       <p className="tip">
-        {say("اللي في الصورة ليه رأي. اسأله قبل ما تحطها.", "Whoever is in the picture has a say. Ask before you add it.")}
+        {say("لمن في الصورة رأي. استأذنه قبل إضافتها.", "Please ask everyone in the photo before you share it.")}
       </p>
       <button
         type="submit"
         className="btn main wide"
         disabled={pictures.pictures.length === 0 || pictures.busy || send.isPending}
       >
-        {say("حطها في الكتاب", "Put it in the book")}
+        {say("أضفها إلى الكتاب", "Add to class book")}
       </button>
     </form>
   );
@@ -304,19 +301,19 @@ function MomentForm({ year }: { year: number }) {
 function Letters({ year, write }: { year: number; write: () => void }) {
   const { data } = useAsk<Letter[]>(`/letters?class_of=${year}`);
   return (
-    <section className="letters" aria-label={say("رسايل للدفعة", "Letters to the class")}>
+    <section className="letters" aria-label={say("رسائل إلى الدفعة", "Letters to future classes")}>
       <header className="row">
-        <h2 className="grow">{say("رسايل للدفعة", "Letters to the class")}</h2>
+        <h2 className="grow">{say("رسائل إلى الدفعة", "Letters to future classes")}</h2>
         <button type="button" className="btn little" onClick={write}>
           <Icon name="envelope-simple" />
-          {say("اكتب رسالة", "Write one")}
+          {say("اكتب رسالة", "Write a letter")}
         </button>
       </header>
       {data && data.length === 0 && (
         <p className="dim small">
           {say(
-            "اكتب حاجة لدفعة لسه ماجتش. بتتقفل لحد يومها، ومحدش يقدر يفتحها قبله.",
-            "Write to a class that has not come yet. It is sealed until its day, and nobody can open it before.",
+            "اكتب إلى دفعة لم تأتِ بعد. تُختم الرسالة حتى موعدها، ولا يمكن لأحد فتحها قبله.",
+            "Write to a future class. Your letter stays sealed until its opening date, and no one can read it before then.",
           )}
         </p>
       )}
@@ -331,7 +328,7 @@ function Letters({ year, write }: { year: number; write: () => void }) {
               <Icon name={l.open ? "envelope-simple-open" : "lock-simple"} full />
             </span>
             <strong dir="auto">{l.title}</strong>
-            <span className="dim small">{l.open ? say("اتفتحت", "Open") : until(l.opens_on)}</span>
+            <span className="dim small">{l.open ? say("مفتوحة", "Open") : until(l.opens_on)}</span>
           </Link>
         ))}
       </div>
@@ -372,11 +369,11 @@ export function LetterPage({ id }: { id: string }) {
                   </Link>
                 </p>
               )}
-              <p className="dim small">{say(`اتفتحت يوم ${fullDate(l.opens_on)}`, `Opened on ${fullDate(l.opens_on)}`)}</p>
+              <p className="dim small">{say(`فُتحت في ${fullDate(l.opens_on)}`, `Opened on ${fullDate(l.opens_on)}`)}</p>
               {!l.mine && (
                 <button type="button" className="btn little" onClick={() => setReport(true)}>
                   <Icon name="flag" />
-                  {say("بلّغ عنها", "Report")}
+                  {say("إبلاغ", "Report")}
                 </button>
               )}
             </>
@@ -388,7 +385,7 @@ export function LetterPage({ id }: { id: string }) {
               <p className="strong wait">{until(l.opens_on)}</p>
               <p className="dim">
                 {say(
-                  `هتتفتح يوم ${fullDate(l.opens_on)}. لحد ساعتها محدش يقدر يقراها، ولا حتى اللي كتبها.`,
+                  `تُفتح في ${fullDate(l.opens_on)}. حتى ذلك الحين لا يمكن لأحد قراءتها، ولا كاتبها.`,
                   `It opens on ${fullDate(l.opens_on)}. Until then nobody can read it, not even its writer.`,
                 )}
               </p>
@@ -396,9 +393,9 @@ export function LetterPage({ id }: { id: string }) {
                 <button
                   type="button"
                   className="btn bad little"
-                  onClick={() => confirm(say("تمسح الرسالة من غير ما تتفتح؟", "Destroy it unread?")) && drop.mutate()}
+                  onClick={() => confirm(say("هل تتلف الرسالة دون فتحها؟", "Delete this letter unopened?")) && drop.mutate()}
                 >
-                  {say("اسحبها", "Take it back")}
+                  {say("سحبها", "Withdraw")}
                 </button>
               )}
             </>
@@ -412,7 +409,7 @@ export function LetterPage({ id }: { id: string }) {
 
 function LetterSheet({ year, onClose }: { year: number; onClose: () => void }) {
   return (
-    <Sheet title={say("رسالة لدفعة", "A letter to a class")} onClose={onClose}>
+    <Sheet title={say("رسالة إلى دفعة", "Letter to a class")} onClose={onClose}>
       <LetterForm year={year} />
     </Sheet>
   );
@@ -439,7 +436,7 @@ function LetterForm({ year }: { year: number }) {
     {
       done: () => {
         stale("/letters");
-        toast(say("اتقفلت. هتتفتح يومها بس.", "Sealed. It will open on its day, and not before."));
+        toast(say("خُتمت. وتُفتح في موعدها لا قبله.", "Your letter is sealed until its opening date"));
         close();
       },
     },
@@ -454,7 +451,7 @@ function LetterForm({ year }: { year: number }) {
     >
       <div className="two">
         <label className="field">
-          <span>{say("لدفعة", "To the class of")}</span>
+          <span>{say("لدفعة", "Class of")}</span>
           <input
             className="input"
             type="number"
@@ -467,12 +464,12 @@ function LetterForm({ year }: { year: number }) {
           />
         </label>
         <label className="field">
-          <span>{say("تتفتح يوم", "Opens on")}</span>
+          <span>{say("تُفتح في", "Opens on")}</span>
           <input className="input" type="date" required min={soonest} value={on} onChange={(e) => setOn(e.target.value)} />
         </label>
       </div>
       <label className="field">
-        <span>{say("على الظرف", "On the envelope")}</span>
+        <span>{say("على الظرف", "Title on the envelope")}</span>
         <input
           className="input"
           required
@@ -482,10 +479,10 @@ function LetterForm({ year }: { year: number }) {
           onChange={(e) => setTitle(e.target.value)}
           dir="auto"
         />
-        <small>{say("ده الوحيد اللي بيبان قبل ميعادها", "This is all that shows before its day")}</small>
+        <small>{say("هذا كل ما يظهر قبل موعدها", "Only this is visible before the opening date")}</small>
       </label>
       <label className="field">
-        <span>{say("جوه الرسالة", "Inside")}</span>
+        <span>{say("نص الرسالة", "Letter")}</span>
         <textarea
           className="input"
           rows={6}
@@ -511,7 +508,7 @@ function LetterForm({ year }: { year: number }) {
         <span className="grow" />
         <button type="button" className="btn little" onClick={picture.choose} disabled={picture.busy}>
           <Icon name="image" />
-          {say("صورة", "Picture")}
+          {say("صورة", "Photo")}
         </button>
         {picture.field}
       </div>
@@ -521,7 +518,7 @@ function LetterForm({ year }: { year: number }) {
         disabled={send.isPending || picture.busy || title.trim().length < 2 || !words.trim()}
       >
         <Icon name="lock-simple" full />
-        {say("اقفلها", "Seal it")}
+        {say("اختمها", "Seal letter")}
       </button>
     </form>
   );

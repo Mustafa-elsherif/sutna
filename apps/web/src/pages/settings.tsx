@@ -79,37 +79,37 @@ function All() {
         </div>
         <div className="row wrap">
           <Icon name="moon" />
-          <span className="grow strong">{say("الشكل", "Look")}</span>
+          <span className="grow strong">{say("الشكل", "Appearance")}</span>
           <Radios
-            label={say("الشكل", "Look")}
+            label={say("الشكل", "Appearance")}
             value={look}
             set={pick}
             of={[
               { value: "light", label: say("فاتح", "Light"), icon: "sun" },
-              { value: "dark", label: say("غامق", "Dark"), icon: "moon" },
-              { value: "auto", label: say("زي الجهاز", "Like the device"), icon: "circle-half" },
+              { value: "dark", label: say("داكن", "Dark"), icon: "moon" },
+              { value: "auto", label: say("حسب إعداد الجهاز", "System"), icon: "circle-half" },
             ]}
           />
         </div>
       </section>
       <section className="block way-list">
-        <Way to="/card" icon="identification-card" title={say("كارتي", "My card")} />
-        <Way to="/saved" icon="bookmark-simple" title={say("اللي حفظته", "What you saved")} />
+        <Way to="/card" icon="identification-card" title={say("بطاقتي", "My card")} />
+        <Way to="/saved" icon="bookmark-simple" title={say("ما حفظته", "Saved")} />
         <Way to="/settings/notices" icon="bell" title={say("الإشعارات", "Notifications")}>
-          {say("إيه اللي يوصلك، وإيه لأ", "What reaches you, and what does not")}
+          {say("ما يصلك وما لا يصلك", "Choose what you're notified about")}
         </Way>
-        <Way to="/settings/privacy" icon="fingerprint" title={say("الخصوصية وبياناتك", "Privacy and your data")}>
-          {say("مين يشوف إيه، ونسخة من كل حاجة عنك", "Who sees what, and a copy of everything about you")}
+        <Way to="/settings/privacy" icon="fingerprint" title={say("الخصوصية وبياناتك", "Privacy and data")}>
+          {say("من يرى ماذا، ونسخة من كل بياناتك", "Visibility, data export and account deletion")}
         </Way>
-        <Way to="/settings/sessions" icon="device-mobile" title={say("الأجهزة المفتوحة", "Signed-in devices")} />
-        <Way to="/settings/blocked" icon="prohibit" title={say("اللي حظرتهم", "Blocked people")} />
-        {watches(me) && <Way to="/desk" icon="shield-check" title={say("مكتب المشرفين", "The moderators' desk")} />}
+        <Way to="/settings/sessions" icon="device-mobile" title={say("الأجهزة المسجَّل دخولها", "Active sessions")} />
+        <Way to="/settings/blocked" icon="prohibit" title={say("المحظورون", "Blocked accounts")} />
+        {watches(me) && <Way to="/desk" icon="shield-check" title={say("مكتب المشرفين", "Moderation")} />}
         <Way to="/about" icon="info" title={say("عن صوتنا", "About Sutna")} />
       </section>
       <section className="block">
         <button type="button" className="btn wide" onClick={() => void reach().leave().then(goOut)}>
           <Icon name="sign-out" />
-          {__DEMO__ ? say("ادخل كحد تاني", "Come in as someone else") : say("اخرج من حسابك", "Sign out")}
+          {__DEMO__ ? say("الدخول بحساب آخر", "Switch account") : say("تسجيل الخروج", "Log out")}
         </button>
       </section>
     </>
@@ -117,14 +117,14 @@ function All() {
 }
 
 const GROUPS: [string, string, NoticeKind[]][] = [
-  ["تفاعل مع اللي بكتبه", "Reactions to what I write", ["cheer", "remark-cheer", "moment-love"]],
+  ["التفاعل مع منشوراتي", "Reactions to my posts", ["cheer", "remark-cheer", "moment-love"]],
   ["تعليقات وردود", "Comments and replies", ["remark", "reply", "answer"]],
-  ["حد ذكرني أو شكرني", "Mentions and thanks", ["mention", "thanks"]],
-  ["متابعين جداد", "New followers", ["follow"]],
-  ["تنبيهات المجموعات", "Announcements in my rooms", ["room-post"]],
-  ["دعوات وطلبات المجموعات", "Invitations and requests", ["room-invited", "room-asked", "room-in"]],
+  ["الإشارات والشكر", "Mentions and thanks", ["mention", "thanks"]],
+  ["متابعون جدد", "New followers", ["follow"]],
+  ["إعلانات المجموعات", "Group announcements", ["room-post"]],
+  ["دعوات وطلبات المجموعات", "Group invitations and requests", ["room-invited", "room-asked", "room-in"]],
   ["فعاليات جديدة", "New events", ["event-new"]],
-  ["رسايل من الماضي", "Letters from the past", ["letter-open"]],
+  ["رسائل من الماضي", "Letters from the past", ["letter-open"]],
 ];
 
 function NoticeSettings() {
@@ -150,8 +150,8 @@ function NoticeSettings() {
         if (!yes)
           toast(
             say(
-              "المتصفح مانع الإشعارات. اسمح بيها من إعداداته.",
-              "The browser does not allow notifications. Allow them in its settings.",
+              "المتصفح يمنع الإشعارات. اسمح بها من إعداداته.",
+              "Notifications are blocked. Allow them in your browser settings.",
             ),
           );
       } else {
@@ -168,8 +168,8 @@ function NoticeSettings() {
       {canBeCalled() && (
         <section className="block">
           <Switch
-            label={say("كلمني والموقع مقفول", "Call me when Sutna is closed")}
-            help={say("على الجهاز ده بس", "On this device only")}
+            label={say("نبّهني والتطبيق مغلق", "Push notifications")}
+            help={say("على هذا الجهاز فقط", "On this device only")}
             on={called}
             set={(on) => void call(on)}
           />
@@ -181,8 +181,8 @@ function NoticeSettings() {
         ))}
         <p className="dim small">
           {say(
-            "إلغاء فعالية رايحها أو مشوار راكبه بيوصلك دايما.",
-            "You are always told when an event or a ride of yours is called off.",
+            "إلغاء فعالية أو مشوار سجّلت فيه يصلك دائمًا.",
+            "You'll always be notified when an event or ride you joined is cancelled.",
           )}
         </p>
       </section>
@@ -205,35 +205,35 @@ function Privacy() {
   const FACTS: [IconName, string, string][] = [
     [
       "lock-simple",
-      "باسوردك عند مايكروسوفت والجامعة. إحنا مبنشوفوش.",
-      "Your password stays with Microsoft and the university. We never see it.",
+      "كلمة مرورك لدى مايكروسوفت والجامعة، ولا يطّلع عليها صوتنا.",
+      "Your password stays with Microsoft and the university. Sutna never sees it.",
     ],
-    ["envelope-simple", "إيميلك مش بيبان لحد.", "Your address is shown to nobody."],
+    ["envelope-simple", "بريدك الجامعي لا يظهر لأحد من المستخدمين.", "Your university email is never shown to other members."],
     [
       "map-pin",
-      "أي صورة بترفعها بنشيل منها المكان وبيانات الموبايل.",
+      "نزيل من كل صورة ترفعها بيانات الموقع والهاتف.",
       "From every picture you add we remove where it was taken and what took it.",
     ],
     [
       "eye-slash",
-      "السؤال من غير اسم بيفضل من غير اسم، إلا لو فيه أذى واتفق مشرفين اتنين، وبيتسجل عليهم.",
+      "يبقى السؤال دون اسم إلا عند وقوع أذى واتفاق مشرفَين اثنين، ويُدوَّن ذلك باسميهما.",
       "A question without a name stays so, unless there is harm and two moderators agree, and that is written down.",
     ],
     [
       "chat-circle-dots",
-      "الرسايل محدش بيقراها غير اللي فيها. لو حد بلّغ عن رسالة، المشرف بيشوف الرسالة دي بس.",
+      "لا يقرأ الرسائل إلا أطرافها. وعند الإبلاغ عن رسالة، يرى المشرف تلك الرسالة وحدها.",
       "Messages are read only by those in them. When one is reported, the moderator sees that one alone.",
     ],
     [
       "info",
-      "المسؤول عن السيرفر يقدر تقنيا يفتح قاعدة البيانات، زي أي موقع. الكلام اللي ميتقالش غير لواحد مكانه مش هنا.",
+      "يستطيع مسؤول الخادم تقنيًا الوصول إلى قاعدة البيانات، كما في أي موقع. فلا تكتب هنا ما هو بالغ السرية.",
       "Whoever runs the server could, technically, open its database, as with any site. What may be told to one person only does not belong here.",
     ],
-    ["prohibit", "مفيش إعلانات، ومفيش حد بياخد بياناتك.", "There are no ads, and your data goes to nobody."],
+    ["prohibit", "لا إعلانات، ولا تُمنح بياناتك لأي جهة.", "No ads. Your data is never shared or sold."],
   ];
   return (
     <>
-      <Top title={say("الخصوصية وبياناتك", "Privacy and your data")} />
+      <Top title={say("الخصوصية وبياناتك", "Privacy and data")} />
       <section className="block stack">
         {FACTS.map(([icon, ar, en]) => (
           <p className="row start" key={en}>
@@ -243,13 +243,13 @@ function Privacy() {
         ))}
       </section>
       <section className="block stack">
-        <h2>{say("بياناتك ليك", "Your data is yours")}</h2>
+        <h2>{say("بياناتك ملك لك", "Your data")}</h2>
         <button type="button" className="btn wide" onClick={() => void take()} disabled={busy}>
           <Icon name="download-simple" />
-          {say("نزّل نسخة من كل حاجة عنك", "Download everything about you")}
+          {say("تنزيل نسخة من كل بياناتك", "Download your data")}
         </button>
         <Link href="/settings/leave" className="btn bad wide">
-          {say("امسح حسابي", "Delete my account")}
+          {say("حذف حسابي", "Delete my account")}
         </Link>
       </section>
     </>
@@ -272,7 +272,7 @@ function Hidden({ value }: { value: string }) {
     <button type="button" className="as-text ltr" onClick={() => show(true)}>
       {at.slice(0, 2)}
       {"•".repeat(Math.max(3, at.length - 2))}@{host}
-      <span className="dim"> · {say("اعرضه", "show")}</span>
+      <span className="dim"> · {say("إظهاره", "show")}</span>
     </button>
   );
 }
@@ -282,7 +282,7 @@ function Sessions() {
   const end = useDo((id: string) => ask("DELETE", `/me/sessions/${id}`), { done: () => stale("/me/sessions") });
   return (
     <>
-      <Top title={say("الأجهزة المفتوحة", "Signed-in devices")} />
+      <Top title={say("الأجهزة المسجَّل دخولها", "Active sessions")} />
       <section className="block">
         {!data && <Spin />}
         {data?.map((s) => (
@@ -290,11 +290,11 @@ function Sessions() {
             <Icon name="device-mobile" />
             <span className="grow">
               <span className="strong ltr">{s.device}</span>
-              <span className="dim small block">{s.here ? say("الجهاز ده", "This device") : ago(s.used_at)}</span>
+              <span className="dim small block">{s.here ? say("هذا الجهاز", "This device") : ago(s.used_at)}</span>
             </span>
             {!s.here && (
               <button type="button" className="btn bad little" onClick={() => end.mutate(s.id)}>
-                {say("اقفله", "End")}
+                {say("إنهاء", "Log out")}
               </button>
             )}
           </div>
@@ -309,7 +309,7 @@ function Blocked() {
   const free = useDo((id: string) => ask("DELETE", `/people/${id}/block`), { done: () => stale("/") });
   return (
     <>
-      <Top title={say("اللي حظرتهم", "Blocked people")} />
+      <Top title={say("المحظورون", "Blocked accounts")} />
       <section className="block">
         {!data && <Spin />}
         {data?.map((p) => (
@@ -321,19 +321,19 @@ function Blocked() {
             </button>
           </div>
         ))}
-        {data?.length === 0 && <Empty shape="u" title={say("محدش", "Nobody")} />}
+        {data?.length === 0 && <Empty shape="u" title={say("لا أحد", "No one")} />}
       </section>
     </>
   );
 }
 
 function LeaveSutna() {
-  const words = say("امسح حسابي", "delete my account");
+  const words = say("حذف حسابي", "delete my account");
   const [typed, setTyped] = useState("");
   const leave = useDo(() => ask("DELETE", "/me", { sure: typed.trim() }), { done: () => void goOut() });
   return (
     <>
-      <Top title={say("امسح حسابي", "Delete my account")} />
+      <Top title={say("حذف حسابي", "Delete my account")} />
       <form
         className="block stack roomy"
         onSubmit={(e) => {
@@ -343,17 +343,17 @@ function LeaveSutna() {
       >
         <p>
           {say(
-            "هيتمسح على طول: صفحتك، بوستاتك، تعليقاتك، أسئلتك اللي من غير اسم، وكل صورة رفعتها، اللي في كتاب الدفعة كمان.",
-            "Deleted at once: your page, your posts, your comments, your questions without a name, and every picture you added, those in the class book too.",
+            "يُحذف فورًا: صفحتك ومنشوراتك وتعليقاتك وأسئلتك التي دون اسم، وكل صورة رفعتها، بما فيها صور كتاب الدفعة.",
+            "Deleted immediately: your profile, posts, comments, anonymous questions and every photo you uploaded, including class book photos.",
           )}
         </p>
         <p>
           {say(
-            "هيفضل، من غير اسمك: الرسايل اللي بعتها لناس عندهم، ومفيش حاجة غيرها.",
-            "What stays, without your name: messages that others received from you, and nothing else.",
+            "يبقى دون اسمك: الرسائل التي أرسلتها إلى آخرين، ولا شيء غيرها.",
+            "Messages you sent to others stay in their inbox without your name.",
           )}
         </p>
-        <p className="strong">{say("ومش بنقدر نرجعه.", "It cannot be brought back.")}</p>
+        <p className="strong">{say("لا يمكن التراجع عن هذا الإجراء.", "This cannot be undone.")}</p>
         <label className="field">
           <span>
             {say("اكتب: ", "Type: ")}
@@ -362,7 +362,7 @@ function LeaveSutna() {
           <input className="input" value={typed} onChange={(e) => setTyped(e.target.value)} dir="auto" autoComplete="off" />
         </label>
         <button type="submit" className="btn bad wide" disabled={typed.trim() !== words || leave.isPending}>
-          {say("امسحه", "Delete it")}
+          {say("حذفه", "Delete")}
         </button>
       </form>
     </>

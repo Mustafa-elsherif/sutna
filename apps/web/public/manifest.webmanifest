@@ -2,7 +2,7 @@
   "id": "/",
   "name": "صوتنا · Sutna",
   "short_name": "صوتنا",
-  "description": "مكان لحياة الجامعة كلها، ومفيهوش غير ناس الجامعة.",
+  "description": "مكان لحياة الجامعة كلها، لأسرة الجامعة وحدها.",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
@@ -17,8 +17,8 @@
     { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "الرسايل", "url": "./messages" },
+    { "name": "الرسائل", "url": "./messages" },
     { "name": "الفعاليات", "url": "./campus" },
-    { "name": "كارتي", "url": "./card" }
+    { "name": "بطاقتي", "url": "./card" }
   ]
 }

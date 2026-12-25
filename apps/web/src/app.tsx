@@ -93,7 +93,7 @@ export function App() {
 function Splash() {
   const share = useOpening();
   return (
-    <div className="splash" role="status" aria-label={say("بيفتح", "Opening")}>
+    <div className="splash" role="status" aria-label={say("جارٍ الفتح", "Opening")}>
       <div>
         <Mark size={84} />
         {__DEMO__ && (
@@ -103,8 +103,8 @@ function Splash() {
             </span>
             <p className="dim small">
               {share < 0.9
-                ? say("بنجهز الجامعة جوه جهازك", "Setting up a university inside your device")
-                : say("الناس بتوصل", "People are arriving")}
+                ? say("يجري الآن تجهيز الجامعة داخل جهازك", "Setting up the university inside your device")
+                : say("الحضور في طريقهم", "Loading profiles")}
             </p>
           </>
         )}
@@ -184,7 +184,7 @@ function Shell() {
     (to === "/memories" && path.startsWith("/letters/"));
   const MAIN: [string, IconName, string, string][] = [
     ["/", "house", "الرئيسية", "Home"],
-    ["/rooms", "users-three", "المجموعات", "Rooms"],
+    ["/rooms", "users-three", "المجموعات", "Groups"],
     ["/campus", "compass", "الجامعة", "Campus"],
     ["/memories", "images-square", "الذكريات", "Memories"],
   ];
@@ -202,7 +202,7 @@ function Shell() {
         className="skip"
         onClick={(e) => (e.preventDefault(), document.querySelector<HTMLElement>("#main")?.focus())}
       >
-        {say("روح للمحتوى", "Skip to content")}
+        {say("انتقل إلى المحتوى", "Skip to content")}
       </a>
       <nav className="rail" aria-label={say("صوتنا", "Sutna")}>
         <Link href="/" className="wordmark">
@@ -212,7 +212,7 @@ function Shell() {
         {first}
         <Link href="/search" aria-current={at("/search") ? "page" : undefined}>
           <Icon name="magnifying-glass" full={at("/search")} />
-          <span>{say("دوّر", "Search")}</span>
+          <span>{say("ابحث", "Search")}</span>
         </Link>
         {second}
         {third}
@@ -222,7 +222,7 @@ function Shell() {
             <Icon name="chat-circle-dots" full={at("/messages")} />
             <Dot n={(counts?.chats ?? 0) + (counts?.requests ?? 0)} />
           </span>
-          <span>{say("الرسايل", "Messages")}</span>
+          <span>{say("الرسائل", "Messages")}</span>
         </Link>
         <Link href="/notices" aria-current={at("/notices") ? "page" : undefined}>
           <span className="with-dot">
@@ -234,12 +234,12 @@ function Shell() {
         {watches(me) && (
           <Link href="/desk" aria-current={at("/desk") ? "page" : undefined}>
             <Icon name="shield-check" full={at("/desk")} />
-            <span>{say("المشرفين", "Moderators")}</span>
+            <span>{say("المشرفون", "Moderators")}</span>
           </Link>
         )}
         <button type="button" className="btn main" onClick={() => setWriting(path)}>
           <Icon name="plus" />
-          {say("اكتب", "Write")}
+          {say("اكتب", "Create")}
         </button>
         <span className="grow" />
         <Link href={`/people/${me.id}`} className="rail-me" aria-current={at(`/people/${me.id}`) ? "page" : undefined}>
@@ -254,18 +254,18 @@ function Shell() {
 
       {path === "/" && (
         <header className="bar">
-          <Link href={`/people/${me.id}`} aria-label={say("صفحتي", "My page")}>
+          <Link href={`/people/${me.id}`} aria-label={say("صفحتي", "Profile")}>
             <Avatar of={me} size={34} />
           </Link>
           <Link href="/" className="wordmark grow">
             <Mark size={28} />
             {say("صوتنا", "Sutna")}
           </Link>
-          <Link href="/search" className="round" aria-label={say("دوّر", "Search")}>
+          <Link href="/search" className="round" aria-label={say("ابحث", "Search")}>
             <Icon name="magnifying-glass" />
           </Link>
           <Link href="/messages" className="round">
-            <Icon name="chat-circle-dots" label={say("الرسايل", "Messages")} />
+            <Icon name="chat-circle-dots" label={say("الرسائل", "Messages")} />
             <Dot n={(counts?.chats ?? 0) + (counts?.requests ?? 0)} />
           </Link>
           <Link href="/notices" className="round">
@@ -279,7 +279,7 @@ function Shell() {
         {!open && !navigator.onLine && (
           <p className="offline" role="status">
             <Icon name="wifi-slash" />
-            {say("مفيش نت. ده آخر حاجة وصلت.", "You are offline. This is the last that came.")}
+            {say("لا يوجد اتصال بالإنترنت. هذا آخر ما وصل.", "You're offline. Showing the latest saved content.")}
           </p>
         )}
         <Suspense fallback={<Bones />}>
@@ -304,14 +304,14 @@ function Shell() {
             <Route path="/desk" component={DeskPage} />
             <Route path="/about" component={About} />
             <Route>
-              <Top title={say("مش موجودة", "Not here")} />
-              <Empty shape="t" title={say("الصفحة دي مش موجودة", "There is no such page")} />
+              <Top title={say("غير موجودة", "Page not found")} />
+              <Empty shape="t" title={say("هذه الصفحة غير موجودة", "This page isn't available")} />
             </Route>
           </Routes>
         </Suspense>
       </main>
 
-      <aside className="side" aria-label={say("حوالين الجامعة", "Around campus")}>
+      <aside className="side" aria-label={say("في أرجاء الجامعة", "Explore campus")}>
         <DaySide />
         <MayKnow as="list" />
         <LivelyTags card />
@@ -325,7 +325,7 @@ function Shell() {
         <nav className="dock" aria-label={say("الأقسام", "Sections")}>
           {first}
           {second}
-          <button type="button" className="write" onClick={() => setWriting(path)} aria-label={say("اكتب", "Write")}>
+          <button type="button" className="write" onClick={() => setWriting(path)} aria-label={say("اكتب", "Create")}>
             <Icon name="plus" />
           </button>
           {third}
@@ -342,21 +342,21 @@ const Tag = ({ tag }: { tag: string }) => (
     <Top title={`#${tag}`} />
     <Posts
       path={`/tags/${encodeURIComponent(tag)}`}
-      empty={<Empty shape="s" title={say("محدش كتب هنا لسه", "Nobody has written here yet")} />}
+      empty={<Empty shape="s" title={say("لم يكتب أحد هنا بعد", "No posts yet")} />}
     />
   </>
 );
 
 const Saved = () => (
   <>
-    <Top title={say("اللي حفظته", "What you saved")} />
+    <Top title={say("ما حفظته", "Saved")} />
     <Posts
       path="/feed?view=saved"
       empty={
-        <Empty shape="u" title={say("محفظتش حاجة لسه", "Nothing saved yet")}>
+        <Empty shape="u" title={say("لم تحفظ شيئًا بعد", "No saved posts yet")}>
           {say(
-            "العلامة اللي تحت كل بوست بتحفظه هنا، ومحدش بيعرف.",
-            "The mark under each post keeps it here, and nobody is told.",
+            "علامة الحفظ أسفل كل منشور تضعه هنا، ولا يُخطَر أحد بذلك.",
+            "Tap the bookmark under a post to save it here. Only you can see what you've saved.",
           )}
         </Empty>
       }

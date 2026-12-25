@@ -37,10 +37,10 @@ const MARKS: Record<NoticeKind, { icon: IconName; tint: string }> = {
 };
 
 const who = (actor: Card | null, others: number): string => {
-  const name = actor?.name ?? say("حد", "Someone");
+  const name = actor?.name ?? say("شخص", "Someone");
   if (others === 0) return name;
-  if (others === 1) return say(`${name} وواحد كمان`, `${name} and one other`);
-  return say(`${name} و${others} غيره`, `${name} and ${others} others`);
+  if (others === 1) return say(`${name} وشخص آخر`, `${name} and one other`);
+  return say(`${name} و${others} آخرون`, `${name} and ${others} others`);
 };
 
 /** What happened, in one sentence. The name stands apart so that it can be set in bold. */
@@ -49,59 +49,56 @@ function sentence(n: Notice): [string, string] {
   const quote = n.words ? `: ${n.words}` : "";
   switch (n.kind) {
     case "cheer":
-      return [
-        who(n.actor, n.others),
-        say(`${some ? "تفاعلوا" : "تفاعل"} مع اللي كتبته${quote}`, `reacted to what you wrote${quote}`),
-      ];
+      return [who(n.actor, n.others), say(`${some ? "تفاعلوا" : "تفاعل"} مع منشورك${quote}`, `reacted to your post${quote}`)];
     case "remark":
       return [who(n.actor, 0), say(`علّق${quote}`, `commented${quote}`)];
     case "reply":
       return [who(n.actor, 0), say(`رد عليك${quote}`, `replied to you${quote}`)];
     case "remark-cheer":
-      return [who(n.actor, n.others), say(`${some ? "عجبهم" : "عجبه"} تعليقك${quote}`, `liked your comment${quote}`)];
+      return [who(n.actor, n.others), say(`${some ? "أعجبهم" : "أعجبه"} تعليقك${quote}`, `liked your comment${quote}`)];
     case "mention":
       return [who(n.actor, 0), say(`ذكرك${quote}`, `mentioned you${quote}`)];
     case "answer":
-      return ["", say(`تعليقك اتختار حل للسؤال${quote}`, `Your comment was chosen as the answer${quote}`)];
+      return ["", say(`اختير تعليقك إجابةً للسؤال${quote}`, `Your comment was marked as the answer${quote}`)];
     case "follow":
-      return [who(n.actor, n.others), say(some ? "بيتابعوك" : "بيتابعك", some ? "follow you" : "follows you")];
+      return [who(n.actor, n.others), say(some ? "يتابعونك" : "يتابعك", some ? "follow you" : "follows you")];
     case "thanks":
-      return [who(n.actor, 0), say(`شكرك${quote}`, `thanked you${quote}`)];
+      return [who(n.actor, 0), say(`شكرك${quote}`, `recommended you${quote}`)];
     case "room-asked":
       return [
         who(n.actor, n.others),
-        say(`${some ? "عايزين يدخلوا" : "عايز يدخل"} ${n.words}`, `${some ? "ask" : "asks"} to join ${n.words}`),
+        say(`${some ? "يطلبون الانضمام" : "يطلب الانضمام"} إلى ${n.words}`, `${some ? "ask" : "asks"} to join ${n.words}`),
       ];
     case "room-in":
-      return ["", say(`بقيت عضو في ${n.words}`, `You are now in ${n.words}`)];
+      return ["", say(`أصبحت عضوًا في ${n.words}`, `You joined ${n.words}`)];
     case "room-invited":
-      return [who(n.actor, 0), say(`عزمك على ${n.words}`, `invited you to ${n.words}`)];
+      return [who(n.actor, 0), say(`دعاك إلى ${n.words}`, `invited you to ${n.words}`)];
     case "room-post":
-      return [who(n.actor, 0), say(`كتب تنبيه${quote}`, `announced${quote}`)];
+      return [who(n.actor, 0), say(`نشر إعلانًا${quote}`, `announced${quote}`)];
     case "event-new":
       return ["", say(`فعالية جديدة${quote}`, `New event${quote}`)];
     case "event-in":
-      return ["", say(`فضي مكان، وبقى ليك في ${n.words}`, `A seat opened and it is yours: ${n.words}`)];
+      return ["", say(`توفر لك مقعد في ${n.words}`, `You got a seat: ${n.words}`)];
     case "event-off":
-      return ["", say(`الفعالية اتلغت${quote}`, `Called off${quote}`)];
+      return ["", say(`أُلغيت الفعالية${quote}`, `Event cancelled${quote}`)];
     case "ride-asked":
-      return [who(n.actor, 0), say(`عايز يركب معاك (${n.words})`, `asks to ride with you (${n.words})`)];
+      return [who(n.actor, 0), say(`يطلب مقعدًا في مشوارك (${n.words})`, `requested a seat in your ride (${n.words})`)];
     case "ride-in":
-      return [who(n.actor, 0), say(`حجزلك مكان في مشوار ${n.words}`, `saved you a seat (${n.words})`)];
+      return [who(n.actor, 0), say(`حجز لك مقعدًا في مشوار ${n.words}`, `confirmed your seat (${n.words})`)];
     case "ride-no":
-      return ["", say(`مفيش مكان في مشوار ${n.words}`, `No seat this time (${n.words})`)];
+      return ["", say(`لا يوجد مقعد في مشوار ${n.words}`, `No seat available (${n.words})`)];
     case "ride-off":
-      return ["", say(`مشوار ${n.words} اتلغى`, `The ride was called off (${n.words})`)];
+      return ["", say(`أُلغي مشوار ${n.words}`, `The ride was cancelled (${n.words})`)];
     case "hours-taken":
-      return [who(n.actor, 0), say(`حجز معاد في ساعاتك${quote}`, `took a turn in your office hours${quote}`)];
+      return [who(n.actor, 0), say(`حجز موعدًا في ساعاتك المكتبية${quote}`, `booked a slot in your office hours${quote}`)];
     case "hours-off":
-      return [who(n.actor, 0), say(`لغى معاد كان معاك${quote}`, `called off a turn you had${quote}`)];
+      return [who(n.actor, 0), say(`ألغى موعدًا كان معك${quote}`, `cancelled your booking${quote}`)];
     case "moment-love":
-      return [who(n.actor, n.others), say(`${some ? "حبوا" : "حب"} ذكرى ضفتها`, "loved a memory you added")];
+      return [who(n.actor, n.others), say(`${some ? "أعجبتهم" : "أعجبته"} ذكرى أضفتها`, "loved your photo")];
     case "letter-open":
-      return ["", say(`رسالة اتفتحت النهارده${quote}`, `A letter opened today${quote}`)];
+      return ["", say(`فُتحت اليوم رسالة${quote}`, `A letter opened today${quote}`)];
     case "removed":
-      return ["", say(`المشرفين شالوا حاجة كتبتها${quote}`, `The moderators removed something of yours${quote}`)];
+      return ["", say(`أزال المشرفون محتوى كتبته${quote}`, `Moderators removed your content${quote}`)];
   }
 }
 
@@ -141,17 +138,17 @@ export function Notices() {
       />
       {isPending && <Bones />}
       {error && <Trouble of={error} again={() => void refetch()} />}
-      {today.length > 0 && <h2 className="part">{say("النهارده", "Today")}</h2>}
+      {today.length > 0 && <h2 className="part">{say("اليوم", "Today")}</h2>}
       {today.map((n) => (
         <Row of={n} key={n.id} />
       ))}
-      {before.length > 0 && <h2 className="part">{say("قبل كده", "Earlier")}</h2>}
+      {before.length > 0 && <h2 className="part">{say("سابقًا", "Earlier")}</h2>}
       {before.map((n) => (
         <Row of={n} key={n.id} />
       ))}
       {!isPending && !error && items.length === 0 && (
-        <Empty shape="t" title={say("مفيش جديد", "Nothing new")}>
-          {say("لما حد يرد عليك أو يعزمك، هتلاقيه هنا.", "When someone answers or invites you, it will be here.")}
+        <Empty shape="t" title={say("لا يوجد جديد", "No notifications")}>
+          {say("حين يرد عليك أحد أو يدعوك، ستجد الخبر هنا.", "Replies, invitations and updates will appear here.")}
         </Empty>
       )}
       <More when={hasNextPage} load={() => void fetchNextPage()} busy={isFetchingNextPage} />

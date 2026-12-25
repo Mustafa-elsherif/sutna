@@ -23,9 +23,9 @@ export function CardPage() {
   return (
     <>
       <Top
-        title={say("كارتي", "My card")}
+        title={say("بطاقتي", "My card")}
         end={
-          <button type="button" className="round" onClick={() => void share(path, me.name)} aria-label={say("ابعته", "Share")}>
+          <button type="button" className="round" onClick={() => void share(path, me.name)} aria-label={say("مشاركة", "Share")}>
             <Icon name="share-network" />
           </button>
         }
@@ -50,27 +50,27 @@ export function CardPage() {
             <p className="small">{programName(me.program)}</p>
           </div>
         </div>
-        <Code of={addressOf(path)} label={say("كود صفحتك", "The code of your page")} />
+        <Code of={addressOf(path)} label={say("رمز صفحتك", "Your profile code")} />
       </section>
       <section className="block stack">
         <button type="button" className="btn main wide" onClick={() => setReading(true)}>
           <Icon name="scan" />
-          {say("اقرا كارت حد", "Read someone's card")}
+          {say("قراءة بطاقة شخص", "Scan a card")}
         </button>
         <p className="dim small quiet">
           {say(
-            "الكارت ده بيفتح صفحتك بس. مش بديل لكارنيه الجامعة.",
-            "This card only opens your page. It does not replace the university's ID.",
+            "هذه البطاقة تفتح صفحتك فقط، ولا تغني عن بطاقة الجامعة.",
+            "This card only opens your profile. It doesn't replace your university ID.",
           )}
         </p>
       </section>
       {reading && (
-        <Sheet title={say("اقرا كارت", "Read a card")} onClose={() => setReading(false)}>
+        <Sheet title={say("قراءة بطاقة", "Scan a card")} onClose={() => setReading(false)}>
           <Reader
             onRead={(words) => {
               const found = /\/people\/([0-9a-f-]{36})$/.exec(words);
               if (found) go(`/people/${found[1]}`);
-              else toast(say("ده مش كارت من صوتنا", "That is not a card of Sutna's"));
+              else toast(say("هذه البطاقة ليست من صوتنا", "This isn't a Sutna card"));
             }}
           />
         </Sheet>

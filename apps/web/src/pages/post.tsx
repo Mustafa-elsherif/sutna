@@ -10,7 +10,7 @@ export function PostPage({ id }: { id: string }) {
   const { data, error, refetch } = useAsk<Post>(`/posts/${id}`);
   return (
     <>
-      <Top title={data?.kind === "question" ? say("سؤال", "Question") : say("بوست", "Post")} />
+      <Top title={data?.kind === "question" ? say("سؤال", "Question") : say("منشور", "Post")} />
       {error ? (
         <Trouble of={error} again={() => void refetch()} />
       ) : data ? (

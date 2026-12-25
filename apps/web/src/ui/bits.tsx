@@ -3,7 +3,7 @@ import { troubleIn } from "../lib/api.ts";
 import { say } from "../lib/say.ts";
 import { Icon } from "./icon.tsx";
 
-export const Spin = () => <div className="spin" role="progressbar" aria-label={say("بيحمل", "Loading")} />;
+export const Spin = () => <div className="spin" role="progressbar" aria-label={say("جارٍ التحميل", "Loading")} />;
 
 /** The three shapes of the university's mark, for a place with nothing in it yet. */
 const SHAPES = {
@@ -49,7 +49,7 @@ export function Trouble({ of, again }: { of: unknown; again?: () => void }) {
       {again && (
         <button type="button" className="btn little" onClick={again}>
           <Icon name="arrow-clockwise" />
-          {say("جرب تاني", "Try again")}
+          {say("حاول مرة أخرى", "Try again")}
         </button>
       )}
     </div>

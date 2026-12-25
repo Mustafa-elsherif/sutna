@@ -20,7 +20,7 @@ import { Sheet, useClose } from "../ui/sheet.tsx";
 import { back, Top } from "../ui/top.tsx";
 import { Words } from "../ui/words.tsx";
 
-const nameOf = (c: ChatCard): string => c.title ?? c.people[0]?.name ?? say("حد ساب صوتنا", "Someone who left");
+const nameOf = (c: ChatCard): string => c.title ?? c.people[0]?.name ?? say("شخص غادر صوتنا", "Former member");
 
 function ChatFace({ of: c, size = 50 }: { of: ChatCard; size?: number }) {
   if (c.title === null || c.people.length === 1) return <Avatar of={c.people[0] ?? null} size={size} />;
@@ -41,7 +41,7 @@ export function Messages({ id }: { id?: string }) {
         <Chat key={id} id={id} />
       ) : (
         <div className="talk-none">
-          <Empty shape="s" title={say("اختار حد تكلمه", "Choose someone to talk to")} />
+          <Empty shape="s" title={say("اختر شخصًا لمراسلته", "Select a conversation")} />
         </div>
       )}
     </div>
@@ -58,7 +58,7 @@ function ChatList({ chosen }: { chosen?: string }) {
     <section className="talk-list">
       <Top
         home
-        title={say("الرسايل", "Messages")}
+        title={say("الرسائل", "Messages")}
         end={
           <button type="button" className="round" onClick={() => setMaking(true)} aria-label={say("رسالة جديدة", "New message")}>
             <Icon name="note-pencil" />
@@ -68,7 +68,7 @@ function ChatList({ chosen }: { chosen?: string }) {
       {requests.length > 0 && (
         <div className="tabs" role="tablist">
           <button type="button" role="tab" aria-selected={view === "known"} onClick={() => setView("known")}>
-            {say("رسايلي", "Mine")}
+            {say("رسائلي", "Inbox")}
           </button>
           <button type="button" role="tab" aria-selected={view === "requests"} onClick={() => setView("requests")}>
             {say("طلبات", "Requests")}
@@ -90,8 +90,8 @@ function ChatList({ chosen }: { chosen?: string }) {
             <bdi className="strong">{nameOf(c)}</bdi>
             <span className="dim small one-line" dir="auto">
               {c.last
-                ? `${c.last.mine ? say("إنت: ", "You: ") : ""}${c.last.words || (c.last.picture ? say("صورة", "A picture") : "")}`
-                : say("لسه مفيش رسايل", "No messages yet")}
+                ? `${c.last.mine ? say("أنت: ", "You: ") : ""}${c.last.words || (c.last.picture ? say("صورة", "Photo") : "")}`
+                : say("لا توجد رسائل بعد", "No messages yet")}
             </span>
           </span>
           <span className="chat-end">
@@ -99,14 +99,14 @@ function ChatList({ chosen }: { chosen?: string }) {
             {c.unread > 0 ? (
               <span className="new-count">{c.unread > 99 ? "+99" : number(c.unread)}</span>
             ) : (
-              c.hushed && <Icon name="bell-slash" label={say("ساكت", "Muted")} />
+              c.hushed && <Icon name="bell-slash" label={say("صامت", "Muted")} />
             )}
           </span>
         </Link>
       ))}
       {data && shown.length === 0 && (
-        <Empty shape="s" title={say("مفيش رسايل لسه", "No messages yet")}>
-          {say("ابعت لحد من صفحته، أو اعمل شلة.", "Write to someone from their page, or make a circle.")}
+        <Empty shape="s" title={say("لا توجد رسائل بعد", "No messages yet")}>
+          {say("راسل أحدًا من صفحته، أو أنشئ مجموعة.", "Message someone from their profile, or start a group chat.")}
         </Empty>
       )}
       {making && <NewChat onClose={() => setMaking(false)} />}
@@ -142,8 +142,8 @@ function NewChatForm() {
           value={title}
           maxLength={60}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder={say("اسم الشلة", "The circle's name")}
-          aria-label={say("اسم الشلة", "The circle's name")}
+          placeholder={say("اسم المجموعة", "Group chat name")}
+          aria-label={say("اسم المجموعة", "Group chat name")}
           dir="auto"
         />
       )}
@@ -154,7 +154,7 @@ function NewChatForm() {
         disabled={chosen.length === 0 || (circle && !title.trim()) || open.isPending}
         onClick={() => open.mutate()}
       >
-        {circle ? say("اعمل الشلة", "Make the circle") : say("ابدأ", "Start")}
+        {circle ? say("إنشاء المجموعة", "Create group chat") : say("ابدأ", "Start chat")}
       </button>
     </div>
   );
@@ -211,7 +211,7 @@ function Chat({ id }: { id: string }) {
   if (error) {
     return (
       <section className="talk-chat">
-        <Top title={say("رسايل", "Messages")} />
+        <Top title={say("رسائل", "Messages")} />
         <Trouble of={error} />
       </section>
     );
@@ -225,7 +225,7 @@ function Chat({ id }: { id: string }) {
   return (
     <section className="talk-chat">
       <header className="top">
-        <button type="button" className="round back" onClick={back} aria-label={say("ارجع", "Back")}>
+        <button type="button" className="round back" onClick={back} aria-label={say("رجوع", "Back")}>
           <Icon name="arrow-left" />
         </button>
         <Link
@@ -240,7 +240,7 @@ function Chat({ id }: { id: string }) {
             </bdi>
             <span className="dim small one-line">
               {writers.length > 0
-                ? say(`${firstName(writers[0]?.name ?? "")} بيكتب…`, `${firstName(writers[0]?.name ?? "")} is writing…`)
+                ? say(`${firstName(writers[0]?.name ?? "")} يكتب الآن…`, `${firstName(writers[0]?.name ?? "")} is writing…`)
                 : other
                   ? about(other)
                   : chat.people.map((p) => firstName(p.name)).join("، ")}
@@ -263,13 +263,13 @@ function Chat({ id }: { id: string }) {
               {m.id === lastMine?.id && Date.parse(m.at) <= readTo && (
                 <span className="read-mark dim">
                   <Icon name="checks" />
-                  {say("اتشافت", "Seen")}
+                  {say("تمت القراءة", "Seen")}
                 </span>
               )}
               <Line of={m} path={path} named={chat.title !== null && !m.mine && !same} tail={last} />
               {day && (
                 <span className="day-mark dim">
-                  {Math.abs(daysAway(m.at)) < 7 ? (daysAway(m.at) === 0 ? say("النهارده", "Today") : ago(m.at)) : fullDate(m.at)}
+                  {Math.abs(daysAway(m.at)) < 7 ? (daysAway(m.at) === 0 ? say("اليوم", "Today") : ago(m.at)) : fullDate(m.at)}
                 </span>
               )}
             </Fragment>
@@ -281,7 +281,7 @@ function Chat({ id }: { id: string }) {
         chat.open ? (
           <Say id={id} path={path} />
         ) : (
-          <p className="tip">{say("مش هتقدروا تكلموا بعض هنا.", "You cannot talk to each other here.")}</p>
+          <p className="tip">{say("لن تتمكنا من التراسل هنا.", "You can't message each other.")}</p>
         )
       ) : (
         <Stranger chat={chat} me={me.id} />
@@ -311,7 +311,7 @@ function Line({ of: m, path, named, tail }: { of: Message; path: string; named: 
         }
         onContextMenu={(e) => (e.preventDefault(), setOpen("acts"))}
       >
-        {named && <bdi className="strong small">{m.author?.name ?? say("حد ساب صوتنا", "Someone who left")}</bdi>}
+        {named && <bdi className="strong small">{m.author?.name ?? say("شخص غادر صوتنا", "Former member")}</bdi>}
         {m.picture && <Photo of={m.picture} sizes="260px" ratio={String(Math.max(0.7, m.picture.width / m.picture.height))} />}
         {m.words && <Words of={m.words} />}
         <button
@@ -347,24 +347,24 @@ function LineActs({ of: m, path, then }: { of: Message; path: string; then: (wha
       {m.words && (
         <button type="button" onClick={() => void navigator.clipboard.writeText(m.words).then(close, close)}>
           <Icon name="copy" />
-          {say("انسخ", "Copy")}
+          {say("نسخ", "Copy")}
         </button>
       )}
       {m.picture && (
         <button type="button" onClick={() => then("picture")}>
           <Icon name="image" />
-          {say("افتح الصورة", "Open the picture")}
+          {say("فتح الصورة", "View photo")}
         </button>
       )}
       {m.mine ? (
         <button type="button" className="bad" onClick={() => unsay.mutate()}>
           <Icon name="trash" />
-          {say("امسحها عند الكل", "Delete for everyone")}
+          {say("حذفها لدى الجميع", "Delete for everyone")}
         </button>
       ) : (
         <button type="button" onClick={() => then("report")}>
           <Icon name="flag" />
-          {say("بلّغ عنها", "Report")}
+          {say("إبلاغ", "Report")}
         </button>
       )}
     </div>
@@ -399,7 +399,7 @@ function Say({ id, path }: { id: string; path: string }) {
     >
       <Chosen of={pictures} />
       <div className="row">
-        <button type="button" className="round" onClick={pictures.choose} aria-label={say("صورة", "Picture")}>
+        <button type="button" className="round" onClick={pictures.choose} aria-label={say("صورة", "Photo")}>
           <Icon name="image" />
         </button>
         {pictures.field}
@@ -430,7 +430,7 @@ function Say({ id, path }: { id: string; path: string }) {
           type="submit"
           className="round send"
           disabled={(!words.trim() && !picture) || pictures.busy}
-          aria-label={say("ابعت", "Send")}
+          aria-label={say("إرسال", "Send")}
         >
           <Icon name="paper-plane-tilt" full />
         </button>
@@ -456,19 +456,19 @@ function Stranger({ chat, me }: { chat: Opened; me: string }) {
     <div className="stranger">
       <p className="small">
         {say(
-          `${other.name} مش من اللي بتتابعهم. مش هيعرف إنك قريت غير لما تقبل.`,
+          `أنت لا تتابع ${other.name}. لن يظهر أنك قرأت الرسالة حتى تقبلها.`,
           `You do not follow ${other.name}. They will not know that you read this until you accept.`,
         )}
       </p>
       <div className="row">
         <button type="button" className="btn main grow" onClick={() => take.mutate()}>
-          {say("اقبل", "Accept")}
+          {say("قبول", "Accept")}
         </button>
         <button type="button" className="btn grow" onClick={() => setReport(true)}>
-          {say("بلّغ", "Report")}
+          {say("إبلاغ", "Report")}
         </button>
         <button type="button" className="btn bad grow" onClick={() => block.mutate()}>
-          {say("احظر", "Block")}
+          {say("حظر", "Block")}
         </button>
       </div>
       {report && <ReportSheet kind="person" target={other.id} onClose={() => setReport(false)} />}
@@ -505,7 +505,7 @@ function ChatActs({ chat }: { chat: Opened }) {
       <div className="stack">
         <PeoplePicker chosen={chosen} set={setChosen} />
         <button type="button" className="btn main wide" disabled={chosen.length === 0} onClick={() => add.mutate()}>
-          {say("ضيفهم", "Add them")}
+          {say("إضافتهم", "Add them")}
         </button>
       </div>
     );
@@ -525,11 +525,11 @@ function ChatActs({ chat }: { chat: Opened }) {
             value={title}
             maxLength={60}
             onChange={(e) => setTitle(e.target.value)}
-            aria-label={say("اسم الشلة", "The circle's name")}
+            aria-label={say("اسم المجموعة", "Group chat name")}
             dir="auto"
           />
           <button type="submit" className="btn little" disabled={!title.trim() || title === chat.title}>
-            {say("غيّر", "Change")}
+            {say("تغيير", "Change")}
           </button>
         </form>
       )}
@@ -542,17 +542,17 @@ function ChatActs({ chat }: { chat: Opened }) {
       <div className="acts">
         <button type="button" onClick={() => mend.mutate({ hushed: !chat.hushed })}>
           <Icon name={chat.hushed ? "bell-ringing" : "bell-slash"} />
-          {chat.hushed ? say("رجّع الصوت", "Unmute") : say("سكّتها", "Mute")}
+          {chat.hushed ? say("إلغاء الكتم", "Unmute") : say("كتم", "Mute")}
         </button>
         {chat.title !== null && (
           <>
             <button type="button" onClick={() => setAdding(true)}>
               <Icon name="user-plus" />
-              {say("ضيف ناس", "Add people")}
+              {say("إضافة أشخاص", "Add people")}
             </button>
             <button type="button" className="bad" onClick={() => leave.mutate()}>
               <Icon name="door" />
-              {say("اخرج من الشلة", "Leave the circle")}
+              {say("مغادرة المجموعة", "Leave chat")}
             </button>
           </>
         )}
