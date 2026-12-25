@@ -37,8 +37,7 @@ const FINE: Verdict = { ok: true };
 
 /* -------------------------------------------------------------------------------- the plain word */
 
-const UNSEEN =
-  /[\u00AD\u034F\u061C\u115F\u1160\u17B4\u17B5\u180B-\u180F\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFE00-\uFE0F\uFEFF]/g;
+const UNSEEN = /[\p{Default_Ignorable_Code_Point}\p{Cf}]/gu;
 const DIACRITICS = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]|[\u0300-\u036F]/g;
 const pairs = (from: string, to: string): Record<string, string> =>
   Object.fromEntries([...from].map((ch, i) => [ch, [...to][i] as string]));
@@ -116,7 +115,8 @@ function bared(word: string): string[] {
   if (INNOCENT.has(word)) return [];
   const all = [word];
   for (const front of FRONT) if (word.startsWith(front) && word.length - front.length >= 3) all.push(word.slice(front.length));
-  for (const form of [...all])
+  const bare = all.slice();
+  for (const form of bare)
     for (const end of END) if (form.endsWith(end) && form.length - end.length >= 3) all.push(form.slice(0, -end.length));
   return all.filter((form) => !INNOCENT.has(form));
 }
@@ -317,7 +317,7 @@ function thrown(words: Word[], text: string): Verdict {
       // The whole of what was said is the insult: "حمار", "stupid!!", "غبي جدا".
       const alone = breach === "insult" && i === 0 && words.slice(1).every((w) => says(w, LOUDER));
       const aimed = before.filter((w) => says(w, AT));
-      const thing = next !== undefined && /^ال/.test(next.typed) && aimed.every((w) => says(w, POINTING));
+      const thing = next !== undefined && next.typed.startsWith("ال") && aimed.every((w) => says(w, POINTING));
       const at = (aimed.length > 0 && !thing) || (/@\[/.test(text) && i === 0);
       if (!alone && !at) continue;
       // Called by it outright, and nothing else in the sentence can soften that.
