@@ -26,21 +26,92 @@ test("someone writes, asks for votes, and takes it down again", async ({ page })
   expect(heard).toEqual([]);
 });
 
-test("a question without a name shows none, not even to a moderator", async ({ page }) => {
+test("an insult cannot be sent: the button stays shut until it is gone", async ({ page }) => {
   await enter(page, "نور حسام");
-  await page.getByRole("button", { name: "اطرح سؤالًا" }).click();
+  await page.getByRole("button", { name: /شارك شيئًا مع زملائك يا نور/ }).click();
   const box = page.getByRole("dialog");
-  await box.getByRole("textbox", { name: "سؤال" }).fill("هل يمكنني تغيير البرنامج بعد سنتين؟");
-  await box.getByRole("switch", { name: /اسأل دون ذكر اسمك/ }).click();
+  const words = box.getByRole("textbox", { name: "منشور" });
+  const post = box.getByRole("button", { name: "نشر" });
+  for (const rude of ["انت غبي", "يا 7مار", "هضربك", "you are s t u p i d", "رقمي 01012345678"]) {
+    await words.fill(rude);
+    await expect(box.locator(".held"), rude).toBeVisible();
+    await expect(post, rude).toBeDisabled();
+  }
+  await words.fill("سؤال: كلب ضائع عند البوابة، من صاحبه يا عبد الله؟");
+  await expect(box.locator(".held")).toHaveCount(0);
+  await expect(post).toBeEnabled();
+  await page.keyboard.press("Escape");
+
+  // The same where one answers, in a comment and in a message.
+  await go(page, "/messages");
+  await page.locator(".chat-row").first().click();
+  await page.getByRole("textbox", { name: "رسالة" }).fill("يا حيوان");
+  await expect(page.getByRole("button", { name: "إرسال" })).toBeDisabled();
+});
+
+test("a story is told, seen, and answered in a message", async ({ page }) => {
+  await enter(page, "نور حسام");
+  await page.getByRole("button", { name: "قصة جديدة" }).click();
+  const box = page.getByRole("dialog");
+  await box.getByRole("textbox", { name: "نص القصة" }).fill("من يذاكر معي الليلة؟");
+  await box.getByRole("button", { name: "فيروزي" }).click();
   await box.getByRole("button", { name: "نشر" }).click();
   await expect(box).toBeHidden();
 
+  await comeInAs(page, "عمر");
+  await page.locator("button.ring").filter({ hasText: "نور" }).click();
+  const story = page.locator(".story-view");
+  for (let i = 0; i < 4 && !(await story.getByText("من يذاكر معي الليلة؟").isVisible()); i++)
+    await story.getByRole("button", { name: "التالية" }).click();
+  await expect(story.getByText("من يذاكر معي الليلة؟")).toBeVisible();
+  await story.getByRole("button", { name: "إيقاف" }).click();
+  await reachable(page);
+  await story.getByRole("textbox", { name: "رد" }).fill("أنا في المكتبة");
+  await story.getByRole("button", { name: "إرسال" }).click();
+  await expect(page.getByText("أُرسل", { exact: true })).toBeVisible();
+
+  await comeInAs(page, "نور");
+  await page.getByRole("button", { name: "قصتك" }).click();
+  const mine = page.locator(".story-view");
+  for (let i = 0; i < 4 && !(await mine.getByText("من يذاكر معي الليلة؟").isVisible()); i++)
+    await mine.getByRole("button", { name: "التالية" }).click();
+  await expect(mine.locator(".story-seen")).toContainText("شاهدها 1");
+  await page.keyboard.press("Escape");
+  await go(page, "/messages");
+  await page.locator(".chat-row").filter({ hasText: "عمر" }).first().click();
+  await expect(page.locator(".story-quote")).toContainText("من يذاكر معي الليلة؟");
+});
+
+test("a private account opens only to those it lets in", async ({ page }) => {
+  await enter(page, "نور حسام");
+  await go(page, "/explore?q=" + encodeURIComponent("سلمى"));
+  await page.locator(".person-row").filter({ hasText: "سلمى" }).getByRole("link").first().click();
+  await still(page);
+  await expect(page.getByText("هذا حساب خاص")).toBeVisible();
+  await page.locator(".profile-acts").getByRole("button", { name: "متابعة" }).click();
+  await expect(page.locator(".profile-acts").getByRole("button", { name: "أُرسل الطلب" })).toBeVisible();
+
+  await comeInAs(page, "سلمى");
+  await go(page, "/notices");
+  await page.getByRole("button", { name: "قبول" }).click();
+
+  await comeInAs(page, "نور");
+  await go(page, "/notices");
+  await expect(page.locator("#main")).toContainText("قبل طلب متابعتك");
+});
+
+test("only a moderator sees who is behind an account", async ({ page }) => {
+  await enter(page, "نور حسام");
+  await go(page, "/desk");
+  await expect(page.locator("#main")).not.toContainText("@example.edu");
   await comeInAs(page, "منة");
-  await page.getByRole("tab", { name: "الجامعة كلها" }).click();
-  const asked = page.locator("article").filter({ hasText: "تغيير البرنامج بعد سنتين" });
-  await expect(asked).toContainText("أحد أفراد الجامعة");
-  await expect(asked).not.toContainText("نور");
-  await expect(asked.locator("a[href*='/people/']")).toHaveCount(0);
+  await go(page, "/desk");
+  await expect(page.locator(".who-is").first()).toContainText("@example.edu");
+  await page.getByRole("tab", { name: "المستخدمون" }).click();
+  await page.getByRole("searchbox").fill("omar");
+  await expect(page.locator(".member").first()).toContainText("@example.edu");
+  await page.getByRole("tab", { name: "السجل" }).click();
+  await expect(page.locator(".book-line").first()).toContainText("اطّلع على بيانات الأعضاء");
 });
 
 test("a comment that names someone reaches them", async ({ page }) => {
@@ -59,26 +130,6 @@ test("a comment that names someone reaches them", async ({ page }) => {
   await go(page, "/notices");
   await page.locator("#main").getByText("ما رأيك؟").click();
   await expect(page.locator(".remarks")).toContainText("ما رأيك؟");
-});
-
-test("a turn in someone's office hours is taken, and only the two know whose it is", async ({ page }) => {
-  await enter(page, "لينا");
-  await go(page, "/campus/hours");
-  const hala = page.locator(".hours").filter({ hasText: "هالة" }).first();
-  await hala.getByRole("button", { name: "11:00" }).click();
-  await hala.getByRole("textbox", { name: "موضوع اللقاء" }).fill("كيف أختار البرنامج؟");
-  await hala.getByRole("button", { name: /احجز/ }).click();
-  await expect(page.locator(".hours").filter({ hasText: "موعدك 11:00" })).toBeVisible();
-
-  await comeInAs(page, "آدم");
-  await go(page, "/campus/hours");
-  const seen = page.locator(".hours").filter({ hasText: "هالة" }).first();
-  await expect(seen.getByRole("button", { name: "11:00" })).toBeDisabled();
-  await expect(page.locator("#main")).not.toContainText("لينا");
-
-  await comeInAs(page, "هالة");
-  await go(page, "/campus/hours");
-  await expect(page.locator(".hours").first()).toContainText("كيف أختار البرنامج؟");
 });
 
 test("both languages, and the page turns with them", async ({ page }) => {
@@ -111,21 +162,18 @@ test("the keyboard alone is enough", async ({ page, isMobile }) => {
 const PAGES = [
   "/",
   "/rooms",
-  "/campus",
-  "/campus/events",
-  "/campus/hours",
-  "/campus/rides",
-  "/campus/lost",
-  "/campus/teams",
+  "/events",
   "/memories",
   "/messages",
   "/notices",
-  "/search",
+  "/explore",
   "/me/edit",
   "/card",
   "/settings",
   "/settings/notices",
   "/settings/privacy",
+  "/settings/close",
+  "/settings/data",
   "/settings/sessions",
   "/settings/blocked",
   "/desk",
@@ -156,10 +204,10 @@ for (const [language, look] of [
     for (const [list, one] of [
       ["/", ".post-when a"],
       ["/rooms", ".room-tile, .room-row"],
-      ["/campus/events", "a[href*='/events/']"],
-      ["/memories", "a[href*='/letters/']"],
+      ["/events", "a[href*='/events/']"],
       ["/messages", "a[href*='/messages/']"],
-      ["/search", "a[href*='/people/']"],
+      ["/explore", ".tiles a"],
+      ["/explore", "a[href*='/people/']"],
     ] as const) {
       await go(page, list);
       await page.locator("#main").locator(one).first().click();

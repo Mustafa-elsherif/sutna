@@ -25,11 +25,11 @@ test("the page lives by its own policy, on every page", async ({ page }) => {
   for (const path of [
     "/",
     "/rooms",
-    "/campus",
+    "/events",
     "/memories",
     "/messages",
     "/notices",
-    "/search",
+    "/explore",
     "/card",
     "/settings",
     "/me/edit",
