@@ -1,248 +1,383 @@
-/** What may be written here.
+/** What may not be sent here.
  *
- * Sutna carries the name of a university, and everyone in it is known by their real name. The rules
- * below are the ones a department would put on a notice board: no insults, nothing sexual, no slurs
- * at anyone's religion, country or looks, and nobody's phone number or national number in public.
+ * The same file runs twice: in the page while a person is still typing, so that the button to send
+ * stays shut and nothing leaves the device, and on the server, where it cannot be stepped around.
  *
- * Three things keep this honest:
+ * It reads as a person would. Stretched letters (غبيييي), diacritics, digits and marks that stand in
+ * for letters (7omar, sh1t, f*ck), letters set apart (s t u p i d) and look-alike letters from other
+ * alphabets are read back to the plain word before anything is compared.
  *
- * - It reads the words as a person would. Elongation (كسسسس), diacritics, Latin letters standing in
- *   for Arabic ones (7, 3, 5) and dots between letters (f.u.c.k) are all read back to the plain word
- *   before anything is matched.
- * - It matches whole words, never pieces of them, so a word that merely contains another word
- *   passes. "Scunthorpe" and "حسن" are not insults.
- * - It never changes what somebody wrote and never hides it quietly. Writing is either accepted as
- *   it stands, or refused with the reason, before it is saved.
+ * And it is careful about what it refuses. A word that is obscene wherever it stands is refused
+ * everywhere. A word that is an insult only when it is thrown at somebody (كلب, "stupid") is refused
+ * when it is thrown at somebody: a lost dog, a stupid bug and "عبد الله" all pass. The sentences that
+ * hold it to both are in test/manners.test.ts.
  *
- * The lists are short and literal on purpose. They stop the words that are thrown in anger; they are
- * not a filter for meaning, and they are not a judge of ideas. Everything they miss is for a person
- * to report and for a moderator to decide, which is why `reports` and the moderators' book exist.
+ * Nothing is rewritten and nothing is quietly hidden. What no list can know is for people to report
+ * and for a moderator to judge.
  */
 
-/** Why a piece of writing was refused. The page has a sentence for each. */
-export type Breach = "insult" | "sexual" | "slur" | "contact" | "emoji" | "shouting";
+/** Why something may not be sent. The page has a sentence for each. */
+export type Breach = "insult" | "sexual" | "slur" | "threat" | "contact" | "emoji" | "shouting";
 
 export interface Verdict {
   ok: boolean;
   breach?: Breach;
-  /** The word or number that was found, for the writer to see. Never stored. */
+  /** What was found, for the writer to see. It is never stored. */
   found?: string;
+}
+
+export interface Manners {
+  /** Longer writing may carry more emoji than a name or a headline. */
+  long?: boolean;
+  /** Whether a phone number or an address may be written: in a private message, yes. */
+  contact?: boolean;
 }
 
 const FINE: Verdict = { ok: true };
 
-/* ---------------------------------------------------------------- reading the words as they sound */
+/* -------------------------------------------------------------------------------- the plain word */
 
-const DIACRITICS = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g;
-const ARABIC_DIGITS: Record<string, string> = { "٠": "0", "١": "1", "٢": "2", "٣": "3", "٤": "4", "٥": "5", "٦": "6", "٧": "7", "٨": "8", "٩": "9" }; // prettier-ignore
-/** Letters people type as digits when they write Arabic in Latin script, and the reverse. */
-const AS_ARABIC: Record<string, string> = { "2": "ء", "3": "ع", "4": "غ", "5": "خ", "6": "ط", "7": "ح", "8": "غ", "9": "ق" }; // prettier-ignore
-const AS_LATIN: Record<string, string> = { "0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t", "8": "b", "@": "a", $: "s" }; // prettier-ignore
-const SAME_LETTER: Record<string, string> = { أ: "ا", إ: "ا", آ: "ا", ٱ: "ا", ى: "ي", ئ: "ي", ة: "ه", ؤ: "و", ک: "ك", ی: "ي" }; // prettier-ignore
+const UNSEEN =
+  /[\u00AD\u034F\u061C\u115F\u1160\u17B4\u17B5\u180B-\u180F\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFE00-\uFE0F\uFEFF]/g;
+const DIACRITICS = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]|[\u0300-\u036F]/g;
+const pairs = (from: string, to: string): Record<string, string> =>
+  Object.fromEntries([...from].map((ch, i) => [ch, [...to][i] as string]));
+const swap = (text: string, table: Record<string, string>) => text.replace(/./gsu, (ch) => table[ch] ?? ch);
 
-const swap = (text: string, table: Record<string, string>) => text.replace(/./gu, (ch) => table[ch] ?? ch);
+/** Letters of other alphabets that look the same as Latin ones. */
+const LOOKALIKES = pairs("аеосіхрукмтвнѕјԁɡαοερτυικνßı", "aeocixpykmtbhsjdgaoeptuikvbi");
+const DIGITS = pairs("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789");
+const SAME_LETTER = pairs("أإآٱىئةؤکیڤپچگ", "ااااييهوكيفبجك");
+/** Digits and marks typed for letters, in English and in Arabic. */
+const AS_LATIN = pairs("013457@$!|", "oieastasii");
+const AS_ARABIC = pairs("2356789", "ءعخطحغق");
 
-/** The same, but only where the mark stands between or beside letters, so "150 EGP" keeps its digits. */
-const swapInWords = (text: string, table: Record<string, string>) =>
-  text.replace(/(?<=\p{L})[^\p{L}\s]|[^\p{L}\s](?=\p{L})/gu, (ch) => table[ch] ?? ch);
-
-/** Three letters in a row become one: "كسسسس" and "fuuuck" read as the plain word. */
-const unstretch = (text: string) => text.replace(/(.)\1{1,}/gu, "$1");
-
-/** Dots, dashes and stars between single letters are dropped: "f.u.c.k" reads as one word. */
-const unspace = (text: string) => text.replace(/(?<=\p{L})[.\-_*'`·,]+(?=\p{L})/gu, "");
-
-/** The Arabic of a sentence, as plain letters with single spaces. */
-function arabicOf(text: string): string {
-  const digits = swap(unspace(text).replace(DIACRITICS, ""), ARABIC_DIGITS);
-  const letters = unmask(unspread(swapInWords(digits, AS_ARABIC)));
-  return unstretch(swap(letters, SAME_LETTER).replace(/[^\u0621-\u064A]+/g, " ")).trim();
+/** A run of one letter, in every way it may have been meant: "fuuuck" is fuck, "asss" is ass. */
+function* unstretched(word: string): Generator<string> {
+  yield word;
+  const twice = word.replace(/(.)\1{2,}/gu, "$1$1");
+  if (twice !== word) yield twice;
+  const once = word.replace(/(.)\1+/gu, "$1");
+  if (once !== word && once !== twice) yield once;
 }
 
-/** Marks used to mask a word from the middle — n*des, f.u.c.k, حـ_مار — taken out where they stand
- * between two letters, so the word underneath is read. Numbers and addresses are untouched: the
- * marks must have a letter on both sides, and contact details are looked for in the raw text. */
-const unmask = (text: string) => text.replace(/(?<=\p{L})[*._\-+'"|~^]+(?=\p{L})/gu, "");
+/** Letters set apart and marks between them: "s t u p i d", "f.u.c.k", "ك_س_م_ك". */
+const joined = (text: string) =>
+  text
+    .replace(/(?<=^|\s)\p{L}(?:[\s.\-_*'`·,،+~|/\\]+\p{L}){2,}(?=$|[\s.!?؟,،])/gu, (run) => run.replace(/[^\p{L}]+/gu, ""))
+    .replace(/(?<=\p{L})[.\-_*'`·+~|]+(?=\p{L})/gu, (mark, at: number, all: string) => {
+      // "end.Then" and "well-known" are two words. "st.u.p" is one: a single letter stands alone.
+      const before = /(?:^|[^\p{L}])\p{L}{1,2}$/u.test(all.slice(0, at));
+      const after = /^\p{L}{1,2}(?:[^\p{L}]|$)/u.test(all.slice(at + mark.length));
+      return before || after || mark.includes("*") || mark.includes("_") ? "" : " ";
+    });
 
-/** Single letters set apart — "s t u p i d" — joined back into the word they spell. Four or more in
- * a row, so initials and a lone "a" or "I" in a sentence are left alone. */
-const unspread = (text: string) =>
-  text.replace(/(?:(?:^|\s)\p{L}(?=\s)){3,}(?:\s\p{L})(?=\s|$)/gu, (run) => ` ${run.replace(/\s+/gu, "")} `);
-
-/** The Latin of a sentence, as plain lower-case letters with single spaces. */
-function latinOf(text: string): string {
-  const letters = unmask(unspread(swapInWords(unspace(text).toLowerCase(), AS_LATIN)));
-  return unstretch(letters.replace(/[^a-z]+/g, " ")).trim();
+interface Word {
+  /** Every plain form it may stand for. */
+  forms: string[];
+  /** As it was typed. */
+  typed: string;
 }
 
-/* ------------------------------------------------------------------------------- what is refused */
+const LATIN = /[a-z]/;
+const ARABIC = /[\u0621-\u064A]/;
 
-/** Arabic insults and curses, in the forms they are typed in Egypt. Matched as whole words. */
-const AR_INSULT = `
-  كس كسم كسمك كسمه كسمها كسمين طيز طيزك خول خولات خرا خرة خره شرموط شرموطه شرموطة شراميط
-  منيك منيوك متناك متناكه متناكة لبوه لبوة زبي زبك زب علق متعلق قحبه قحبة عرص عرصه عرصة
-  وسخه وسخة حقير حقيره حقيرة واطي واطيه واطية بهيمه بهيمة حمار حماره حمارة حمير حمره
-  غبي غبيه غبية اغبيا اغبياء حقرا حقراء وسخين واطيين تافهين جهله جهلاء
-  تافه تافهه تافهة احمق حمقاء معتوه مجنون مختل بليد جحش تيس خنزير كلب كلبه كلبة قذر قذره قذرة
-  انجب اخرس اطبق الطم موت انقلع العن ملعون منحط نذل سافل سافله سافلة وقح وقحه وقحة
-`;
-/** Arabic words about sex or the body, which have no place on a university page. */
-const AR_SEXUAL = `
-  نيك ينيك تنيك ناك نياكه نياكة جنس جنسي جنسيه جنسية سكس بورن اباحي اباحيه اباحية عاهره عاهرة
-  داعر داعره داعرة زنا شهوه شهوة مؤخره مؤخرة صدر عاري عاريه عارية تعري
-`;
-/** Arabic words thrown at a person for their religion, country, colour or body. */
-const AR_SLUR = `
-  كافر كافره كافرة كفره كفرة ملحد ملحده ملحدة مرتد زنديق يهودي صهيوني نصراني صليبي رافضي
-  عبد عبيد زنجي زنوج اسود بربري متخلف متخلفه متخلفة معاق معوق اعمى اعور اطرش اهبل هبله هبلة
-  منغولي داون قزم سمين سمينه سمينة تخين تخينه تخينة
-`;
-/** English, the same three lists together with the spellings people reach for. */
-const EN_INSULT = `
-  fuck fucks fucked fucker fuckers fucking motherfucker shit shitty bullshit crap damn
-  bastard bitch bitches asshole arsehole ass arse dick dickhead prick cunt twat wanker
-  idiot idiots idiotic stupid dumb moron morons moronic imbecile loser losers
-  jerk scum scumbag trash garbage pig dog filthy disgusting pathetic worthless useless
-  shutup stfu wtf fck fuk fuq phuck
-`;
-/** The same Egyptian words, typed in Latin letters and numbers — the way they are written in chat.
- * They are read as Latin, because nothing in them is an Arabic letter. */
-const AR_IN_LATIN = `
-  7omar 7omaar homar hemar 7emar khawal khawalat kosom kosomak kosomek kosommak
-  sharmoot sharmoota sharmota sharameet zeft zebala ahbal habla atheet metnak
-  ebn wes5 wes5a weskha ars 3ars 3arsa 3ars2 bahayem bahaym 7ayawan hayawan
-  gahash gahsh 3abeet 3abet ghabi ghaby ghabia tafeh tafha
-`;
-const EN_SEXUAL = `
-  sex sexy sexual porn porno pornography nude nudes naked horny orgasm masturbate
-  whore slut hooker prostitute boobs tits penis vagina erotic nsfw onlyfans
-`;
-const EN_SLUR = `
-  nigger nigga niggers faggot fag fags dyke tranny kike spic chink gook wetback raghead
-  terrorist infidel kafir heretic apostate crippled cripple midget fatso fatty retard retarded
-`;
+function wordsOf(text: string): Word[] {
+  const found: Word[] = [];
+  for (const typed of joined(text).split(/[\s,،;؛:"“”«»()[\]{}<>…]+/u)) {
+    const bare = typed.replace(/^[.!?؟'’\-_]+|[.?؟'’\-_]+$/gu, "");
+    if (!bare) continue;
+    const forms = new Set<string>();
+    if (ARABIC.test(bare)) {
+      const letters = swap(swap(bare, AS_ARABIC), SAME_LETTER).replace(/[^\u0621-\u064A]/g, "");
+      for (const form of unstretched(letters)) for (const one of bared(form)) forms.add(one);
+    }
+    const low = bare.toLowerCase();
+    if (LATIN.test(low)) {
+      // Arabic written in Latin letters keeps its digits: 7omar, 5awal.
+      for (const form of unstretched(low.replace(/[^a-z0-9]/g, ""))) forms.add(form);
+      // A55 is a room, not a word.
+      if (!/^[a-z]\d+[a-z]?$/.test(low)) {
+        for (const form of unstretched(swap(low, AS_LATIN).replace(/[^a-z]/g, ""))) forms.add(form);
+      }
+    }
+    if (forms.size > 0) found.push({ forms: [...forms], typed });
+  }
+  return found;
+}
 
-const SETS: readonly (readonly [Breach, Set<string>])[] = [
-  ["insult", words(AR_INSULT, EN_INSULT, AR_IN_LATIN)],
-  ["sexual", words(AR_SEXUAL, EN_SEXUAL)],
-  ["slur", words(AR_SLUR, EN_SLUR)],
+/** What clings to the front of an Arabic word, and to its end, without changing what it is. */
+const FRONT = ["ولل", "وال", "فال", "بال", "كال", "يا", "ال", "لل", "و", "ف", "ب", "ل"];
+const END = ["كم", "كو", "هم", "ها", "نا", "ين", "ات", "ي", "ك", "ه"];
+/** Names and words that only look like a listed one with something clinging to it. */
+const INNOCENT = new Set("خوله بكس لكس فكس وكس كسه".split(" "));
+
+function bared(word: string): string[] {
+  if (INNOCENT.has(word)) return [];
+  const all = [word];
+  for (const front of FRONT) if (word.startsWith(front) && word.length - front.length >= 3) all.push(word.slice(front.length));
+  for (const form of [...all])
+    for (const end of END) if (form.endsWith(end) && form.length - end.length >= 3) all.push(form.slice(0, -end.length));
+  return all.filter((form) => !INNOCENT.has(form));
+}
+
+/* ------------------------------------------------------------------------------ what is refused */
+
+const list = (words: string) => new Set(words.split(/\s+/).filter(Boolean));
+
+/** Refused wherever they stand. */
+const ALWAYS: readonly (readonly [Breach, Set<string>])[] = [
+  [
+    "insult",
+    list(`
+      كس كسم كسمك كسمه كسمها كسمكو كسمين كسك كسختك كسامك كسمامك طيز طياز خول خولات خرا خره خرائي
+      شرموط شرموطه شراميط شرمطه متشرمط منيوك منيوكه متناك متناكه متناكين اتناك قحبه قحاب عرص عرصه عرصات معرص معرصين تعريص
+      زبي زبك زبه زبر زبري زبوره بضان بيضان بضاني نيك انيك ينيك تنيك ناك نيكه نيكني نيكك هنيكك متنيك نياكه احا
+      مومس عاهره عاهرات ديوث قواد قوادين سافل سافله سفله حقير حقيره حقرا نذل انذال منحط منحطه منحطين وقح وقحه
+      يلعن ملعون ملعونه ينعل
+      fuck fucks fucked fucker fuckers fucking fuckin fuk fuking fck fcking fvck phuck motherfucker motherfucking mf
+      shit shits shitty bullshit bitch bitches bitchy asshole assholes arsehole jackass dumbass dickhead dickheads
+      bastard bastards cunt cunts twat twats wanker wankers prick pricks douche douchebag scumbag scumbags stfu
+      idiot idiots moron morons moronic imbecile imbeciles
+      kos kosom kosomak kosomk kosomek kosommak ksomak ksmk kosmk ksm kosomo koskhtk
+      5awal 5wal khawal khwal 5awalat khawalat sharmot sharmota sharmoot sharmoota sharmouta sharameet shrmota
+      a7a a7eh metnak mtnak metnaka mitnak manyouk manyok 3ars 3rs m3ars me3aras zeby zebby zebak zebbak teezak tezak
+      khara 5ara beydan bedan ahbal 7a2eer 7aqeer haqir safel gazma
+    `),
+  ],
+  [
+    "sexual",
+    list(`
+      سكس سكسي سكسيه بورن بورنو اباحي اباحيه اباحيات
+      sexy sexting porn porno pornography pornhub xnxx xvideos nude nudes horny blowjob handjob dildo
+      boobs tits titties pussy penis whore whores slut sluts slutty hooker masturbate masturbating onlyfans milf
+      sks neek anik
+    `),
+  ],
+  [
+    "slur",
+    list(`
+      زنوج زنجي زنجيه مخنث مخنثين خنيث منغولي منغوليه
+      nigger niggers nigga niggas faggot faggots fag fags tranny kike kikes gook wetback raghead towelhead
+      retard retards retarded mongoloid sandnigger
+    `),
+  ],
 ];
 
-function words(...lists: string[]): Set<string> {
-  const all = lists
-    .join(" ")
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((w) => (/[a-z]/i.test(w) ? latinOf(w) : arabicOf(w)));
-  return new Set(all);
-}
+/** Ordinary words, until somebody is called one. */
+const THROWN: readonly (readonly [Breach, Set<string>])[] = [
+  [
+    "insult",
+    list(`
+      غبي غبيه اغبيا حمار حماره حمير بهيم بهيمه بهايم كلب كلبه كلاب حيوان حيوانه حيوانات خنزير خنزيره خنازير جحش قرد قرده بقره جاموسه معزه
+      تافه تافهه تافهين عبيط عبيطه عبط اهبل هبله هبل احمق حمقا متخلف متخلفه متخلفين بليد بليده جاهل جاهله معتوه مختل مجنون مجنونه
+      وسخ وسخه وسخين قذر قذره زباله جزمه صرصار مقرف مقرفه معفن معفنه فاشل فاشله فاشلين واطي واطيه علق لبوه عره كذاب كذابه حرامي حراميه
+      رخيص رخيصه جبان جبانه نصاب نصابه وضيع وضيعه حثاله شمام بجح بجحه
+      stupid dumb fool clown loser losers pathetic worthless useless trash garbage pig pigs dog dogs donkey cow rat snake jerk
+      disgusting filthy scum freak psycho ugly liar coward ass arse dick hoe brainless crap
+      7omar 7mar homar hemar 7ayawan haywan hayawan kalb klb kalba 3bee6 3abee6 3abit 8aby ghabi ghaby gaby ghabia 3abeet 3beet zebala tafeh tafha ga7sh gahsh
+      5anzeer khanzeer wes5 wes5a ma3tooh habla fashel
+    `),
+  ],
+  [
+    "slur",
+    list(`
+      كافر كافره كفره ملحد ملحده زنديق مرتد يهودي نصراني رافضي صليبي شاذ شاذه شواذ معاق معاقه معوق اعمي اعور اطرش قزم قزمه
+      تخين تخينه سمين سمينه اسود سودا داون
+      fat fatso fatty midget cripple crippled infidel kafir terrorist terrorists apostate dyke chink spic gay homo blackie
+    `),
+  ],
+  ["sexual", list("عاريه جامده مزه مزتي ركبه")],
+];
 
-/** What clings to the front of an Arabic word without changing it: و، ف، ب، ك، ل، ال and their pairs. */
-const CLINGS = ["", "و", "ف", "ب", "ك", "ل", "ال", "وال", "فال", "بال", "كال", "لل", "ولل", "يا", "ياد"];
+/** Who it is thrown at: one of the five words before it. */
+const AT = list(`
+  يا ي يابن يبن انت انتي انته انتا انتو انتم انتوا هو هي هما هم انتما ده دي دا دول واحد واحده ناس شكلك شكله شكلها كلك كلكم كلكو اسمك طول
+  الدكتور دكتور الدكتوره المعيد المعيده البنت البت الواد الولد الراجل الست الطالب صاحبك ابوك امك اخوك اختك اهلك
+  you u ur youre yourself yall he hes she shes they theyre him her them guy girl dude bro prof professor teacher
+  shaklak shaklk shaklek enty look looks looking sound act
+  ya yaba enta inta enty enti entu ento howa heya da di dah ebn ibn bent
+`);
+/** "انا غبي" is a person speaking of themselves, and "ليس غبيًا" is a kindness. */
+const SPARED = list(`
+  انا اني احنا نحن كنت مش مو ليس ليست لست ليسوا لا غير بدون عندي عندك عنده عندها سؤال سؤالي السؤال فكره رقم لون
+  i im ive me my we were not never isnt arent aint dont doesnt question questions have has got
+`);
+/** After these the word is a thing somebody has or is near, not what they are. */
+const HAS = list(
+  "have has had got love loves with own owns want wants see saw feed walk lost found and or عندك عنده عندها معاك معاه بتحب بيحب شفت شاف فقد وجد لقي ضاع ضاعت",
+);
 
-/** Every way one written word could stand for a listed one. */
-function* forms(word: string): Generator<string> {
-  yield word;
-  if (/^[\u0621-\u064A]/.test(word)) {
-    for (const cling of CLINGS) {
-      if (cling && word.startsWith(cling) && word.length > cling.length + 1) yield word.slice(cling.length);
-    }
-    // Trailing ي/ك/ه/ها/هم are "my", "your", "his", "her", "their" and leave the word itself.
-    for (const tail of ["ي", "ك", "ه", "ها", "هم", "كم", "كي", "نا"]) {
-      if (word.endsWith(tail) && word.length > tail.length + 2) yield word.slice(0, -tail.length);
-    }
-  }
-}
+/** Several words that together say what none of them does alone. Compared with the plain text. */
+const TOGETHER: readonly (readonly [Breach, RegExp])[] = [
+  ["threat", /(?:^| )(?:ه|ح|راح |سوف |س|لا)(?:ا)?(?:قتل|موت|دبح|ضرب|كسر|عور|ولع ف|دفن|فضح|شنق|حرق)(?:ك|كي|كم|كو|يك|يكي)(?= |$)/],
+  ["threat", /(?:^| )(?:ه|ح|راح |س)(?:ا)?(?:كسر|هشم|فتح) (?:وشك|راسك|دماغك|عضمك|سنانك|ايدك|رجلك)/],
+  ["threat", /(?:^| )(?:ه|ح|س)(?:ا)?(?:نشر|نزل|وزع|بعت|فضح) (?:كل )?(?:صورك|صورتك|محادثاتك|الشات بتاعك|فضايحك)/],
+  [
+    "threat",
+    /(?:^| )(?:اقتل|موت|اقتلي|موتي|انتحر|انتحري|اشنق|ادبح)(?: نفسك)(?= |$)|(?:^| )(?:روح|روحي|يلا) (?:موت|موتي|انتحر|انتحري)(?= |$)|(?:^| )(?:ياريتك|يا ريتك|ليتك) (?:تموت|تموتي|مت)(?= |$)/,
+  ],
+  ["threat", /(?:^| )(?:عارف|عارفه|عارفين|هعرف|انا عارف) (?:بيتك|بيتكم|عنوانك|ساكن فين|ساكنه فين)(?: وهجيلك| وهاجيلك| وهتشوف)/],
+  [
+    "threat",
+    /\b(?:i ?will|ill|i ?am ?(?:gonna|going to)|im ?(?:gonna|going to)|gonna|imma|we ?will) (?:(?:find|catch|get) (?:you|u) and )?(?:kill|murder|hurt|beat|stab|shoot|destroy|rape|expose|ruin|slap|punch) (?:you|u|ur|your)\b(?! (?:at|in|to|a|an|the|some|there|with)\b)/,
+  ],
+  [
+    "threat",
+    /\b(?:kill (?:yourself|yourselves|urself|ur self)|kys|go (?:and )?die|hope (?:you|u) die|you should die|end your life|hang yourself|drink bleach)\b/,
+  ],
+  [
+    "threat",
+    /\b(?:i know where (?:you|u) live|watch your back|you will regret (?:this|it)|post your (?:photos|pictures|pics|chats))\b/,
+  ],
+  [
+    "insult",
+    /(?:^| )(?:و)?(?:يا ?)?(?:ابن|بن|يابن|بنت|ولاد|اولاد) (?:ال)?(?:كلب|كلبه|كلاب|حرام|وسخه|جزمه|قديمه|متناكه|شرموطه|هرمه|قرده|لذينه|لذين|حمار|حيوان)(?= |$)/,
+  ],
+  [
+    "insult",
+    /(?:^| )(?:كس|طيز) ?(?:ام|اخت|اهل|ابو)|(?:^| )(?:دين|روح|ابو|ام) (?:امك|اهلك|شكلك|اللي جابك|اللي خلفك)(?= |$)|(?:^| )(?:الله|ربنا) (?:يلعنك|يلعنكم|ياخدك|ياخدكم|يحرقك)(?= |$)/,
+  ],
+  ["threat", /(?:^| )(?:ه|ح|س)(?:ا)?(?:ندمك|ربيك|وريك|دفعك التمن) (?:علي|يا|انا|مين|ازاي|تمن)(?= |$)/],
+  [
+    "insult",
+    /\b(?:yel3an|yl3an|yela3an|ebn ?el|ibn ?el|welad ?el|wlad ?el) (?:abook|abouk|ommak|omak|kalb|sharmoota|wes5a|mara|din|deen)\b/,
+  ],
+  [
+    "insult",
+    /(?:^| )(?:اخرس|اخرسي|انجر|انجري|انقلع|انقلعي|اتنيل|تفو|طز فيك|غور في داهيه|غوري في داهيه|في ستين داهيه|عديم التربيه|عديمه التربيه|قليل الادب|قليله الادب|قلات الادب|مش متربي|مش متربيه)(?= |$)/,
+  ],
+  [
+    "insult",
+    /\b(?:shut (?:the \w+ )?up|get lost|nobody (?:likes|wants|asked) (?:you|u)|everyone hates you|(?:piece|waste) of (?:trash|garbage|space|crap)|go to hell|(?:screw|damn) you|ugly (?:pig|dog|cow|face)|your mom|you suck|you make me sick)\b/,
+  ],
+  [
+    "sexual",
+    /(?:^| )(?:ابعت|ابعتي|ابعتلي|ابعتيلي|وريني|صوري|عايز|عاوز|عايزه) (?:لي )?(?:صور|صوره|صورتك|صورك|اشوف)? ?(?:جسمك|من غير هدوم|بدون ملابس|عريان|عريانه|خاصه ليكي|صدرك)/,
+  ],
+  ["sexual", /(?:^| )(?:انام|ينام|ننام) (?:معاكي|معاك|معايا|مع بعض)(?= |$)|\bta3a?ali (?:3andi|el ?beit|el ?sha2a)/],
+  [
+    "sexual",
+    /(?:^| )(?:جسمك|صدرك|شفايفك) (?:حلو|جامد|نار|يجنن|جميل)|(?:^| )(?:تعالي|تعال) (?:البيت|الشقه|عندي الشقه)(?: لوحدنا| لوحدك)/,
+  ],
+  [
+    "sexual",
+    /\b(?:send (?:me )?(?:nudes?|sexy|naked|(?:a )?pics? of your (?:body|chest))|sleep with me|wanna (?:hook up|bang)|have sex with|naked (?:pics?|pictures?|photos?)|nice (?:ass|body(?! of))|suck my|your (?:body|boobs) (?:is|are|look))\b/,
+  ],
+  [
+    "slur",
+    /(?:^| )(?:يا |انت |انتي )(?:عبد|عبده)(?= (?!ال|رب)|$)|\b(?:go back to (?:your country|where you came)|your kind (?:is|are))\b/,
+  ],
+];
 
-/** A Latin word without its vowels. "nudes" and "n*des" share "nds", so a masked vowel is still
- * read. Only words that carry a mask are looked up this way, so "ads" stays "ads". */
-const bones = (word: string) => word.replace(/[aeiouy]/g, "");
-let SKELETONS: (readonly [Breach, Set<string>])[] | null = null;
-function skeletons(): (readonly [Breach, Set<string>])[] {
-  SKELETONS ??= SETS.map(([breach, list]) => {
-    const set = new Set<string>();
-    for (const word of list) if (/^[a-z]{4,}$/.test(word)) set.add(bones(word));
-    return [breach, set] as const;
-  });
-  return SKELETONS;
-}
+/* ------------------------------------------------------------------ numbers, emoji and shouting */
 
-/** Words written with a mark standing in for a letter: n*des, f#ck, حـ*مار. */
-function masked(text: string): Verdict {
-  for (const written of text.toLowerCase().split(/\s+/)) {
-    if (!/^[a-z]*[*#%&?!+][a-z*#%&?!+]*[a-z]$/.test(written) || written.length < 4) continue;
-    const skeleton = bones(written.replace(/[^a-z]/g, ""));
-    if (skeleton.length < 3) continue;
-    for (const [breach, set] of skeletons()) if (set.has(skeleton)) return { ok: false, breach, found: written };
-  }
-  return FINE;
-}
-
-function sweep(sentence: string): Verdict {
-  if (!sentence) return FINE;
-  for (const written of sentence.split(" ")) {
-    if (written.length < 2) continue;
-    for (const form of forms(written)) {
-      for (const [breach, list] of SETS) if (list.has(form)) return { ok: false, breach, found: written };
-    }
-  }
-  return FINE;
-}
-
-/* ------------------------------------------------------------- numbers that belong to one person */
-
-/** An Egyptian mobile number, a national number, or an email address, written in public. */
 const CONTACT: readonly [RegExp, string][] = [
-  [/(?<!\d)(?:\+?20|0)1[0125]\d{8}(?!\d)/, "phone"],
+  [/(?<!\d)(?:\+?2|002)?01[0125](?:[ .-]?\d){8}(?!\d)/, "phone number"],
   [/(?<!\d)[23]\d{13}(?!\d)/, "national number"],
   [/[\w.+-]+@[\w-]+\.[\w.-]+/, "email"],
 ];
-
-/* ------------------------------------------------------------------------------------- the faces */
-
-/** Emoji that stand for what the lists above refuse in words. */
-const RUDE_EMOJI = /[\u{1F595}\u{1F346}\u{1F4A6}\u{1F351}\u{1F4A9}\u{1F608}\u{1F47F}]|🖕|🍆|💦|🍑|💩|😈|👿/u;
+const RUDE_EMOJI = /[\u{1F595}\u{1F346}\u{1F4A6}\u{1F351}\u{1F4A9}\u{1F608}\u{1F47F}\u{1F92C}]/u;
 const EMOJI = /\p{Extended_Pictographic}/gu;
-/** Enough to say how you feel; past this a post is noise. */
 const MANY_EMOJI = 12;
-/** Shouting: a long run of capitals, or a wall of marks. */
 const SHOUT = /[A-Z]{15,}|[!?؟]{6,}/;
-/** Capitals with the spaces taken out, so a shouted sentence is seen as one. */
-const shouting = (text: string) => SHOUT.test(text) || SHOUT.test(text.replace(/[^\p{L}!?؟]+/gu, ""));
 
 /* --------------------------------------------------------------------------------- the one check */
 
-export interface Manners {
-  /** Longer writing (a post, a letter) may carry more faces than a name or a one-line headline. */
-  long?: boolean;
-  /** Whether a phone number or an email may be written: true in a private message, false in public. */
-  contact?: boolean;
-}
+/** The plain text of a sentence with one space between words, for what takes several words to say. */
+const plainOf = (text: string) =>
+  swap(joined(text).toLowerCase(), SAME_LETTER)
+    .replace(/['’]/g, "")
+    .replace(/[^\p{L}\d]+/gu, " ")
+    .replace(/(.)\1{2,}/gu, "$1")
+    .trim();
 
-/** Read a piece of writing the way a person would, and say whether it may be kept. */
-export function look(written: string, how: Manners = {}): Verdict {
-  const text = written.trim();
-  if (!text) return FINE;
+/** Someone named in the text, and an address, are not words anybody chose. */
+const MENTION = /@\[[^\]\n]{0,120}\]\([0-9a-f-]{36}\)/gi;
+const ADDRESS = /https?:\/\/\S+/gi;
 
-  const faces = text.match(EMOJI)?.length ?? 0;
-  if (RUDE_EMOJI.test(text)) return { ok: false, breach: "emoji", found: (RUDE_EMOJI.exec(text) ?? [""])[0] };
-  if (faces > (how.long ? MANY_EMOJI : 4)) return { ok: false, breach: "emoji", found: String(faces) };
-  if (shouting(text)) return { ok: false, breach: "shouting" };
+/** Words that only make the next one louder. */
+const LOUDER = list(
+  "جدا اوي قوي خالص كده بجد فعلا حقا so very really too such a an is are just totally absolutely fucking كمان برضه",
+);
+/** "ده" and "دي" point at things as often as at people: "دي كلاب الحراسة". */
+const POINTING = list("ده دي دا دول هو هي هما da di dah");
 
-  if (!how.contact) {
-    const plain = swap(text, ARABIC_DIGITS);
-    for (const [pattern, kind] of CONTACT) {
-      const hit = pattern.exec(plain);
-      if (hit) return { ok: false, breach: "contact", found: kind };
+const has = (word: Word, set: Set<string>) => word.forms.some((form) => set.has(form));
+/** The word itself, without what may cling to it: "بكلب" is somebody with a dog. */
+const says = (word: Word, set: Set<string>) => set.has(word.forms[0] as string);
+
+function thrown(words: Word[], text: string): Verdict {
+  for (const [i, word] of words.entries()) {
+    for (const [breach, set] of THROWN) {
+      if (!has(word, set)) continue;
+      const before = words.slice(Math.max(0, i - 5), i);
+      const near = before.findLast((w) => !says(w, LOUDER));
+      const next = words[i + 1];
+      // The whole of what was said is the insult: "حمار", "stupid!!", "غبي جدا".
+      const alone = breach === "insult" && i === 0 && words.slice(1).every((w) => says(w, LOUDER));
+      const aimed = before.filter((w) => says(w, AT));
+      const thing = next !== undefined && /^ال/.test(next.typed) && aimed.every((w) => says(w, POINTING));
+      const at = (aimed.length > 0 && !thing) || (/@\[/.test(text) && i === 0);
+      if (!alone && !at) continue;
+      // Called by it outright, and nothing else in the sentence can soften that.
+      const called = near !== undefined && ["يا", "ya", "يابن"].includes(near.forms[0] as string);
+      if (!called && before.some((w) => says(w, SPARED) || says(w, HAS))) continue;
+      // Being tall, fat, black or of a faith is said of people without contempt. Called by it, it is contempt.
+      if (breach !== "insult" && !called && !(near && list("انت انتي انتو you ur youre enta enty").has(near.forms[0] as string)))
+        continue;
+      return { ok: false, breach, found: word.typed };
     }
   }
-
-  const arabic = sweep(arabicOf(text));
-  if (!arabic.ok) return arabic;
-  const latin = sweep(latinOf(text));
-  if (!latin.ok) return latin;
-  return masked(text);
+  return FINE;
 }
 
-/** True when the writing may be kept as it stands. */
+/** Words with a mark in place of a letter: f*ck, sh#t, b**ch. Compared by the letters that are left. */
+const MASKED: readonly [RegExp, Breach][] = [
+  [
+    /(?:^|[^a-z])(?:f[*#%&@]+c?k|f[*#%&@]{2,}|sh[*#%&]+t|b[*#%&]+t?ch|a[*#%&]+hole|c[*#%&]+nt|d[*#%&]+ck|n[*#%&]+gg?[ae]r?)(?:$|[^a-z])/,
+    "insult",
+  ],
+  [/(?:^|[^a-z])(?:p[*#%&]+rn|n[*#%&]+des?|s[*#%&]+x(?:y|ting)?)(?:$|[^a-z])/, "sexual"],
+  [/(?:^|\s)(?:ك[*#%&]+س?م?ك|ش[*#%&]+موط[هة]?|خ[*#%&]+ل|ع[*#%&]+ص|م[*#%&]+ناك[هة]?)(?:$|\s)/, "insult"],
+];
+
+/** Read a piece of writing and say whether it may be sent. */
+export function look(written: string, how: Manners = {}): Verdict {
+  const whole = written.trim();
+  if (!whole) return FINE;
+
+  const rude = RUDE_EMOJI.exec(whole);
+  if (rude) return { ok: false, breach: "emoji", found: rude[0] };
+  const faces = whole.match(EMOJI)?.length ?? 0;
+  if (faces > (how.long ? MANY_EMOJI : 4)) return { ok: false, breach: "emoji", found: String(faces) };
+
+  const text = swap(
+    whole.replace(MENTION, " @[ ").replace(ADDRESS, " ").replace(UNSEEN, "").normalize("NFKC").replace(DIACRITICS, ""),
+    DIGITS,
+  );
+  const letters = text.replace(/[^\p{L}!?؟]+/gu, "");
+  if (SHOUT.test(text) || SHOUT.test(letters)) return { ok: false, breach: "shouting" };
+  if (!how.contact) {
+    for (const [pattern, kind] of CONTACT) if (pattern.test(text)) return { ok: false, breach: "contact", found: kind };
+  }
+
+  const read = swap(text, LOOKALIKES);
+  const words = wordsOf(read);
+  for (const word of words)
+    for (const [breach, set] of ALWAYS) if (has(word, set)) return { ok: false, breach, found: word.typed };
+  const plain = plainOf(read);
+  for (const [breach, pattern] of TOGETHER) {
+    const hit = pattern.exec(plain);
+    if (hit) return { ok: false, breach, found: hit[0].trim() };
+  }
+  const low = read.toLowerCase();
+  for (const [pattern, breach] of MASKED) {
+    const hit = pattern.exec(low);
+    if (hit) return { ok: false, breach, found: hit[0].trim() };
+  }
+  return thrown(words, text);
+}
+
+/** True when it may be sent as it stands. */
 export const polite = (written: string, how?: Manners): boolean => look(written, how).ok;
