@@ -75,6 +75,14 @@ create table people (
   cover       uuid,
   language    text not null default 'ar' check (language in ('ar', 'en')),
   quiet       text[] not null default '{}',  -- kinds of notice the person has turned off
+  private     boolean not null default false,  -- what they post is for those they let follow them
+  -- Who may begin a conversation with them, comment on what they post, and mention them:
+  -- everyone, those they follow, or nobody.
+  may_message text not null default 'everyone' check (may_message in ('everyone', 'followed', 'nobody')),
+  may_remark  text not null default 'everyone' check (may_remark in ('everyone', 'followed', 'nobody')),
+  may_mention text not null default 'everyone' check (may_mention in ('everyone', 'followed', 'nobody')),
+  receipts    boolean not null default true,  -- whether others are told when they have read a message
+  unwelcome   text[] not null default '{}' check (cardinality(unwelcome) <= 60),  -- words they want in no comment of theirs
   moderator   boolean not null default false,
   admin       boolean not null default false,
   state       text not null default 'new' check (state in ('new', 'active', 'suspended', 'left')),
@@ -116,6 +124,33 @@ create table follows (
 );
 create index follows_followed on follows (followed);
 
+-- A private account is followed by asking. The answer is its owner's.
+create table follow_asks (
+  asker       uuid not null references people on delete cascade,
+  asked       uuid not null references people on delete cascade,
+  at          timestamptz not null default now(),
+  primary key (asker, asked),
+  check (asker <> asked)
+);
+create index follow_asks_asked on follow_asks (asked, at desc);
+
+-- Whose posts and stories one has had enough of for now. They are not told.
+create table mutes (
+  person      uuid not null references people on delete cascade default app.me(),
+  muted       uuid not null references people on delete cascade,
+  primary key (person, muted),
+  check (person <> muted)
+);
+
+-- The few that a story may be kept to. Nobody is told that they are on the list, or off it.
+create table close_friends (
+  person      uuid not null references people on delete cascade default app.me(),
+  friend      uuid not null references people on delete cascade,
+  primary key (person, friend),
+  check (person <> friend)
+);
+create index close_friends_friend on close_friends (friend);
+
 create table blocks (
   blocker     uuid not null references people on delete cascade,
   blocked     uuid not null references people on delete cascade,
@@ -139,6 +174,31 @@ create function app.seen(who uuid) returns boolean
   select who = app.me() or (
     exists (select from people where id = who and state = 'active') and not app.apart(who)
   )
+$$;
+
+create function app.follows_them(who uuid) returns boolean
+  language sql stable security definer set search_path = public, pg_temp as
+  $$ select exists (select from follows where follower = app.me() and followed = who) $$;
+
+-- Whether what a person posts for everyone is for the one asking too.
+create function app.open_to_me(who uuid) returns boolean
+  language sql stable security definer set search_path = public, pg_temp as $$
+  select who = app.me() or app.follows_them(who) or exists (select from people where id = who and not private)
+$$;
+
+create function app.is_close(owner uuid) returns boolean
+  language sql stable security definer set search_path = public, pg_temp as
+  $$ select exists (select from close_friends where person = owner and friend = app.me()) $$;
+
+-- Whether a person lets the one asking message them, comment on them or mention them.
+create function app.lets_me(who uuid, what text) returns boolean
+  language sql stable security definer set search_path = public, pg_temp as $$
+  select who = app.me() or coalesce((
+    select case (case what when 'message' then p.may_message when 'remark' then p.may_remark else p.may_mention end)
+      when 'everyone' then true
+      when 'followed' then exists (select from follows f where f.follower = p.id and f.followed = app.me())
+      else false end
+    from people p where p.id = who), false)
 $$;
 
 create function app.active() returns boolean
@@ -177,14 +237,18 @@ alter table sessions enable row level security;
 alter table arrivals enable row level security;
 alter table follows enable row level security;
 alter table blocks enable row level security;
+alter table follow_asks enable row level security;
+alter table mutes enable row level security;
+alter table close_friends enable row level security;
 alter table projects enable row level security;
 alter table thanks enable row level security;
 
 -- An address, a directory id and the reasons behind a state are nobody else's business: the role
 -- cannot read those columns at all, nor change what a person is.
 grant select (id, name, listed_as, role, school, program, class_of, headline, about, skills, links, photo, cover,
-              language, quiet, moderator, admin, state, joined_at, seen_at) on people to sutna_app;
-grant update (name, school, program, class_of, headline, about, skills, links, photo, cover, language, quiet)
+              language, private, may_message, moderator, admin, state, joined_at) on people to sutna_app;
+grant update (name, school, program, class_of, headline, about, skills, links, photo, cover, language, quiet,
+              private, may_message, may_remark, may_mention, receipts, unwelcome)
   on people to sutna_app;
 create policy see on people for select to sutna_app
   using (id = app.me() or (state = 'active' and not app.apart(id)));
@@ -196,8 +260,41 @@ create policy own on sessions for all to sutna_app using (person = app.me());
 grant select, insert, delete on follows to sutna_app;
 create policy see on follows for select to sutna_app using (true);
 create policy follow on follows for insert to sutna_app
-  with check (follower = app.me() and app.active() and app.seen(followed));
-create policy unfollow on follows for delete to sutna_app using (follower = app.me());
+  with check (follower = app.me() and app.active() and app.seen(followed) and app.open_to_me(followed));
+-- One stops following, or shows a follower out.
+create policy unfollow on follows for delete to sutna_app using (app.me() in (follower, followed));
+
+grant select, delete on follow_asks to sutna_app;
+grant insert (asker, asked) on follow_asks to sutna_app;
+create policy see on follow_asks for select to sutna_app using (app.me() in (asker, asked));
+create policy ask on follow_asks for insert to sutna_app
+  with check (asker = app.me() and app.active() and app.seen(asked) and not app.open_to_me(asked));
+create policy answer on follow_asks for delete to sutna_app using (app.me() in (asker, asked));
+
+-- Yes: the asker follows. No: the question goes away, and nobody is told.
+create function app.answer_follow(who uuid, yes boolean) returns void
+  language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  delete from follow_asks where asker = who and asked = app.me();
+  if not found then raise exception 'nobody asked' using errcode = 'P0002'; end if;
+  if yes then insert into follows (follower, followed) values (who, app.me()) on conflict do nothing; end if;
+end $$;
+
+-- An account that opens its doors lets in all who were waiting at them.
+create function app.open_doors() returns trigger language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  with waiting as (delete from follow_asks where asked = new.id returning asker)
+    insert into follows (follower, followed) select asker, new.id from waiting on conflict do nothing;
+  return null;
+end $$;
+create trigger open_doors after update of private on people for each row
+  when (old.private and not new.private) execute function app.open_doors();
+
+grant select, insert (muted), delete on mutes to sutna_app;
+create policy own on mutes for all to sutna_app using (person = app.me()) with check (person = app.me());
+grant select, insert (friend), delete on close_friends to sutna_app;
+create policy own on close_friends for all to sutna_app
+  using (person = app.me()) with check (person = app.me() and app.seen(friend));
 
 grant select, insert, delete on blocks to sutna_app;
 create policy own on blocks for all to sutna_app using (blocker = app.me()) with check (blocker = app.me());
@@ -217,6 +314,8 @@ create policy take_back on thanks for delete to sutna_app using (app.me() in (gi
 create function app.part() returns trigger language plpgsql security definer set search_path = public, pg_temp as $$
 begin
   delete from follows where (follower, followed) in ((new.blocker, new.blocked), (new.blocked, new.blocker));
+  delete from follow_asks where (asker, asked) in ((new.blocker, new.blocked), (new.blocked, new.blocker));
+  delete from close_friends where (person, friend) in ((new.blocker, new.blocked), (new.blocked, new.blocker));
   return new;
 end $$;
 create trigger part after insert on blocks for each row execute function app.part();
