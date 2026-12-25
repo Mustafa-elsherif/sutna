@@ -12,7 +12,7 @@ import { Icon } from "../ui/icon.tsx";
 import { Sheet, useClose } from "../ui/sheet.tsx";
 import { Words } from "../ui/words.tsx";
 import { Writer, type Writing } from "../ui/writer.tsx";
-import { firstName } from "./composer.tsx";
+import { firstName } from "../lib/names.ts";
 import { ReportSheet } from "./report.tsx";
 
 export function Remarks({ post }: { post: Post }) {

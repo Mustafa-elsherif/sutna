@@ -7,11 +7,10 @@ import { MeContext, useMe, watches } from "./lib/me.tsx";
 import { useOpening } from "./lib/opening.ts";
 import { memory, number, say } from "./lib/say.ts";
 import { Refused } from "./lib/transport.ts";
-import { Composer } from "./parts/composer.tsx";
+import { Composer, parts } from "./parts/later.tsx";
 import { MayKnow } from "./parts/person.tsx";
-import { DaySide, Events } from "./pages/events.tsx";
+import { DaySide } from "./parts/day.tsx";
 import { Home, Posts } from "./pages/home.tsx";
-import { PostPage } from "./pages/post.tsx";
 import { LivelyTags } from "./parts/tags.tsx";
 import { Welcome } from "./pages/welcome.tsx";
 import { Avatar } from "./ui/avatar.tsx";
@@ -24,9 +23,11 @@ import { Top } from "./ui/top.tsx";
 // The home page comes at once. The others come when they are first wanted, or a moment after the
 // home page has been drawn.
 const pages = {
+  post: () => import("./pages/post.tsx"),
   rooms: () => import("./pages/rooms.tsx"),
   room: () => import("./pages/room.tsx"),
   event: () => import("./pages/event.tsx"),
+  events: () => import("./pages/events.tsx"),
   memories: () => import("./pages/memories.tsx"),
   messages: () => import("./pages/messages.tsx"),
   notices: () => import("./pages/notices.tsx"),
@@ -39,9 +40,11 @@ const pages = {
   about: () => import("./pages/about.tsx"),
   settle: () => import("./pages/settle.tsx"),
 };
+const PostPage = lazy(() => pages.post().then((m) => ({ default: m.PostPage })));
 const Rooms = lazy(() => pages.rooms().then((m) => ({ default: m.Rooms })));
 const RoomPage = lazy(() => pages.room().then((m) => ({ default: m.RoomPage })));
 const EventPage = lazy(() => pages.event().then((m) => ({ default: m.EventPage })));
+const Events = lazy(() => pages.events().then((m) => ({ default: m.Events })));
 const Memories = lazy(() => pages.memories().then((m) => ({ default: m.Memories })));
 const Messages = lazy(() => pages.messages().then((m) => ({ default: m.Messages })));
 const Notices = lazy(() => pages.notices().then((m) => ({ default: m.Notices })));
@@ -171,8 +174,14 @@ function Shell() {
     // What comes next is fetched while nothing else is happening.
     const later = setTimeout(() => {
       for (const page of [
+        parts.composer,
+        parts.story,
+        pages.post,
+        parts.send,
+        parts.report,
         pages.explore,
         pages.rooms,
+        pages.events,
         pages.memories,
         pages.notices,
         pages.messages,

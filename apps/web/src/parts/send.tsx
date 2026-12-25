@@ -8,7 +8,7 @@ import { Held, useHeld } from "../ui/held.tsx";
 import { Icon } from "../ui/icon.tsx";
 import { Sheet, useClose } from "../ui/sheet.tsx";
 import { toast } from "../ui/toast.tsx";
-import { firstName } from "./composer.tsx";
+import { firstName } from "../lib/names.ts";
 
 /** Pass a post on, in a message. Whoever may not open the post is shown only that something was sent. */
 export function SendSheet({ post, onClose }: { post: Post; onClose: () => void }) {

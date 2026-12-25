@@ -9,7 +9,7 @@ import { listed, number, say } from "../lib/say.ts";
 import { ago, clock, daysAway, fullDate } from "../lib/time.ts";
 import { PeoplePicker } from "../parts/person.tsx";
 import { ReportSheet } from "../parts/report.tsx";
-import { firstName } from "../parts/composer.tsx";
+import { firstName } from "../lib/names.ts";
 import { Viewer } from "../parts/viewer.tsx";
 import { Avatar, Faces } from "../ui/avatar.tsx";
 import { Empty, More, Spin, Trouble } from "../ui/bits.tsx";

@@ -13,9 +13,7 @@ import { Sheet, useClose } from "../ui/sheet.tsx";
 import { toast } from "../ui/toast.tsx";
 import { Words } from "../ui/words.tsx";
 import { Cheer, CheerMark } from "./cheer.tsx";
-import { Composer } from "./composer.tsx";
-import { ReportSheet } from "./report.tsx";
-import { SendSheet } from "./send.tsx";
+import { Composer, ReportSheet, SendSheet } from "./later.tsx";
 import { Gallery } from "./viewer.tsx";
 
 export const KINDS: Record<PostKind, { icon: IconName; ar: string; en: string; tint: string }> = {

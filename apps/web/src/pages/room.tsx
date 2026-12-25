@@ -5,7 +5,7 @@ import { ask, stale, useAsk, useDo } from "../lib/api.ts";
 import { useMe } from "../lib/me.tsx";
 import { many, MEMBERS, say } from "../lib/say.ts";
 import { share } from "../lib/share.ts";
-import { WriteBar } from "../parts/composer.tsx";
+import { WriteBar } from "../parts/write-bar.tsx";
 import { EventCard } from "../parts/event.tsx";
 import { PeoplePicker, PersonRow } from "../parts/person.tsx";
 import { ReportSheet } from "../parts/report.tsx";

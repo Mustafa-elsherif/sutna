@@ -2,7 +2,7 @@ import type { Card, Me, Room } from "@sutna/core/types";
 import { useState } from "react";
 import { ask, stale, useAsk, useDo } from "../lib/api.ts";
 import { say } from "../lib/say.ts";
-import { firstName } from "../parts/composer.tsx";
+import { firstName } from "../lib/names.ts";
 import { Follow, PersonRow } from "../parts/person.tsx";
 import { RoomRow } from "../parts/room.tsx";
 import { Avatar } from "../ui/avatar.tsx";

@@ -2,12 +2,12 @@ import type { Post } from "@sutna/core/types";
 import { Fragment, type ReactNode, useState } from "react";
 import { usePages } from "../lib/api.ts";
 import { say } from "../lib/say.ts";
-import { WriteBar } from "../parts/composer.tsx";
+import { WriteBar } from "../parts/write-bar.tsx";
 import { MayKnow } from "../parts/person.tsx";
 import { PostCard } from "../parts/post.tsx";
-import { StoryRow } from "../parts/story.tsx";
+import { StoryRow } from "../parts/story-row.tsx";
 import { Bones, Empty, More, Shape, Trouble } from "../ui/bits.tsx";
-import { DayCard } from "./events.tsx";
+import { DayCard } from "../parts/day.tsx";
 
 /** Posts in the order they were written, a page at a time, to an end that says it is the end. */
 export function Posts({
