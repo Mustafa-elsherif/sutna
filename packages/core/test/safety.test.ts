@@ -22,32 +22,20 @@ test("a report keeps what was said, is judged once for all who made it, and tell
   expect(await omar.sql((sql) => sql`select * from reports`)).toEqual([]);
   const { reports } = await nour.get("/desk");
   expect(reports).toMatchObject([
-    { kind: "post", copy: "كلام جارح", count: 2, reason: "harassment", words: "عن زميلتي", hidden: false },
+    {
+      kind: "post",
+      copy: "كلام جارح",
+      count: 2,
+      reason: "harassment",
+      words: "عن زميلتي",
+      about: { name: "Omar", email: "p2@sut.edu.eg" },
+    },
   ]);
   await nour.put(`/desk/reports/${reports[0].id}`, { remove: true, why: "إهانة لشخص" });
   expect((await omar.try("GET", `/posts/${p.id}`)).status).toBe(404);
   expect((await omar.get("/notices")).items[0]).toMatchObject({ kind: "removed", words: "كلام جارح", actor: null });
   expect((await nour.get("/desk")).reports).toEqual([]);
   expect((await mona.try("PUT", `/desk/reports/${reports[0].id}`, { remove: false, why: "رأيي أنا" })).status).toBe(403);
-});
-
-test("the name behind a question is opened by two moderators and never by one", async () => {
-  const q = await omar.post("/posts", { kind: "question", hidden: true, words: "سؤال فيه تهديد" });
-  await mona.post("/reports", { kind: "post", target: q.id, reason: "violence" });
-  expect((await nour.get("/desk")).reports[0]).toMatchObject({ hidden: true, opening: null });
-  expect((await nour.try("PUT", `/desk/openings/${q.id}`)).status).toBe(404);
-  expect((await mona.try("POST", "/desk/openings", { item: q.id, why: "فضول مش أكتر" })).status).toBe(403);
-  await nour.post("/desk/openings", { item: q.id, why: "تهديد صريح لزميل" });
-  expect((await nour.try("PUT", `/desk/openings/${q.id}`)).status).toBe(403);
-  expect(await adam.put(`/desk/openings/${q.id}`)).toMatchObject({ card: { name: "Omar" } });
-  // Once two have agreed, the one who asked may read it as well, and that too is written down.
-  expect(await nour.put(`/desk/openings/${q.id}`)).toMatchObject({ card: { name: "Omar" } });
-  const { lines } = await nour.get("/desk/book");
-  expect(lines.slice(0, 3).map((l: { action: string; actor: { name: string } }) => [l.action, l.actor.name])).toEqual([
-    ["read a hidden name", "Nour"],
-    ["agreed to open", "Adam"],
-    ["asked to open", "Nour"],
-  ]);
 });
 
 test("the book shows when a line of it was changed or taken out", async () => {
@@ -58,10 +46,10 @@ test("the book shows when a line of it was changed or taken out", async () => {
   await expect(nour.sql((sql) => sql`delete from book`)).rejects.toMatchObject({ code: "42501" });
   await expect(nour.sql((sql) => sql`select app.write_down('x', null, '')`)).rejects.toMatchObject({ code: "42501" });
   // Even someone with the keys to the database cannot do it unseen.
-  await w.owner((sql) => sql`update book set words = 'nothing happened' where n = 2`);
+  await w.owner((sql) => sql`update book set words = 'nothing happened' where n = 1`);
+  expect((await nour.get("/desk/book")).broken).toBe(1);
+  await w.owner((sql) => sql`delete from book where n = 1`);
   expect((await nour.get("/desk/book")).broken).toBe(2);
-  await w.owner((sql) => sql`delete from book where n = 2`);
-  expect((await nour.get("/desk/book")).broken).toBe(3);
 });
 
 test("a suspended person is out at once, and may be let back", async () => {

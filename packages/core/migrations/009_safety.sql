@@ -4,7 +4,7 @@
 create table reports (
   id          uuid primary key default uuidv7(),
   reporter    uuid references people on delete set null default app.me(),
-  kind        text not null check (kind in ('post', 'remark', 'person', 'message', 'event', 'ride', 'room', 'moment', 'letter')),
+  kind        text not null check (kind in ('post', 'remark', 'person', 'story', 'message', 'event', 'room', 'moment')),
   target      uuid not null,
   reason      text not null check (reason in ('harassment', 'hate', 'sexual', 'violence', 'self-harm', 'privacy', 'spam', 'false', 'other')),
   words       text not null default '' check (char_length(words) <= 1000),
@@ -28,26 +28,24 @@ create table book (
   hash        bytea not null
 );
 
-create table openings (
-  item        uuid primary key,
-  asked_by    uuid not null references people,
-  reason      text not null check (char_length(reason) between 10 and 1000),
-  agreed_by   uuid references people,
-  check (agreed_by <> asked_by)
+-- How many times something of a person's was refused before it was sent, by day. What it said is not
+-- kept anywhere: the number alone tells a moderator that somebody keeps trying.
+create table refusals (
+  person      uuid not null references people on delete cascade,
+  day         date not null default current_date,
+  many        int not null default 1,
+  primary key (person, day)
 );
 
 alter table reports enable row level security;
 alter table book enable row level security;
-alter table openings enable row level security;
+alter table refusals enable row level security;
 
 grant select, insert (kind, target, reason, words) on reports to sutna_app;
 create policy see on reports for select to sutna_app using (reporter = app.me() or app.is_moderator());
 create policy report on reports for insert to sutna_app with check (reporter = app.me());
 grant select on book to sutna_app;
 create policy read on book for select to sutna_app using (app.is_moderator());
-grant select on openings to sutna_app;
-create policy read on openings for select to sutna_app using (app.is_moderator());
-
 create function app.line_hash(before bytea, at timestamptz, actor uuid, action text, target uuid, words text) returns bytea
   language sql immutable as $$
   select sha256(before || convert_to(
@@ -87,10 +85,9 @@ begin
     when 'message' then (select words from messages where id = new.target)
     when 'person' then (select name || E'\n' || headline || E'\n' || about from people where id = new.target)
     when 'event' then (select title || E'\n' || about from events where id = new.target)
-    when 'ride' then (select area || E'\n' || words from rides where id = new.target)
     when 'room' then (select name || E'\n' || about from rooms where id = new.target)
     when 'moment' then (select 'picture ' || picture || E'\n' || words from moments where id = new.target)
-    when 'letter' then (select title from letters where id = new.target)
+    when 'story' then (select 'picture ' || coalesce(picture::text, '') || E'\n' || words from stories where id = new.target)
   end, '');
   if new.copy = '' and new.kind not in ('post', 'message') then
     raise exception 'nothing there' using errcode = 'P0002';
@@ -110,13 +107,13 @@ begin
   if r is null then raise exception 'no such report' using errcode = 'P0002'; end if;
   if remove then
     writer := case r.kind
-      when 'post' then app.writer_of(r.target)
-      when 'remark' then app.writer_of(r.target)
+      when 'post' then (select author from posts where id = r.target)
+      when 'remark' then (select author from remarks where id = r.target)
       when 'event' then (select host from events where id = r.target)
-      when 'ride' then (select driver from rides where id = r.target)
       when 'room' then (select founder from rooms where id = r.target)
       when 'moment' then (select adder from moments where id = r.target)
-      when 'letter' then (select author from letters where id = r.target)
+      when 'story' then (select author from stories where id = r.target)
+      when 'message' then (select author from messages where id = r.target)
     end;
     if writer is not null then
       insert into notices (person, kind, words) values (writer, 'removed', left(r.copy, 100));
@@ -126,10 +123,9 @@ begin
       when 'remark' then update remarks set removed_at = now() where id = r.target;
       when 'message' then delete from messages where id = r.target;
       when 'event' then update events set removed_at = now() where id = r.target;
-      when 'ride' then update rides set off_at = now() where id = r.target;
       when 'room' then update rooms set closed_at = now() where id = r.target;
       when 'moment' then update moments set removed_at = now() where id = r.target;
-      when 'letter' then update letters set removed_at = now() where id = r.target;
+      when 'story' then update stories set removed_at = now() where id = r.target;
       when 'person' then
         if (select moderator or admin from people where id = r.target) then raise exception 'ask an administrator' using errcode = '42501'; end if;
         update people set state = 'suspended' where id = r.target;
@@ -147,34 +143,6 @@ begin
   if not app.is_moderator() then raise exception 'no' using errcode = '42501'; end if;
   update people set state = 'active' where id = who and state = 'suspended';
   perform app.write_down('let back', who, why);
-end $$;
-
--- The name behind a hidden question is opened only by two moderators, one asking and another
--- agreeing, and both are written down.
-create function app.ask_opening(what uuid, why text) returns void
-  language plpgsql security definer set search_path = public, pg_temp as $$
-begin
-  if not app.is_moderator() then raise exception 'no' using errcode = '42501'; end if;
-  if not exists (select from hidden_authors where item = what) then raise exception 'nothing hidden' using errcode = 'P0002'; end if;
-  insert into openings (item, asked_by, reason) values (what, app.me(), why);
-  perform app.write_down('asked to open', what, why);
-end $$;
-
-create function app.open_hidden(what uuid) returns uuid
-  language plpgsql security definer set search_path = public, pg_temp as $$
-declare o openings;
-begin
-  if not app.is_moderator() then raise exception 'no' using errcode = '42501'; end if;
-  select * into o from openings where item = what for update;
-  if o is null then raise exception 'nobody asked' using errcode = 'P0002'; end if;
-  if o.agreed_by is null then
-    if o.asked_by = app.me() then raise exception 'another moderator has to agree' using errcode = '42501'; end if;
-    update openings set agreed_by = app.me() where item = what;
-    perform app.write_down('agreed to open', what, '');
-  else
-    perform app.write_down('read a hidden name', what, '');
-  end if;
-  return (select person from hidden_authors where item = what);
 end $$;
 
 create function app.make_moderator(who uuid, yes boolean) returns void
@@ -199,8 +167,8 @@ create function app.sweep() returns void language sql security definer set searc
   delete from arrivals where ends_at < now();
   delete from posts where removed_at < now() - interval '90 days';
   delete from remarks where removed_at < now() - interval '90 days';
-  delete from rides where leaves_at < now() - interval '30 days';
-  delete from hours where ends_at < now() - interval '30 days';
+  delete from stories where (ends_at < now() - interval '30 days' and not app.is_kept(id)) or removed_at < now() - interval '90 days';
+  delete from refusals where day < current_date - 90;
   delete from notices where uuid_extract_timestamp(id) < now() - interval '120 days';
   delete from reports where state <> 'open' and judged_at < now() - interval '1 year';
 $$;

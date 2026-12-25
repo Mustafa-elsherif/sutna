@@ -1,7 +1,7 @@
 import type { Hono } from "hono";
 import { z } from "zod";
-import { type Act, byId, type Doing, type Env, id, nothingMore, one, Refusal, said, text } from "../kit.ts";
-import type { Card, Report, Watched } from "../types.ts";
+import { type Act, type Doing, type Env, id, nothingMore, one, Refusal, said, text } from "../kit.ts";
+import type { Report, Watched } from "../types.ts";
 
 const Role = z.enum(["student", "assistant", "professor", "staff", "graduate"]);
 
@@ -17,7 +17,7 @@ export function desk(app: Hono<Env>, doing: Doing): void {
     doing(
       "report",
       z.object({
-        kind: z.enum(["post", "remark", "person", "message", "event", "ride", "room", "moment", "letter"]),
+        kind: z.enum(["post", "remark", "person", "story", "message", "event", "room", "moment"]),
         target: id,
         reason: z.enum(["harassment", "hate", "sexual", "violence", "self-harm", "privacy", "spam", "false", "other"]),
         words: said(0, 1000, { long: true, contact: true }).default(""),
@@ -45,13 +45,13 @@ export function desk(app: Hono<Env>, doing: Doing): void {
     doing("read", nothingMore, async (a) => {
       moderating(a);
       const { sql } = a;
+      await sql`select app.looked_up()`;
       const reports = await sql<Report>`
         select r.target, (array_agg(r.id order by r.id))[1] as id, uuid_extract_timestamp((array_agg(r.id order by r.id))[1]) as at, r.kind,
                (array_agg(r.reason order by r.id))[1] as reason, string_agg(nullif(r.words, ''), E'\n') as words, max(r.copy) as copy, count(*)::int as count,
-               coalesce((select p.hidden from posts p where p.id = r.target), (select m.hidden from remarks m where m.id = r.target), false) as hidden,
-               coalesce((select p.held_at from posts p where p.id = r.target), (select m.held_at from remarks m where m.id = r.target)) is not null as held,
-               (select jsonb_build_object('asked_by', app.card(o.asked_by), 'reason', o.reason, 'opened', o.agreed_by is not null, 'by_me', o.asked_by = app.me())
-                from openings o where o.item = r.target) as opening
+               coalesce((select p.held_at from posts p where p.id = r.target), (select m.held_at from remarks m where m.id = r.target),
+                        (select s.held_at from stories s where s.id = r.target)) is not null as held,
+               app.accused(r.kind, r.target) as about
         from reports r where r.state = 'open' group by r.target, r.kind order by count(*) desc, 3 limit 200`;
       const { numbers } = one(await sql<{ numbers: unknown }>`select app.numbers() as numbers`);
       return { reports, numbers };
@@ -76,25 +76,11 @@ export function desk(app: Hono<Env>, doing: Doing): void {
       await sql`select app.judge(${input.id}, ${input.remove}, ${input.why})`;
     }),
   );
-  app.post(
-    "/desk/openings",
-    doing(
-      "write",
-      z.object({ item: id, why: text(10, 1000) }),
-      async ({ sql, input }) => void (await sql`select app.ask_opening(${input.item}, ${input.why})`),
-    ),
-  );
-  app.put(
-    "/desk/openings/:id",
-    doing("write", byId, async ({ sql, input }) => {
-      const { who } = one(await sql<{ who: string | null }>`select app.open_hidden(${input.id}) as who`);
-      return one(await sql<{ card: Card | null }>`select app.card(${who}::uuid) as card`);
-    }),
-  );
   app.get(
     "/desk/people",
     doing("read", z.object({ q: text(0, 80).default(""), only: z.string().max(20).default("all") }), async (a) => {
       moderating(a);
+      await a.sql`select app.looked_up()`;
       return a.sql<Watched>`select * from app.members_list(${a.input.q}, ${a.input.only})`;
     }),
   );
