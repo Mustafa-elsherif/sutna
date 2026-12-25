@@ -9,15 +9,18 @@
     scale: -1 1;
   }
 
+  .emblem {
+    flex: none;
+  }
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 7px;
-    min-height: 42px;
-    padding: 6px 18px;
-    border-radius: 21px;
-    font-weight: 700;
+    min-height: 38px;
+    padding: 6px 16px;
+    border-radius: 10px;
+    font-weight: 600;
     line-height: 1.2;
     background: var(--sunk);
     color: var(--ink);
@@ -51,10 +54,10 @@
     color: var(--coral-ink);
   }
   .btn.little {
-    min-height: 34px;
-    padding: 4px 14px;
-    border-radius: 17px;
-    font-size: 16px;
+    min-height: 32px;
+    padding: 4px 13px;
+    border-radius: 8px;
+    font-size: 14px;
   }
   .btn.wide {
     width: 100%;
@@ -94,8 +97,8 @@
     border-radius: 10px;
     background: var(--coral);
     color: #fff;
-    font-size: 13px;
-    font-weight: 700;
+    font-size: 11.5px;
+    font-weight: 600;
     line-height: 19px;
     text-align: center;
     box-shadow: 0 0 0 2px var(--surface);
@@ -114,7 +117,7 @@
     border-radius: 50%;
     background: var(--tint, var(--purple));
     color: #fff;
-    font-weight: 900;
+    font-weight: 700;
     font-size: calc(var(--size, 42px) * 0.46);
     line-height: 1;
     user-select: none;
@@ -192,7 +195,7 @@
     border-radius: 14px;
     background: var(--sunk);
     color: var(--ink);
-    font-size: 15px;
+    font-size: 13px;
     line-height: 1.3;
     white-space: nowrap;
   }
@@ -217,7 +220,7 @@
     min-height: 34px;
     border-radius: 17px;
     padding: 3px 14px;
-    font-size: 16px;
+    font-size: 14px;
   }
   button.chip[aria-pressed="true"],
   button.chip[aria-checked="true"] {
@@ -240,7 +243,7 @@
   .tabs > * {
     flex: none;
     padding: 11px 13px 10px;
-    font-weight: 700;
+    font-weight: 600;
     color: var(--dim);
     position: relative;
     white-space: nowrap;
@@ -266,12 +269,12 @@
   }
   .field > span:first-child,
   .field > legend {
-    font-weight: 700;
-    font-size: 16px;
+    font-weight: 600;
+    font-size: 14px;
   }
   .field > small {
     color: var(--dim);
-    font-size: 14.5px;
+    font-size: 12.5px;
     line-height: 1.4;
   }
   .input {
@@ -279,9 +282,9 @@
     min-height: 46px;
     padding: 9px 14px;
     border: 1.5px solid var(--line);
-    border-radius: 13px;
+    border-radius: 10px;
     background: var(--surface);
-    font-size: 17px;
+    font-size: 16px;
     line-height: 1.45;
     transition: border-color 0.15s;
   }
@@ -417,8 +420,8 @@
     gap: 8px;
     padding: 10px 10px 8px 18px;
     padding-inline: 18px 10px;
-    font-weight: 900;
-    font-size: 20px;
+    font-weight: 700;
+    font-size: 17px;
     flex: none;
   }
   .sheet-body {
@@ -489,7 +492,7 @@
   .acts small {
     display: block;
     color: var(--dim);
-    font-size: 14.5px;
+    font-size: 12.5px;
     line-height: 1.35;
   }
   @media (hover: hover) {
@@ -517,11 +520,11 @@
     color: #fff;
     box-shadow: var(--float);
     animation: rise 0.3s var(--ease);
-    font-size: 16px;
+    font-size: 14px;
     line-height: 1.4;
   }
   .toast button {
-    font-weight: 700;
+    font-weight: 600;
     color: #ffb7a5;
     flex: none;
   }
@@ -546,7 +549,7 @@
   }
   .empty strong {
     color: var(--ink);
-    font-size: 19px;
+    font-size: 16.5px;
   }
   .empty p {
     max-width: 34ch;

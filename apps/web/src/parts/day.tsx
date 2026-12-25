@@ -1,12 +1,14 @@
 import type { Day, Hours } from "@sutna/core/types";
+import type { ReactNode } from "react";
 import { Link } from "wouter";
 import { useAsk } from "../lib/api.ts";
 import { say } from "../lib/say.ts";
-import { coming, dayNumber, monthOnly, weekday } from "../lib/time.ts";
+import { clock, dayNumber, monthOnly, weekday } from "../lib/time.ts";
+import { Avatar } from "../ui/avatar.tsx";
 import { Shape } from "../ui/bits.tsx";
 import { Icon } from "../ui/icon.tsx";
 import { Photo } from "../ui/picture.tsx";
-import { EventCard, EventTile } from "./event.tsx";
+import { EventCard } from "./event.tsx";
 
 const yearsAgo = (day: string): string => {
   const years = new Date().getFullYear() - Number(day.slice(0, 4));
@@ -23,71 +25,83 @@ export function DayStrip() {
   const rides = data ? data.rides.to + data.rides.from : 0;
   return (
     <section className="strip" aria-label={say("اليوم في الجامعة", "Today on campus")}>
-      <Link href="/campus" className="tile today">
-        <span className="shapes" aria-hidden>
-          <Shape of="s" tint="#e98a70" />
-          <Shape of="u" tint="#ffffff" />
-          <Shape of="t" tint="#62bccb" />
+      <Ring to="/campus" title={say("اليوم", "Today")} note={monthOnly(new Date())} quiet>
+        <span className="ring-day">
+          <small>{weekday(new Date()).slice(0, say("ar", "en") === "en" ? 3 : undefined)}</small>
+          {dayNumber(new Date())}
         </span>
-        <span className="tile-top">{weekday(new Date())}</span>
-        <strong>
-          <span className="number">{dayNumber(new Date())}</span>
-          {monthOnly(new Date())}
-        </strong>
-      </Link>
-      {data?.letters.map((l) => (
-        <Link href={`/letters/${l.id}`} className={`tile ${l.tint}`} key={l.id}>
-          <Icon name="envelope-simple-open" full />
-          <span className="tile-top">{say("فُتحت رسالة", "A letter was opened")}</span>
-          <strong dir="auto">{l.title}</strong>
-        </Link>
-      ))}
+      </Ring>
       {data?.hours.map((h) => (
-        <HoursTile of={h} key={h.id} />
+        <Ring
+          key={h.id}
+          to={h.mine ? "/campus/hours" : `/people/${h.owner.id}`}
+          title={h.mine ? say("ساعاتك المكتبية", "Office hours") : h.owner.name}
+          note={soon(turnOf(h))}
+        >
+          {h.mine ? <Icon name="clock" full /> : <Avatar of={h.owner} size={60} />}
+        </Ring>
       ))}
       {data?.events.map((e) => (
-        <EventTile of={e} key={e.id} />
+        <Ring key={e.id} to={`/events/${e.id}`} title={e.title} note={soon(e.starts_at)} tint={e.tint}>
+          {e.cover ? (
+            <Photo of={e.cover} ratio="1" sizes="80px" eager />
+          ) : (
+            <Shape of={e.tint === "coral" ? "s" : e.tint === "teal" ? "t" : "u"} tint="#fff" />
+          )}
+        </Ring>
+      ))}
+      {data?.letters.map((l) => (
+        <Ring key={l.id} to={`/letters/${l.id}`} title={l.title} note={say("فُتحت رسالة", "Letter opened")} tint={l.tint}>
+          <Icon name="envelope-simple-open" full />
+        </Ring>
       ))}
       {rides > 0 && (
-        <Link href="/campus/rides" className="tile teal">
+        <Ring to="/campus/rides" title={say("مشاوير", "Rides")} note={say(`${rides} متاحة`, `${rides} available`)} tint="teal">
           <Icon name="car-profile" full />
-          <span className="tile-top">{say("بها مقاعد شاغرة", "Seats available")}</span>
-          <strong>
-            {rides === 1
-              ? say("مشوار واحد", "One ride")
-              : rides === 2
-                ? say("مشواران", "Two rides")
-                : say(`${rides} مشاوير`, `${rides} rides`)}
-          </strong>
-        </Link>
+        </Ring>
       )}
       {data?.before.map((m) => (
-        <Link href={`/memories/${m.class_of}`} className="tile" key={m.id}>
-          <Photo of={m.picture} ratio="auto" sizes="160px" />
-          <span className="tile-top">{yearsAgo(m.taken_on)}</span>
-          <strong dir="auto">{m.words}</strong>
-        </Link>
+        <Ring key={m.id} to={`/memories/${m.class_of}`} title={m.words || say("ذكرى", "Memory")} note={yearsAgo(m.taken_on)}>
+          <Photo of={m.picture} ratio="1" sizes="80px" />
+        </Ring>
       ))}
     </section>
   );
 }
 
-/** A turn that I hold today or tomorrow, or how many hold one of mine. */
-function HoursTile({ of: h }: { of: Hours }) {
-  const taken = h.turns.filter((t) => t.taken).length;
-  const at = (h.my_turn === null ? undefined : h.turns[h.my_turn]?.at) ?? h.starts_at;
+/** One thing of today, in a ring of the university's three colours. */
+function Ring({
+  to,
+  title,
+  note,
+  tint = "purple",
+  quiet = false,
+  children,
+}: {
+  to: string;
+  title: string;
+  note: string;
+  tint?: string;
+  quiet?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <Link href={h.mine ? "/campus/hours" : `/people/${h.owner.id}`} className="tile purple">
-      <Icon name="clock" full />
-      <span className="tile-top">{coming(at)}</span>
-      <strong dir="auto">
-        {h.mine
-          ? say(`${taken} في ساعاتك المكتبية`, `${taken} in your office hours`)
-          : say(`موعدك مع ${h.owner.name}`, `Your booking with ${h.owner.name}`)}
-      </strong>
+    <Link href={to} className={quiet ? "ring quiet-ring" : "ring"}>
+      <span className="ring-line">
+        <span className={`ring-in ${tint}`}>{children}</span>
+      </span>
+      <strong dir="auto">{title}</strong>
+      <span className="dim">{note}</span>
     </Link>
   );
 }
+
+/** The hour of what is today, and the day of what is not: there is room for one of them. */
+const soon = (at: string): string =>
+  new Date(at).toDateString() === new Date().toDateString() ? clock(at) : say("غدًا", "Tomorrow");
+
+/** When the turn that I hold begins, or the hours themselves when they are mine. */
+const turnOf = (h: Hours): string => (h.my_turn === null ? undefined : h.turns[h.my_turn]?.at) ?? h.starts_at;
 
 /** The same, as a list beside the page on a wide screen. */
 export function DaySide() {

@@ -1,9 +1,8 @@
 import type { CampusEvent } from "@sutna/core/types";
 import { Link } from "wouter";
 import { many, say, SEATS } from "../lib/say.ts";
-import { clock, coming, dayNumber, shortDay, shortMonth } from "../lib/time.ts";
+import { clock, dayNumber, shortDay, shortMonth } from "../lib/time.ts";
 import { Faces } from "../ui/avatar.tsx";
-import { Shape } from "../ui/bits.tsx";
 import { Icon } from "../ui/icon.tsx";
 import { Photo } from "../ui/picture.tsx";
 
@@ -55,21 +54,6 @@ export function EventCard({ of: e }: { of: CampusEvent }) {
         </span>
       </span>
       {e.cover && <Photo of={e.cover} ratio="1" sizes="96px" />}
-    </Link>
-  );
-}
-
-/** An event as a tall tile, for the row that tells what today is like. */
-export function EventTile({ of: e }: { of: CampusEvent }) {
-  return (
-    <Link href={`/events/${e.id}`} className={`tile ${e.tint}`}>
-      {e.cover ? (
-        <Photo of={e.cover} ratio="auto" sizes="160px" eager />
-      ) : (
-        <Shape of={e.tint === "coral" ? "s" : e.tint === "teal" ? "t" : "u"} tint="rgb(255 255 255 / 0.18)" />
-      )}
-      <span className="tile-top">{coming(e.starts_at)}</span>
-      <strong dir="auto">{e.title}</strong>
     </Link>
   );
 }

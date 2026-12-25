@@ -12,7 +12,7 @@ export const CHEERS: Record<CheerKind, { icon: IconName; ar: string; en: string 
   idea: { icon: "lightbulb", ar: "مفيد", en: "Helpful" },
   sad: { icon: "smiley-sad", ar: "مؤثر", en: "Sad" },
 };
-const ORDER: CheerKind[] = ["like", "love", "bravo", "laugh", "idea", "sad"];
+const ORDER: CheerKind[] = ["love", "like", "bravo", "laugh", "idea", "sad"];
 
 export const CheerMark = ({ kind }: { kind: CheerKind }) => (
   <span className={`mark ${kind}`}>
@@ -26,7 +26,7 @@ const change = (p: Post, to: CheerKind | null): Post => {
   return { ...p, my_cheer: to, cheers: p.cheers + (to ? 1 : 0) - (p.my_cheer ? 1 : 0), kinds: [...kinds] };
 };
 
-/** One touch likes. Holding it, resting the pointer on it, or the up arrow offers the six ways. */
+/** One touch gives a heart. Holding it, resting the pointer on it, or the up arrow offers the six ways. */
 export function Cheer({ post }: { post: Post }) {
   const [open, setOpen] = useState(false);
   // The mark jumps when it is given, and not each time the page is opened.
@@ -55,7 +55,7 @@ export function Cheer({ post }: { post: Post }) {
     }, after);
   };
   const mine = post.my_cheer;
-  const label = mine ? CHEERS[mine] : CHEERS.like;
+  const label = mine ? CHEERS[mine] : CHEERS.love;
 
   return (
     <div
@@ -96,6 +96,7 @@ export function Cheer({ post }: { post: Post }) {
         type="button"
         className={mine ? `act given ${mine}${just ? " just" : ""}` : "act"}
         aria-pressed={mine !== null}
+        aria-label={say(label.ar, label.en)}
         aria-haspopup="menu"
         onPointerDown={(e) => {
           held.current = false;
@@ -107,7 +108,7 @@ export function Cheer({ post }: { post: Post }) {
         onClick={() => {
           clearTimeout(timer.current);
           if (held.current && open) return;
-          give(mine ? null : "like");
+          give(mine ? null : "love");
         }}
         onKeyDown={(e) => {
           if (e.key === "ArrowUp") {
@@ -117,7 +118,7 @@ export function Cheer({ post }: { post: Post }) {
         }}
       >
         <Icon name={label.icon} full={mine !== null} />
-        <span>{post.cheers > 0 ? number(post.cheers) : say(label.ar, label.en)}</span>
+        {post.cheers > 0 && <span>{number(post.cheers)}</span>}
       </button>
     </div>
   );

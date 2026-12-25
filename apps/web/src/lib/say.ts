@@ -100,3 +100,7 @@ export const POSTS: Counted = [
   ["منشور", "منشوران", "منشورات", "منشور"],
   ["post", "posts"],
 ];
+export const CHEERED: Counted = [
+  ["تفاعل واحد", "تفاعلان", "تفاعلات", "تفاعلًا"],
+  ["reaction", "reactions"],
+];

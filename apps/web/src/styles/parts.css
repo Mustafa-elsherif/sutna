@@ -2,8 +2,8 @@
   /* ---- a post ---- */
   .post {
     background: var(--surface);
-    padding: 14px 16px 4px;
-    margin-block-end: 8px;
+    padding: 12px 16px 14px;
+    border-block-end: 1px solid var(--line);
     content-visibility: auto;
     contain-intrinsic-size: auto 340px;
   }
@@ -56,7 +56,7 @@
   .post-when {
     display: flex;
     align-items: center;
-    font-size: 14.5px;
+    font-size: 12.5px;
     line-height: 1.35;
     white-space: nowrap;
   }
@@ -82,7 +82,7 @@
     vertical-align: -2px;
   }
   .words {
-    line-height: 1.6;
+    line-height: 1.5;
   }
   .words p {
     min-height: 1em;
@@ -95,13 +95,13 @@
     overflow: hidden;
   }
   .more {
-    font-weight: 700;
+    font-weight: 600;
     color: var(--dim);
     padding-block: 3px;
   }
   .at {
     color: var(--purple-ink);
-    font-weight: 700;
+    font-weight: 600;
   }
   .band {
     margin-block-end: 8px;
@@ -119,7 +119,7 @@
   .gallery {
     display: grid;
     gap: 3px;
-    margin: 12px -16px 0;
+    margin: 2px -16px 0;
     overflow: hidden;
   }
   .gallery button {
@@ -154,8 +154,8 @@
     place-items: center;
     background: rgb(20 10 26 / 0.55);
     color: #fff;
-    font-size: 32px;
-    font-weight: 900;
+    font-size: 27px;
+    font-weight: 700;
   }
   .poll {
     display: grid;
@@ -177,7 +177,7 @@
   }
   .poll button.choice {
     color: var(--purple-ink);
-    font-weight: 700;
+    font-weight: 600;
     box-shadow: inset 0 0 0 1.5px var(--purple-ink);
   }
   .poll .fill {
@@ -191,14 +191,12 @@
   .poll .mine .fill {
     background: var(--purple-soft);
   }
-  .post-counts {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding-block: 10px 6px;
-    font-size: 15px;
+  .see-all {
+    display: block;
+    margin-block-start: 4px;
   }
   .marks {
+    margin-block-start: 6px;
     display: flex;
     align-items: center;
     gap: 6px;
@@ -220,7 +218,7 @@
     border-radius: 50%;
     color: #fff;
     background: var(--purple);
-    font-size: 18px;
+    font-size: 16px;
   }
   .mark.love {
     background: #c94a4f;
@@ -239,27 +237,26 @@
   }
   .post-acts {
     display: flex;
-    justify-content: space-between;
-    border-block-start: 1px solid var(--line);
-    margin-block-start: 8px;
-    margin-inline: -6px;
+    align-items: center;
+    gap: 14px;
+    margin-block: 4px 2px;
+    margin-inline: -2px;
   }
   .act {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    min-height: 46px;
-    padding-inline: 10px;
-    border-radius: 12px;
-    font-size: 16px;
-    font-weight: 700;
-    color: var(--dim);
+    gap: 6px;
+    min-width: 28px;
+    min-height: 44px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink);
     user-select: none;
     -webkit-touch-callout: none;
   }
   .act .icon {
-    width: 23px;
-    height: 23px;
+    width: 26px;
+    height: 26px;
   }
   .act.given {
     color: var(--purple-ink);
@@ -328,7 +325,7 @@
     justify-items: center;
     gap: 1px;
     width: 49px;
-    font-size: 13px;
+    font-size: 11.5px;
     white-space: nowrap;
     color: var(--dim);
     line-height: 1.2;
@@ -336,7 +333,7 @@
   }
   .ways button[aria-checked="true"] {
     color: var(--ink);
-    font-weight: 700;
+    font-weight: 600;
   }
   @media (hover: hover) {
     .ways button:hover {
@@ -405,13 +402,16 @@
     gap: 10px;
     padding: 11px 14px;
     background: var(--surface);
-    margin-block-end: 8px;
+    border-block-end: 1px solid var(--line);
   }
   .write-bar .say {
-    min-height: 42px;
+    min-height: 38px;
     padding-inline: 16px;
-    border-radius: 21px;
-    background: var(--sunk);
+    border-radius: 19px;
+    box-shadow: inset 0 0 0 1px var(--line);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
     color: var(--dim);
   }
   .composer {
@@ -459,7 +459,7 @@
     border: 0;
     outline: 0;
     background: none;
-    font-size: 19px;
+    font-size: 16.5px;
     line-height: 1.55;
     padding: 6px 0;
     min-height: 104px;
@@ -528,14 +528,14 @@
     border-radius: 19px;
     background: var(--purple-soft);
     color: var(--purple-ink);
-    font-weight: 700;
+    font-weight: 600;
     max-width: 62%;
   }
   .to select {
     appearance: none;
     border: 0;
     background: none;
-    font-weight: 700;
+    font-weight: 600;
     min-width: 0;
     text-overflow: ellipsis;
     padding-block: 5px;
@@ -583,20 +583,20 @@
   }
   .stepper .minus {
     order: -1;
-    font-size: 24px;
+    font-size: 20px;
     line-height: 1;
   }
   .stepper output {
     min-width: 1.4em;
     text-align: center;
-    font-size: 20px;
+    font-size: 17px;
   }
 
   /* ---- remarks ---- */
   .remarks {
     background: var(--surface);
     padding: 6px 16px 18px;
-    border-block-start: 8px solid var(--ground);
+    border-block-start: 0;
   }
   .quiet {
     text-align: center;
@@ -626,21 +626,21 @@
     margin-inline-start: 6px;
     min-height: 21px;
     padding-block: 0;
-    font-size: 13px;
+    font-size: 11.5px;
   }
   .remark-acts {
     display: flex;
     align-items: center;
     gap: 16px;
     padding: 1px 12px;
-    font-size: 15px;
+    font-size: 13px;
   }
   .remark-acts button {
     display: inline-flex;
     align-items: center;
     gap: 4px;
     min-height: 32px;
-    font-weight: 700;
+    font-weight: 600;
   }
   .remark-acts .icon {
     width: 17px;
@@ -668,91 +668,92 @@
   /* ---- today ---- */
   .strip {
     display: flex;
-    gap: 9px;
+    gap: 14px;
     overflow-x: auto;
     scrollbar-width: none;
-    scroll-snap-type: x proximity;
-    padding: 12px 14px;
+    padding: 12px 14px 10px;
+    border-block-end: 1px solid var(--line);
+    background: var(--surface);
   }
   .strip::-webkit-scrollbar {
     display: none;
   }
-  .tile {
-    position: relative;
+  .ring {
     flex: none;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    gap: 1px;
-    width: 118px;
-    height: 172px;
-    padding: 10px 11px;
-    border-radius: 17px;
-    overflow: hidden;
-    isolation: isolate;
-    color: #fff;
-    background: var(--purple);
+    display: grid;
+    justify-items: center;
+    width: 74px;
     line-height: 1.25;
-    scroll-snap-align: start;
-    scroll-margin-inline: 14px;
+    text-align: center;
   }
-  .tile.coral {
-    background: #b9543c;
+  .ring-line {
+    display: grid;
+    place-items: center;
+    width: 70px;
+    height: 70px;
+    margin-block-end: 5px;
+    border-radius: 50%;
+    background: conic-gradient(from 210deg, var(--coral) 0 34%, var(--purple) 0 67%, var(--teal) 0);
   }
-  .tile.teal {
-    background: #1f6b79;
+  .quiet-ring .ring-line {
+    background: var(--line);
   }
-  .tile > .photo {
-    position: absolute;
-    inset: 0;
-    height: 100%;
-    z-index: -2;
-  }
-  .tile:has(> .photo)::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: linear-gradient(rgb(25 12 32 / 0.05) 30%, rgb(25 12 32 / 0.86));
-  }
-  .tile > .shape {
-    position: absolute;
-    z-index: -1;
-    width: 128px;
-    inset-block-start: -14px;
-    inset-inline-end: -34px;
-  }
-  .tile > .icon {
-    position: absolute;
-    inset-block-start: 12px;
-    inset-inline-start: 11px;
-    width: 32px;
-    height: 32px;
-  }
-  .tile-top {
-    font-size: 14px;
-    opacity: 0.92;
-  }
-  .tile strong {
-    font-size: 17px;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
+  .ring-in {
+    display: grid;
+    place-items: center;
+    width: 66px;
+    height: 66px;
+    border: 3px solid var(--surface);
+    border-radius: 50%;
     overflow: hidden;
+    background: var(--purple);
+    color: #fff;
   }
-  .tile.today {
-    background: #3d1a4e;
+  .ring-in.coral {
+    background: var(--coral);
   }
-  .tile.today strong {
-    font-size: 17px;
-    font-weight: 900;
+  .ring-in.teal {
+    background: var(--teal);
+  }
+  .ring-in > .avatar {
+    border-radius: 50%;
+    clip-path: none;
+  }
+  .ring-in > .icon {
+    width: 27px;
+    height: 27px;
+  }
+  .ring-in > .shape {
+    width: 30px;
+  }
+  .quiet-ring .ring-in {
+    background: var(--surface);
+    color: var(--ink);
+  }
+  .ring-day {
+    display: grid;
+    font-size: 25px;
+    font-weight: 700;
     line-height: 1;
+    gap: 2px;
   }
-  .tile.today .number {
-    font-size: 44px;
-    line-height: 0.95;
-    display: block;
+  .ring-day small {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--coral-ink);
+  }
+  .ring strong,
+  .ring > .dim {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .ring > .dim {
+    font-size: 11px;
+    font-weight: 400;
   }
   .shapes {
     display: grid;
@@ -766,14 +767,6 @@
   .shapes .shape:last-child {
     grid-column: 2;
   }
-  .tile .shapes {
-    position: absolute;
-    inset-block-start: 14px;
-    inset-inline-start: 12px;
-    width: 64px;
-    direction: ltr;
-  }
-
   /* ---- events ---- */
   .day-block {
     flex: none;
@@ -785,7 +778,7 @@
     border-radius: 14px;
     background: var(--purple-soft);
     color: var(--purple-ink);
-    font-size: 13.5px;
+    font-size: 12px;
     line-height: 1.15;
   }
   .day-block.coral {
@@ -797,8 +790,8 @@
     color: var(--teal-ink);
   }
   .day-block strong {
-    font-size: 25px;
-    font-weight: 900;
+    font-size: 21px;
+    font-weight: 700;
     line-height: 1.02;
   }
   .event-card {
@@ -813,10 +806,10 @@
   }
   .event-card strong {
     display: block;
-    font-size: 18px;
+    font-size: 16px;
   }
   .event-card .day-block strong {
-    font-size: 25px;
+    font-size: 21px;
   }
   .event-card > .photo {
     width: 78px;
@@ -836,6 +829,14 @@
     gap: 10px;
     padding-block: 8px;
   }
+  .member {
+    width: 100%;
+    text-align: start;
+    border-block-end: 1px solid var(--line);
+  }
+  .member > .icon {
+    color: var(--dim);
+  }
   .person-row span.grow > * {
     display: block;
     line-height: 1.3;
@@ -853,12 +854,12 @@
   }
   .may-know {
     background: var(--surface);
-    margin-block-end: 8px;
+    border-block-end: 1px solid var(--line);
     padding-block: 14px 4px;
   }
   .may-know h2 {
-    font-weight: 900;
-    font-size: 18px;
+    font-weight: 700;
+    font-size: 16px;
     padding-inline: 16px;
   }
   .person-card {
@@ -923,8 +924,8 @@
     border-radius: 12px;
     background: var(--coral);
     color: #fff;
-    font-size: 14px;
-    font-weight: 700;
+    font-size: 12px;
+    font-weight: 600;
     margin-inline-start: 6px;
   }
   .room-tiles {
@@ -985,7 +986,7 @@
     gap: 14px;
     background: var(--surface);
     padding: 15px 16px;
-    margin-block-end: 8px;
+    border-block-end: 1px solid var(--line);
   }
   .ride.off {
     opacity: 0.65;
@@ -996,15 +997,15 @@
     line-height: 1.25;
   }
   .ride-when strong {
-    font-size: 18px;
-    font-weight: 900;
+    font-size: 16px;
+    font-weight: 700;
     display: block;
   }
   .ride-way {
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 18px;
+    font-size: 16px;
   }
   .ride-way .icon {
     color: var(--dim);
@@ -1020,6 +1021,9 @@
   }
   .hours + .hours {
     border-block-start: 1px solid var(--line);
+  }
+  .hours .row > .grow {
+    flex: 1 0 auto;
   }
   .hours .stack {
     gap: 9px;
@@ -1038,8 +1042,8 @@
     border-radius: 10px;
     box-shadow: inset 0 0 0 1.5px var(--teal-ink);
     color: var(--teal-ink);
-    font-weight: 700;
-    font-size: 15px;
+    font-weight: 600;
+    font-size: 13px;
   }
   .take .input {
     flex: 1 1 220px;

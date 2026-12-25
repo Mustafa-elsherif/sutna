@@ -36,7 +36,16 @@ export function Campus({ part = "events" }: { part?: string }) {
       <Top home title={say("الجامعة", "Campus")} end={<New part={here} />} />
       <nav className="tabs" aria-label={say("أقسام الجامعة", "Campus sections")}>
         {PARTS.map(([p, ar, en]) => (
-          <Link key={p} href={p === "events" ? "/campus" : `/campus/${p}`} aria-current={p === here ? "page" : undefined} replace>
+          <Link
+            key={p}
+            href={p === "events" ? "/campus" : `/campus/${p}`}
+            aria-current={p === here ? "page" : undefined}
+            // The one in use is brought into sight on a narrow screen.
+            ref={(el: HTMLAnchorElement | null) => {
+              if (p === here) el?.scrollIntoView({ block: "nearest", inline: "center" });
+            }}
+            replace
+          >
             {say(ar, en)}
           </Link>
         ))}
@@ -114,7 +123,7 @@ function Events() {
         set={setWhen}
         of={[
           ["coming", "القادمة", "Upcoming"],
-          ["mine", "فعالياتي", "Inbox"],
+          ["mine", "فعالياتي", "My events"],
           ["past", "السابقة", "Past"],
         ]}
       />

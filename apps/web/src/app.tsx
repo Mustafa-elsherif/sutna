@@ -95,7 +95,7 @@ function Splash() {
   return (
     <div className="splash" role="status" aria-label={say("جارٍ الفتح", "Opening")}>
       <div>
-        <Mark size={84} />
+        <Mark size={56} />
         {__DEMO__ && (
           <>
             <span className="opening">
@@ -206,7 +206,7 @@ function Shell() {
       </a>
       <nav className="rail" aria-label={say("صوتنا", "Sutna")}>
         <Link href="/" className="wordmark">
-          <Mark size={34} />
+          <Mark size={26} />
           {say("صوتنا", "Sutna")}
         </Link>
         {first}
@@ -258,7 +258,7 @@ function Shell() {
             <Avatar of={me} size={34} />
           </Link>
           <Link href="/" className="wordmark grow">
-            <Mark size={28} />
+            <Mark size={23} />
             {say("صوتنا", "Sutna")}
           </Link>
           <Link href="/search" className="round" aria-label={say("ابحث", "Search")}>

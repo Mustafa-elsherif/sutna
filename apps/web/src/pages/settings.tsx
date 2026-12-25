@@ -77,7 +77,7 @@ function All() {
             ]}
           />
         </div>
-        <div className="row wrap">
+        <div className="row look">
           <Icon name="moon" />
           <span className="grow strong">{say("الشكل", "Appearance")}</span>
           <Radios
@@ -212,22 +212,22 @@ function Privacy() {
     [
       "map-pin",
       "نزيل من كل صورة ترفعها بيانات الموقع والهاتف.",
-      "From every picture you add we remove where it was taken and what took it.",
+      "Location and device details are removed from every photo you upload.",
     ],
     [
       "eye-slash",
       "يبقى السؤال دون اسم إلا عند وقوع أذى واتفاق مشرفَين اثنين، ويُدوَّن ذلك باسميهما.",
-      "A question without a name stays so, unless there is harm and two moderators agree, and that is written down.",
+      "Anonymous questions stay anonymous. An identity is revealed only in cases of harm, with two moderators' approval, and it is always logged.",
     ],
     [
       "chat-circle-dots",
       "لا يقرأ الرسائل إلا أطرافها. وعند الإبلاغ عن رسالة، يرى المشرف تلك الرسالة وحدها.",
-      "Messages are read only by those in them. When one is reported, the moderator sees that one alone.",
+      "Only the people in a conversation can read it. If a message is reported, moderators see that message only.",
     ],
     [
       "info",
       "يستطيع مسؤول الخادم تقنيًا الوصول إلى قاعدة البيانات، كما في أي موقع. فلا تكتب هنا ما هو بالغ السرية.",
-      "Whoever runs the server could, technically, open its database, as with any site. What may be told to one person only does not belong here.",
+      "As with any service, the server administrator has technical access to the database. Please don't share highly confidential information here.",
     ],
     ["prohibit", "لا إعلانات، ولا تُمنح بياناتك لأي جهة.", "No ads. Your data is never shared or sold."],
   ];

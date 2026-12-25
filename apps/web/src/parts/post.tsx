@@ -4,7 +4,7 @@ import { Link, useLocation } from "wouter";
 import { ask, mendPost, stale, useDo } from "../lib/api.ts";
 import { useMe } from "../lib/me.tsx";
 import { brief, className, programName, schoolName } from "../lib/places.ts";
-import { many, number, REMARKS, say, SEATS, VOTES } from "../lib/say.ts";
+import { CHEERED, many, number, say, SEATS, VOTES } from "../lib/say.ts";
 import { share } from "../lib/share.ts";
 import { ago, dayMonth, until } from "../lib/time.ts";
 import { Avatar } from "../ui/avatar.tsx";
@@ -83,7 +83,7 @@ export function PostCard({ post, whole = false }: { post: Post; whole?: boolean 
             )}
             {post.room && (
               <>
-                <Icon name="caret-left" />
+                <Icon name="caret-right" />
                 <Link href={`/rooms/${post.room.id}`} className={`strong room-name ${post.room.tint}`}>
                   <bdi>{post.room.name}</bdi>
                   {post.room.official && <Icon name="seal-check" full />}
@@ -110,42 +110,30 @@ export function PostCard({ post, whole = false }: { post: Post; whole?: boolean 
       </header>
 
       <Band post={post} />
-      {post.words && <Words of={post.words} clamp={!whole} />}
-      <Particulars post={post} />
-      {post.pictures.length > 0 && <Gallery of={post.pictures} />}
-      {post.poll && <PollBox post={post} />}
-
-      {(post.cheers > 0 || post.remarks > 0) && (
-        <div className="post-counts dim">
-          {post.cheers > 0 && (
-            <span className="marks">
-              {post.kinds.slice(0, 3).map((k) => (
-                <CheerMark key={k} kind={k} />
-              ))}
-              {number(post.cheers)}
-            </span>
-          )}
-          <span className="grow" />
-          {post.remarks > 0 && <Link href={`/post/${post.id}`}>{many(post.remarks, REMARKS)}</Link>}
-        </div>
-      )}
+      {post.pictures.length > 0 ? <Gallery of={post.pictures} /> : <Said post={post} whole={whole} />}
       <footer className="post-acts">
         <Cheer post={post} />
         <button
           type="button"
           className="act"
+          aria-label={post.kind === "question" ? say("إجابة", "Answer") : say("تعليق", "Comment")}
           onClick={() => {
             if (whole) document.querySelector<HTMLElement>("#remark")?.focus();
             else go(`/post/${post.id}`);
           }}
         >
           <Icon name="chat-circle" />
-          <span>{post.kind === "question" ? say("إجابة", "Answer") : say("تعليق", "Comment")}</span>
+          {post.remarks > 0 && <span>{number(post.remarks)}</span>}
         </button>
-        <button type="button" className="act" onClick={() => void share(`/post/${post.id}`, post.words.slice(0, 80))}>
-          <Icon name="share-network" />
-          <span>{say("إرسال", "Share")}</span>
+        <button
+          type="button"
+          className="act"
+          aria-label={say("إرسال", "Share")}
+          onClick={() => void share(`/post/${post.id}`, post.words.slice(0, 80))}
+        >
+          <Icon name="paper-plane-tilt" />
         </button>
+        <span className="grow" />
         <button
           type="button"
           className={post.saved ? `act given${just ? " just" : ""}` : "act"}
@@ -160,10 +148,35 @@ export function PostCard({ post, whole = false }: { post: Post; whole?: boolean 
           <Icon name="bookmark-simple" full={post.saved} />
         </button>
       </footer>
+      {post.pictures.length > 0 && <Said post={post} whole={whole} />}
+      {whole && post.cheers > 0 && (
+        <p className="marks dim small">
+          {post.kinds.slice(0, 4).map((k) => (
+            <CheerMark key={k} kind={k} />
+          ))}
+          {many(post.cheers, CHEERED)}
+        </p>
+      )}
+      {!whole && post.remarks > 0 && (
+        <Link href={`/post/${post.id}`} className="dim small see-all">
+          {post.kind === "question"
+            ? say("عرض الإجابات", post.remarks === 1 ? "View 1 answer" : `View all ${number(post.remarks)} answers`)
+            : say("عرض التعليقات", post.remarks === 1 ? "View 1 comment" : `View all ${number(post.remarks)} comments`)}
+        </Link>
+      )}
       {menu && <PostMenu post={post} onClose={() => setMenu(false)} />}
     </article>
   );
 }
+
+/** What was written, and what belongs to it. Under the pictures when there are any. */
+const Said = ({ post, whole }: { post: Post; whole: boolean }) => (
+  <>
+    {post.words && <Words of={post.words} clamp={!whole} />}
+    <Particulars post={post} />
+    {post.poll && <PollBox post={post} />}
+  </>
+);
 
 function Band({ post }: { post: Post }) {
   if (post.kind === "post") return null;
