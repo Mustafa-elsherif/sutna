@@ -29,6 +29,10 @@ them. Nobody else can.
 
 ## What is in it
 
+![How it works. Writing: Checked word by word in Arabic, English and Latin letters (Cannot be sent). Photo: Looked at on the phone (Never leaves it). Server: Checks the words once more. Row-level security: The database itself decides who may read. Feed: In the order it was shared, and with an end.](docs/diagrams/how-it-works.webp)
+
+![How often is the filter right?. On sentences that it had never seen.](docs/diagrams/results.webp)
+
 | | |
 | --- | --- |
 | **Feed** | Photos and posts from people you follow and groups you are in, in the order they were shared, and with an end |
