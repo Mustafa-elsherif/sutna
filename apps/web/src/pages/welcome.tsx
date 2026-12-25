@@ -89,8 +89,8 @@ export function Welcome({ demo }: { demo: boolean }) {
         <h1>{say("الجامعة أكثر من محاضرات", "Your university community, in one place")}</h1>
         <p className="welcome-lead">
           {say(
-            "دفعتك وناديك ومشاويرك وأسئلتك، وصور ستعود إليها بعد عشر سنوات. كل ذلك في مكان واحد، لأسرة الجامعة وحدها.",
-            "Your classes, clubs, events, questions and memories in one private place, for members of the university only.",
+            "صور وقصص ومجموعات وفعاليات ورسائل، ومن تعرفهم في الجامعة. كل ذلك في مكان واحد، لأسرة الجامعة وحدها.",
+            "Photos, stories, groups, events and messages in one private place, for members of the university only.",
           )}
         </p>
         {trouble && (

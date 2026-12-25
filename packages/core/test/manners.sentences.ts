@@ -89,6 +89,7 @@ you're so stupid
 stupid!!
 st.u.p.i.d
 s t u p i d
+what an i d 1 0 t
 you stup1d
 he is dumb
 she is a pig
@@ -530,6 +531,8 @@ the dog park is closed
 my cat is fat
 crushing the exam
 burn the disk image
+f x 2 is the domain, r 2 is 0.91
+row a 1 b 2 c 3
 execute the script
 abort the transaction
 the slave node

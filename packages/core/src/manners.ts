@@ -60,10 +60,10 @@ function* unstretched(word: string): Generator<string> {
   if (once !== word && once !== twice) yield once;
 }
 
-/** Letters set apart and marks between them: "s t u p i d", "f.u.c.k", "ك_س_م_ك". */
+/** Letters set apart and marks between them: "s t u p i d", "i d 1 0 t", "f.u.c.k", "ك_س_م_ك". */
 const joined = (text: string) =>
   text
-    .replace(/(?<=^|\s)\p{L}(?:[\s.\-_*'`·,،+~|/\\]+\p{L}){2,}(?=$|[\s.!?؟,،])/gu, (run) => run.replace(/[^\p{L}]+/gu, ""))
+    .replace(/(?<=^|\s)\p{L}(?:[\s.\-_*'`·,،+~|/\\]+[\p{L}\d]){2,}(?=$|[\s.!?؟,،])/gu, (run) => run.replace(/[^\p{L}\d]+/gu, ""))
     .replace(/(?<=\p{L})[.\-_*'`·+~|]+(?=\p{L})/gu, (mark, at: number, all: string) => {
       // "end.Then" and "well-known" are two words. "st.u.p" is one: a single letter stands alone.
       const before = /(?:^|[^\p{L}])\p{L}{1,2}$/u.test(all.slice(0, at));
