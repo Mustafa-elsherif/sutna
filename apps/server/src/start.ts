@@ -9,6 +9,7 @@ import { Hono } from "hono";
 import { sendNotification } from "web-push";
 import type { Settings } from "./config.ts";
 import { folder, withInvented } from "./pictures.ts";
+import { warmUp } from "./decent.ts";
 import { postgres } from "./postgres.ts";
 import { HEADERS, site } from "./site.ts";
 
@@ -41,9 +42,12 @@ export async function start(s: Settings, log: Log = toOutput): Promise<{ server:
   );
   if (steps.length > 0) log({ level: "info", say: "migrated", steps });
   if (s.SUTNA_DEMO) {
-    await seed(db);
+    await seed(db, s.SUTNA_DEMO_LANGUAGE);
     log({ level: "warn", say: "SUTNA_DEMO: the people are invented, and anyone may come in as any of them." });
   }
+
+  // The first picture should not wait for the model to be read.
+  void warmUp().catch((e: unknown) => log({ level: "error", at: "decent", error: String(e) }));
 
   const vapid =
     s.SUTNA_PUSH_PUBLIC && s.SUTNA_PUSH_PRIVATE

@@ -1,8 +1,9 @@
-import { mkdtempSync, readdirSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import sharp from "sharp";
 import { expect, test } from "vitest";
+import { judge } from "../src/decent.ts";
 import { folder, makePicture } from "../src/pictures.ts";
 
 /** A two-frame GIF: the smallest honest moving picture to try the door with. */
@@ -62,6 +63,14 @@ test("a sticker, a moving picture and a thumbnail are not taken", async () => {
   const noise = await sharp({ create: grain }).ensureAlpha(0.9).png().toBuffer();
   await expect(makePicture(noise)).resolves.toBeTruthy();
 });
+
+test("no photograph of the demo is taken for an explicit one", async () => {
+  const demo = new URL("../../web/public/demo/", import.meta.url);
+  for (const name of readdirSync(demo).filter((n) => n.endsWith("-large.webp"))) {
+    const { explicit, revealing } = await judge(readFileSync(new URL(name, demo)));
+    expect([name, explicit < 0.2, revealing < 0.5]).toEqual([name, true, true]);
+  }
+}, 60_000);
 
 test("a picture is kept in the folder, read back and dropped", async () => {
   const root = mkdtempSync(join(tmpdir(), "sutna-"));

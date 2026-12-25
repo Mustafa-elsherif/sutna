@@ -19,6 +19,7 @@ export function pictures(app: Hono<Env>, host: Host): void {
     const made = await host.pictures.make(bytes).catch((e: unknown) => {
       // Why a picture was not taken is worth saying: the person can send another one.
       const said = e instanceof Error ? e.message : "";
+      if (said.includes("explicit")) throw new Refusal(400, "manners-picture");
       if (said.includes("moving")) throw new Refusal(400, "no-moving-pictures");
       if (said.includes("stickers")) throw new Refusal(400, "no-stickers");
       if (said.includes("too small")) throw new Refusal(400, "picture-too-small");

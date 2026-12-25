@@ -3,6 +3,7 @@ import { join } from "node:path";
 import type { MadePicture, Pictures } from "@sutna/core";
 import { inventedPicture } from "@sutna/core/invented";
 import sharp from "sharp";
+import { decent } from "./decent.ts";
 
 /** Formats that are pixels. An SVG is a program, and is not one of them. */
 const TAKEN = new Set(["jpeg", "png", "webp", "heif", "gif"]);
@@ -12,9 +13,9 @@ const SMALL = { width: 480, height: 720 };
 const MOST_PIXELS = 60_000_000;
 /** Under this on its longest side, a picture is not a photograph or a page of notes. */
 const SMALLEST_SIDE = 200;
-/** How varied the pixels of a photograph are. Stickers, cartoon faces and meme cut-outs sit far
- * below this; a dark room or a page of white paper still sits above it. */
-const FLAT = 2.6;
+/** The share of a picture that may be see-through. A window with round corners leaves a little; a
+ * sticker is mostly what is not there. */
+const SEE_THROUGH = 0.12;
 
 export async function makePicture(bytes: Uint8Array): Promise<MadePicture> {
   const open = () => sharp(bytes, { limitInputPixels: MOST_PIXELS, failOn: "error" });
@@ -24,10 +25,9 @@ export async function makePicture(bytes: Uint8Array): Promise<MadePicture> {
   const { pages = 1 } = await sharp(bytes, { limitInputPixels: MOST_PIXELS, animated: true }).metadata();
   if (pages > 1) throw new Error("moving pictures are not taken");
   if (Math.max(width, height) < SMALLEST_SIDE) throw new Error("too small to be a photograph");
-  // A sticker is a few flat colours on nothing. A photograph, a screenshot and a scan are not.
   if (hasAlpha) {
-    const { entropy } = await open().stats();
-    if (entropy < FLAT) throw new Error("stickers and cut-outs are not taken");
+    const alpha = await open().extractChannel("alpha").resize(64, 64, { fit: "fill" }).raw().toBuffer();
+    if (alpha.filter((a) => a < 16).length > alpha.length * SEE_THROUGH) throw new Error("stickers and cut-outs are not taken");
   }
   // autoOrient turns the pixels the way the camera was held. Nothing else that the file said is kept.
   const fit = { fit: "inside", withoutEnlargement: true } as const;
@@ -36,6 +36,7 @@ export async function makePicture(bytes: Uint8Array): Promise<MadePicture> {
     .resize({ ...LARGE, ...fit })
     .webp({ quality: 82 })
     .toBuffer({ resolveWithObject: true });
+  if (!(await decent(large.data))) throw new Error("explicit pictures are not taken");
   const small = await sharp(large.data)
     .resize({ ...SMALL, ...fit })
     .webp({ quality: 74 })

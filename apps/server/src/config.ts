@@ -36,6 +36,8 @@ const Settings = z.object({
   SUTNA_PROXIES: z.coerce.number().int().min(0).max(3).default(0),
   /** Fill it with invented people and let anyone in as any of them. */
   SUTNA_DEMO: z.stringbool().default(false),
+  /** What the invented people speak: Arabic, or English for a visitor who does not read it. */
+  SUTNA_DEMO_LANGUAGE: z.enum(["ar", "en"]).default("ar"),
 });
 export type Settings = z.output<typeof Settings>;
 
