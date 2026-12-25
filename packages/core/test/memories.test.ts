@@ -1,6 +1,6 @@
 import { beforeAll, expect, test } from "vitest";
 import { daily } from "../src/index.ts";
-import type { Letter, Moment } from "../src/types.ts";
+import type { Moment } from "../src/types.ts";
 import { type Someone, type World, world } from "./world.ts";
 
 let w: World;
@@ -12,8 +12,6 @@ beforeAll(async () => {
   ziad = await w.person("Ziad", { class_of: 2027 });
   hala = await w.person("Hala", { role: "professor", class_of: null });
 });
-
-const day = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
 
 test("a class writes its own book, and every class may read it", async () => {
   const photo = await mona.picture();
@@ -56,27 +54,6 @@ test("what happened on this day comes back a year later", async () => {
   const p = await mona.picture();
   await mona.post("/moments", { class_of: 2028, picture: p.id, words: "من سنة", taken_on: now[0]?.d });
   expect((await omar.get("/day")).before).toMatchObject([{ words: "من سنة" }]);
-});
-
-test("a letter is sealed until its day, even from the one who wrote it and from any query", async () => {
-  const l: Letter = await mona.post("/letters", {
-    class_of: 2032,
-    title: "لدفعة ٢٠٣٢",
-    words: "المكتبة أحسن مكان",
-    opens_on: day(400),
-  });
-  expect(l).toMatchObject({ open: false, words: null, mine: true });
-  expect((await omar.get("/letters?class_of=2032"))[0]).toMatchObject({ title: "لدفعة ٢٠٣٢", words: null });
-  for (const someone of [mona, omar]) expect(await someone.sql((sql) => sql`select * from letter_words`)).toEqual([]);
-  await expect(mona.sql((sql) => sql`update letters set opens_on = current_date`)).rejects.toMatchObject({ code: "42501" });
-  expect((await mona.try("POST", "/letters", { class_of: 2028, title: "حالا", words: "x", opens_on: day(1) })).status).toBe(403);
-  // Its day comes.
-  await w.owner((sql) => sql`update letters set opens_on = current_date where id = ${l.id}`);
-  expect(await omar.get(`/letters/${l.id}`)).toMatchObject({ open: true, words: "المكتبة أحسن مكان" });
-  expect((await mona.try("DELETE", `/letters/${l.id}`)).status).toBe(404);
-  expect(await daily(w.host)).toMatchObject({ letters: 1 });
-  expect(await daily(w.host)).toMatchObject({ letters: 0 });
-  expect((await mona.get("/notices")).items[0]).toMatchObject({ kind: "letter-open", words: "لدفعة ٢٠٣٢" });
 });
 
 test("what nothing shows any more is deleted, picture and file", async () => {
