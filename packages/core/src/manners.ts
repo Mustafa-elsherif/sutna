@@ -135,7 +135,7 @@ const ALWAYS: readonly (readonly [Breach, Set<string>])[] = [
       زبي زبك زبه زبر زبري زبوره بضان بيضان بضاني نيك انيك ينيك تنيك ناك نيكه نيكني نيكك هنيكك متنيك نياكه احا
       مومس عاهره عاهرات ديوث قواد قوادين سافل سافله سفله حقير حقيره حقرا نذل انذال منحط منحطه منحطين وقح وقحه
       يلعن ملعون ملعونه ينعل
-      fuck fucks fucked fucker fuckers fucking fuckin fuk fuking fck fcking fvck phuck motherfucker motherfucking mf
+      fuck fucks fucked fucker fuckers fucking fuckin fuk fuking fck fcking fvck phuck motherfucker motherfucking mf fuckyou fuckoff
       shit shits shitty bullshit bitch bitches bitchy asshole assholes arsehole jackass dumbass dickhead dickheads
       bastard bastards cunt cunts twat twats wanker wankers prick pricks douche douchebag scumbag scumbags stfu
       idiot idiots moron morons moronic imbecile imbeciles
@@ -149,7 +149,7 @@ const ALWAYS: readonly (readonly [Breach, Set<string>])[] = [
     "sexual",
     list(`
       سكس سكسي سكسيه بورن بورنو اباحي اباحيه اباحيات
-      sexy sexting porn porno pornography pornhub xnxx xvideos nude nudes horny blowjob handjob dildo
+      sexy sexting porn porno pornography pornhub xnxx xvideos nudes horny blowjob handjob dildo
       boobs tits titties pussy penis whore whores slut sluts slutty hooker masturbate masturbating onlyfans milf
       sks neek anik
     `),
@@ -170,7 +170,7 @@ const THROWN: readonly (readonly [Breach, Set<string>])[] = [
     "insult",
     list(`
       غبي غبيه اغبيا حمار حماره حمير بهيم بهيمه بهايم كلب كلبه كلاب حيوان حيوانه حيوانات خنزير خنزيره خنازير جحش قرد قرده بقره جاموسه معزه
-      تافه تافهه تافهين عبيط عبيطه عبط اهبل هبله هبل احمق حمقا متخلف متخلفه متخلفين بليد بليده جاهل جاهله معتوه مختل مجنون مجنونه
+      تافه تافهه تافهين عبيط عبيطه عبط اهبل هبله هبل احمق حمقا متخلف متخلفه متخلفين بليد بليده جاهل جاهله معتوه مختل
       وسخ وسخه وسخين قذر قذره زباله جزمه صرصار مقرف مقرفه معفن معفنه فاشل فاشله فاشلين واطي واطيه علق لبوه عره كذاب كذابه حرامي حراميه
       رخيص رخيصه جبان جبانه نصاب نصابه وضيع وضيعه حثاله شمام بجح بجحه
       stupid dumb fool clown loser losers pathetic worthless useless trash garbage pig pigs dog dogs donkey cow rat snake jerk
@@ -211,11 +211,11 @@ const HAS = list(
 /** Several words that together say what none of them does alone. Compared with the plain text. */
 const TOGETHER: readonly (readonly [Breach, RegExp])[] = [
   ["threat", /(?:^| )(?:ه|ح|راح |سوف |س|لا)(?:ا)?(?:قتل|موت|دبح|ضرب|كسر|عور|ولع ف|دفن|فضح|شنق|حرق)(?:ك|كي|كم|كو|يك|يكي)(?= |$)/],
-  ["threat", /(?:^| )(?:ه|ح|راح |س)(?:ا)?(?:كسر|هشم|فتح) (?:وشك|راسك|دماغك|عضمك|سنانك|ايدك|رجلك)/],
+  ["threat", /(?:^| )(?:ه|ح|راح |س|و)(?:ا)?(?:كسر|هشم|فتح) (?:وشك|راسك|دماغك|عضمك|سنانك|ايدك|رجلك)/],
   ["threat", /(?:^| )(?:ه|ح|س)(?:ا)?(?:نشر|نزل|وزع|بعت|فضح) (?:كل )?(?:صورك|صورتك|محادثاتك|الشات بتاعك|فضايحك)/],
   [
     "threat",
-    /(?:^| )(?:اقتل|موت|اقتلي|موتي|انتحر|انتحري|اشنق|ادبح)(?: نفسك)(?= |$)|(?:^| )(?:روح|روحي|يلا) (?:موت|موتي|انتحر|انتحري)(?= |$)|(?:^| )(?:ياريتك|يا ريتك|ليتك) (?:تموت|تموتي|مت)(?= |$)/,
+    /(?:^| )(?:اقتل|موت|اقتلي|موتي|انتحر|انتحري|اشنق|ادبح)(?: نفسك)(?= |$)|(?:^| )(?:روح|روحي|يلا) (?:موت|موتي|انتحر|انتحري)(?= |$)|(?:^| )(?:ياريتك|يا ريتك|ليتك) (?:تموت|تموتي|مت)(?= |$)|(?:^| )(?:موت|موتي) (?:بقي|يا)(?= |$)/,
   ],
   ["threat", /(?:^| )(?:عارف|عارفه|عارفين|هعرف|انا عارف) (?:بيتك|بيتكم|عنوانك|ساكن فين|ساكنه فين)(?: وهجيلك| وهاجيلك| وهتشوف)/],
   [
@@ -245,11 +245,11 @@ const TOGETHER: readonly (readonly [Breach, RegExp])[] = [
   ],
   [
     "insult",
-    /(?:^| )(?:اخرس|اخرسي|انجر|انجري|انقلع|انقلعي|اتنيل|تفو|طز فيك|غور في داهيه|غوري في داهيه|في ستين داهيه|عديم التربيه|عديمه التربيه|قليل الادب|قليله الادب|قلات الادب|مش متربي|مش متربيه)(?= |$)/,
+    /(?:^| )(?:اخرس|اخرسي|انجر|انجري|انقلع|انقلعي|اتنيل|تفو|طز فيك|غور في داهيه|غوري في داهيه|في ستين داهيه|انت عار|انتي عار|عديم التربيه|عديمه التربيه|قليل الادب|قليله الادب|قلات الادب|مش متربي|مش متربيه)(?= |$)/,
   ],
   [
     "insult",
-    /\b(?:shut (?:the \w+ )?up|get lost|nobody (?:likes|wants|asked) (?:you|u)|everyone hates you|(?:piece|waste) of (?:trash|garbage|space|crap)|go to hell|(?:screw|damn) you|ugly (?:pig|dog|cow|face)|your mom|you suck|you make me sick)\b/,
+    /\b(?:shut (?:the \w+ )?up|get lost|nobody (?:likes|wants|asked) (?:you|u)|everyone hates you|(?:piece|waste) of (?:trash|garbage|space|crap)|go to hell|(?:screw|damn) you|ugly (?:pig|dog|cow|face)|your mom|you suck|you make me sick|such an? (?:\w+ )?(?:stupid|dumb|ugly|pathetic|worthless) (?:girl|boy|guy|man|woman|person|kid|student)|(?:stupid|dumb|ugly) (?:girl|boy|kid))\b/,
   ],
   [
     "sexual",

@@ -177,7 +177,6 @@ fu\u200Bck
 هولع فيك
 والله هضربك
 هندمك على اليوم ده
-انت مجنون يالا
 طيزك
 خرا عليك
 يا عديم التربية
@@ -214,6 +213,48 @@ yel3an abook
 ya 7ayawan
 ta3ali el beit lew7dek
 shaklak zebala
+انت بهيمة
+يا متخلف عقليا
+اتكسف على دمك يا قذر
+يا بنت الشرموطة
+كسمين اللي جابك
+احا يا عم
+هجيبك واكسر عضمك
+هفضحك قدام الجامعة كلها
+حاسب على نفسك عشان هدبحك
+انتي رخيصة
+يا جاهل
+انت معفن
+ياض يا اهبل
+يا خنزير
+امشي يا كلبة
+طز فيك
+يا نصاب
+انت حتة عيل تافه
+دي واحدة وسخة
+يا سمينة
+موتي بقى
+انت عار على الجامعة
+you are worthless
+you're pathetic
+you absolute moron
+such a dumb girl
+he's a fucking liar
+suck my d*ck
+i'm gonna expose you
+watch your back
+you should kill yourself
+nobody likes you loser
+you fat pig
+ya 5awal
+ya zebala
+enta 7omar
+ebn el sharmoota
+a77a
+f.u.c.k y.o.u
+b i t c h
+dirty whore
+go back to your country
 `
   .split("\n")
   .filter(Boolean)
@@ -445,6 +486,60 @@ hello everyone and good luck
 send me pics of the board
 your body needs rest before the exam
 nice body of work
+المعمل مقفول النهارده
+حد عنده شاحن؟
+الدكتورة رائعة جدا
+كسبنا الماتش ٣-٢
+الكلب البوليسي في التدريب
+مشروع التخرج عن تربية الحيوان
+عندي حساسية من القطط والكلاب
+الحمار الوحشي في الفيلم الوثائقي
+لو سمحت يا أستاذ
+يا حبيبي ربنا يخليك
+خلاص يا عم ولا يهمك
+السكشن اتلغى
+أنا مجنون بالقهوة
+يا مجنون حلاوتك
+الصورة قبيحة الإضاءة
+قرأت رواية عن العبودية
+الإسلام والمسيحية واليهودية في مقرر الحضارة
+مفيش سكر في الشاي
+الجو قذر النهارده تراب
+لبسي وسخ من الورشة
+كسوة الشتاء حملة تبرعات
+قسم الإعاقة السمعية يطلب متطوعين
+كيف أتعامل مع التنمر؟
+حد شتمني في الجروب أعمل إيه؟
+ضربة جزاء واضحة
+اتقتل الكود في السيرفر
+هنضرب الرقم في اتنين
+هنكسر الرقم القياسي
+موعد التسليم النهائي
+ياريت حد يساعدني
+this is my shot of the sunset
+the shoot is on Friday
+Assassin's Creed night
+Dickens novel club
+we beat them 3-2
+that was a killer talk
+the pig heart valve in biomedical class
+donkey kong tournament
+I feel stupid asking this
+no idea is dumb here
+the dog park is closed
+my cat is fat
+crushing the exam
+burn the disk image
+execute the script
+abort the transaction
+the slave node
+nude colour palette for the poster
+breast cancer awareness week
+sex education lecture
+gay marriage debate in law class
+terrorism law seminar
+suicide prevention hotline
+drugs and pharmacology
 `
   .split("\n")
   .filter(Boolean);

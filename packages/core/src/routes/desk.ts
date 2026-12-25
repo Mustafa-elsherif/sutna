@@ -1,6 +1,6 @@
 import type { Hono } from "hono";
 import { z } from "zod";
-import { type Act, type Doing, type Env, id, nothingMore, one, Refusal, said, text } from "../kit.ts";
+import { type Act, type Doing, type Env, id, nothingMore, one, Refusal, text } from "../kit.ts";
 import type { Report, Watched } from "../types.ts";
 
 const Role = z.enum(["student", "assistant", "professor", "staff", "graduate"]);
@@ -20,7 +20,8 @@ export function desk(app: Hono<Env>, doing: Doing): void {
         kind: z.enum(["post", "remark", "person", "story", "message", "event", "room", "moment"]),
         target: id,
         reason: z.enum(["harassment", "hate", "sexual", "violence", "self-harm", "privacy", "spam", "false", "other"]),
-        words: said(0, 1000, { long: true, contact: true }).default(""),
+        // What was said to them has to be told as it was said, so this is not read for insults.
+        words: text(0, 1000).default(""),
       }),
       async (a) => {
         const { sql, input, host } = a;

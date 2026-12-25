@@ -192,6 +192,12 @@ export function people(app: Hono<Env>, doing: Doing): void {
     doing("react", byId, async ({ sql, input }) => void (await sql`delete from mutes where muted = ${input.id}`)),
   );
   app.get(
+    "/me/mutes",
+    doing("read", nothingMore, async ({ sql }) =>
+      (await sql<{ card: Card }>`select app.card(muted) as card from mutes where person = app.me()`).map((r) => r.card),
+    ),
+  );
+  app.get(
     "/me/close",
     doing("read", nothingMore, async ({ sql }) =>
       (await sql<{ card: Card }>`select app.card(friend) as card from close_friends where person = app.me()`).map((r) => r.card),
