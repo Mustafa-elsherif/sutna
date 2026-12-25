@@ -46,5 +46,6 @@ mark. None of them shows this university or anyone in the demo, whose people are
 ## Everything else
 
 - The shapes of the mark, and the logo in the page's foot, belong to [ELSEWEDY University of Technology](https://www.sut.edu.eg).
+- Picture screening: [NSFWJS](https://github.com/infinitered/nsfwjs) by Infinite Red, MIT licence, run on the server itself.
 - Typeface: [Rubik](https://fonts.google.com/specimen/Rubik) by The Rubik Project Authors, SIL Open Font License 1.1.
 - Icons: [Phosphor](https://phosphoricons.com), MIT.
