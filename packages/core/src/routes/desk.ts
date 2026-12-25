@@ -49,6 +49,7 @@ export function desk(app: Hono<Env>, doing: Doing): void {
         select r.target, (array_agg(r.id order by r.id))[1] as id, uuid_extract_timestamp((array_agg(r.id order by r.id))[1]) as at, r.kind,
                (array_agg(r.reason order by r.id))[1] as reason, string_agg(nullif(r.words, ''), E'\n') as words, max(r.copy) as copy, count(*)::int as count,
                coalesce((select p.hidden from posts p where p.id = r.target), (select m.hidden from remarks m where m.id = r.target), false) as hidden,
+               coalesce((select p.held_at from posts p where p.id = r.target), (select m.held_at from remarks m where m.id = r.target)) is not null as held,
                (select jsonb_build_object('asked_by', app.card(o.asked_by), 'reason', o.reason, 'opened', o.agreed_by is not null, 'by_me', o.asked_by = app.me())
                 from openings o where o.item = r.target) as opening
         from reports r where r.state = 'open' group by r.target, r.kind order by count(*) desc, 3 limit 200`;

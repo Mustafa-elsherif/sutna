@@ -304,6 +304,8 @@ export interface Report {
   words: string;
   copy: string;
   count: number;
+  /** Three people reported it, so that nobody sees it until it is judged. */
+  held: boolean;
   hidden: boolean;
   opening: { asked_by: Card; reason: string; opened: boolean; by_me: boolean } | null;
 }
