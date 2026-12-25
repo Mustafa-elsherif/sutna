@@ -583,6 +583,7 @@
 
 /* A button that reads as the text around it: used where a tap only uncovers something. */
 .as-text {
+  min-height: 24px;
   padding: 0;
   border: 0;
   background: none;

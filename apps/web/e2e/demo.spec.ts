@@ -4,16 +4,16 @@ import { comeInAs, enter, fits, go, grumbles, reachable, still } from "./helpers
 test("someone writes, asks for votes, and takes it down again", async ({ page }) => {
   const heard = grumbles(page);
   await enter(page, "نور حسام");
-  await page.getByRole("button", { name: /إيه الأخبار يا نور/ }).click();
+  await page.getByRole("button", { name: /شارك شيئًا مع زملائك يا نور/ }).click();
   const box = page.getByRole("dialog");
-  await box.getByRole("textbox", { name: "بوست" }).fill("نبدأ المراجعة إمتى؟ #مراجعة");
+  await box.getByRole("textbox", { name: "منشور" }).fill("متى نبدأ المراجعة؟ #مراجعة");
   await box.getByRole("button", { name: "تصويت" }).click();
-  await box.getByLabel("اختيار 1").fill("الجمعة");
-  await box.getByLabel("اختيار 2").fill("السبت");
-  await box.getByRole("button", { name: "انشر" }).click();
+  await box.getByLabel("الخيار 1").fill("الجمعة");
+  await box.getByLabel("الخيار 2").fill("السبت");
+  await box.getByRole("button", { name: "نشر" }).click();
   await expect(box).toBeHidden();
 
-  const mine = page.locator("article").filter({ hasText: "نبدأ المراجعة إمتى؟" });
+  const mine = page.locator("article").filter({ hasText: "متى نبدأ المراجعة؟" });
   await expect(mine).toBeVisible();
   await mine.getByRole("button", { name: "الجمعة" }).click();
   await expect(mine.locator(".choice.mine")).toContainText("100%");
@@ -21,44 +21,44 @@ test("someone writes, asks for votes, and takes it down again", async ({ page })
 
   page.on("dialog", (d) => void d.accept());
   await mine.getByRole("button", { name: "خيارات" }).click();
-  await page.getByRole("button", { name: "امسح" }).click();
+  await page.getByRole("button", { name: "حذف" }).click();
   await expect(mine).toHaveCount(0);
   expect(heard).toEqual([]);
 });
 
 test("a question without a name shows none, not even to a moderator", async ({ page }) => {
   await enter(page, "نور حسام");
-  await page.getByRole("button", { name: "اسأل سؤال" }).click();
+  await page.getByRole("button", { name: "اطرح سؤالًا" }).click();
   const box = page.getByRole("dialog");
-  await box.getByRole("textbox", { name: "سؤال" }).fill("هو عادي أسيب البرنامج بعد سنتين؟");
-  await box.getByRole("switch", { name: /اسأل من غير اسمك/ }).click();
-  await box.getByRole("button", { name: "انشر" }).click();
+  await box.getByRole("textbox", { name: "سؤال" }).fill("هل يمكنني تغيير البرنامج بعد سنتين؟");
+  await box.getByRole("switch", { name: /اسأل دون ذكر اسمك/ }).click();
+  await box.getByRole("button", { name: "نشر" }).click();
   await expect(box).toBeHidden();
 
   await comeInAs(page, "منة");
-  await page.getByRole("tab", { name: "كل الجامعة" }).click();
-  const asked = page.locator("article").filter({ hasText: "أسيب البرنامج بعد سنتين" });
-  await expect(asked).toContainText("حد من الجامعة");
+  await page.getByRole("tab", { name: "الجامعة كلها" }).click();
+  const asked = page.locator("article").filter({ hasText: "تغيير البرنامج بعد سنتين" });
+  await expect(asked).toContainText("أحد أفراد الجامعة");
   await expect(asked).not.toContainText("نور");
   await expect(asked.locator("a[href*='/people/']")).toHaveCount(0);
 });
 
 test("a comment that names someone reaches them", async ({ page }) => {
   await enter(page, "نور حسام");
-  await page.locator("article").first().getByRole("button", { name: "علّق" }).click();
+  await page.locator("article").first().getByRole("button", { name: "تعليق" }).click();
   const words = page.getByRole("textbox", { name: "تعليق" });
-  await words.pressSequentially("شوف ده يا @هالة");
+  await words.pressSequentially("انظري إلى هذا يا @هالة");
   await page.locator(".picks button").first().click();
   await expect(words).toHaveValue(/@د\. هالة/);
   await words.press("End");
-  await words.pressSequentially("رأيك؟");
-  await page.getByRole("button", { name: "ابعت", exact: true }).last().click();
+  await words.pressSequentially("ما رأيك؟");
+  await page.getByRole("button", { name: "إرسال", exact: true }).last().click();
   await expect(page.locator(".remarks").getByRole("link", { name: /@د\. هالة/ })).toBeVisible();
 
   await comeInAs(page, "هالة");
   await go(page, "/notices");
-  await page.locator("#main").getByText("رأيك؟").click();
-  await expect(page.locator(".remarks")).toContainText("رأيك؟");
+  await page.locator("#main").getByText("ما رأيك؟").click();
+  await expect(page.locator(".remarks")).toContainText("ما رأيك؟");
 });
 
 test("a turn in someone's office hours is taken, and only the two know whose it is", async ({ page }) => {
@@ -66,9 +66,9 @@ test("a turn in someone's office hours is taken, and only the two know whose it 
   await go(page, "/campus/hours");
   const hala = page.locator(".hours").filter({ hasText: "هالة" }).first();
   await hala.getByRole("button", { name: "11:00" }).click();
-  await hala.getByRole("textbox", { name: "هتتكلموا في إيه؟" }).fill("أختار البرنامج إزاي؟");
+  await hala.getByRole("textbox", { name: "موضوع اللقاء" }).fill("كيف أختار البرنامج؟");
   await hala.getByRole("button", { name: /احجز/ }).click();
-  await expect(page.locator(".hours").filter({ hasText: "ميعادك 11:00" })).toBeVisible();
+  await expect(page.locator(".hours").filter({ hasText: "موعدك 11:00" })).toBeVisible();
 
   await comeInAs(page, "آدم");
   await go(page, "/campus/hours");
@@ -78,7 +78,7 @@ test("a turn in someone's office hours is taken, and only the two know whose it 
 
   await comeInAs(page, "هالة");
   await go(page, "/campus/hours");
-  await expect(page.locator(".hours").first()).toContainText("أختار البرنامج إزاي؟");
+  await expect(page.locator(".hours").first()).toContainText("كيف أختار البرنامج؟");
 });
 
 test("both languages, and the page turns with them", async ({ page }) => {
@@ -88,7 +88,7 @@ test("both languages, and the page turns with them", async ({ page }) => {
   await page.getByText("English", { exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await expect(page.getByText("Come in as someone else")).toBeVisible();
+  await expect(page.getByText("Switch account")).toBeVisible();
 });
 
 test("the keyboard alone is enough", async ({ page, isMobile }) => {
@@ -99,10 +99,10 @@ test("the keyboard alone is enough", async ({ page, isMobile }) => {
   await page.keyboard.press("Enter");
   await expect(page.locator("#main")).toBeFocused();
   // Into the composer and out of it, and back to where one was.
-  const write = page.getByRole("button", { name: /إيه الأخبار يا نور/ });
+  const write = page.getByRole("button", { name: /شارك شيئًا مع زملائك يا نور/ });
   await write.focus();
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("dialog").getByRole("textbox", { name: "بوست" })).toBeFocused();
+  await expect(page.getByRole("dialog").getByRole("textbox", { name: "منشور" })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toBeHidden();
   await expect(write).toBeFocused();
@@ -146,7 +146,7 @@ for (const [language, look] of [
       [language, look],
     );
     const heard = grumbles(page);
-    await enter(page, "منة");
+    await enter(page, language === "ar" ? "منة" : "Menna");
     for (const path of PAGES) {
       await go(page, path);
       await fits(page);

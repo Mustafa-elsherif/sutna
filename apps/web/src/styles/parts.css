@@ -25,6 +25,11 @@
     line-height: 1.3;
     padding-block-start: 2px;
   }
+  .post-by > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+  }
   .post-by > .icon {
     width: 13px;
     height: 13px;
@@ -68,8 +73,12 @@
     flex: none;
   }
   .post-when > a {
-    padding-block: 4px;
-    margin-block: -4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    min-height: 24px;
+    margin-block-end: -4px;
   }
   .post-when > * + *::before {
     content: "·";

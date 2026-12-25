@@ -93,7 +93,7 @@ export function PostCard({ post, whole = false }: { post: Post; whole?: boolean 
           </div>
           <div className="dim post-when">
             {post.author && !post.room && <span className="post-about">{brief(post.author)}</span>}
-            <Link href={`/post/${post.id}`} title={new Date(post.at).toLocaleString()}>
+            <Link href={`/post/${post.id}`} title={new Date(post.at).toLocaleString(say("ar-EG-u-nu-latn", "en-GB"))}>
               {ago(post.at)}
               {post.changed && ` · ${say("مُعدَّل", "edited")}`}
             </Link>
@@ -116,7 +116,12 @@ export function PostCard({ post, whole = false }: { post: Post; whole?: boolean 
         <button
           type="button"
           className="act"
-          aria-label={post.kind === "question" ? say("إجابة", "Answer") : say("تعليق", "Comment")}
+          aria-label={[
+            post.kind === "question" ? say("إجابة", "Answer") : say("تعليق", "Comment"),
+            post.remarks > 0 && number(post.remarks),
+          ]
+            .filter(Boolean)
+            .join(" ")}
           onClick={() => {
             if (whole) document.querySelector<HTMLElement>("#remark")?.focus();
             else go(`/post/${post.id}`);

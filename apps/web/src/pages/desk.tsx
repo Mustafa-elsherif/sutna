@@ -510,7 +510,7 @@ function MemberActs({ of: m, admin }: { of: Watched; admin: boolean }) {
     else change.mutate({ restrict: { days: Number(what), why } });
   };
   return (
-    <div className="sheet-body stack">
+    <div className="stack member-acts">
       <p className="dim small">
         {about(m.card)}
         {m.removed > 0 && ` · ${say(`${m.removed} منشورات محذوفة`, `${m.removed} removed posts`)}`}

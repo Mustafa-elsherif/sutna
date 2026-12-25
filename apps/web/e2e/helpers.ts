@@ -45,7 +45,7 @@ export async function go(page: Page, path: string): Promise<void> {
 /** Out by the door of the demo, and in again as another. What was written stays. */
 export async function comeInAs(page: Page, name: string): Promise<void> {
   await go(page, "/settings");
-  await page.getByRole("button", { name: "ادخل كحد تاني" }).click();
+  await page.getByRole("button", { name: "الدخول بحساب آخر" }).click();
   await choose(page, name);
 }
 

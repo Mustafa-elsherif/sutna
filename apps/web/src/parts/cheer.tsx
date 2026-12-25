@@ -96,7 +96,7 @@ export function Cheer({ post }: { post: Post }) {
         type="button"
         className={mine ? `act given ${mine}${just ? " just" : ""}` : "act"}
         aria-pressed={mine !== null}
-        aria-label={say(label.ar, label.en)}
+        aria-label={[say(label.ar, label.en), post.cheers > 0 && number(post.cheers)].filter(Boolean).join(" ")}
         aria-haspopup="menu"
         onPointerDown={(e) => {
           held.current = false;

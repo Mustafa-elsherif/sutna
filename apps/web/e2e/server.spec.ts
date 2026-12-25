@@ -71,14 +71,14 @@ test("a message arrives while the other is looking, and its writer sees that it 
   );
   await Promise.all([nour.goto(`${SITE}/messages/${chat.id}`), hala.goto(`${SITE}/messages/${chat.id}`)]);
   await Promise.all([still(nour), still(hala)]);
-  const words = `ميعاد المناقشة اتأكد ${Date.now()}`;
+  const words = `تأكد موعد المناقشة ${Date.now()}`;
   const box = nour.getByRole("textbox", { name: "رسالة" });
   await box.pressSequentially(words.slice(0, 6));
-  await expect(hala.getByText("بيكتب…")).toBeVisible();
+  await expect(hala.getByText("يكتب الآن…")).toBeVisible();
   await box.fill(words);
   await box.press("Enter");
   await expect(hala.locator(".said").filter({ hasText: words })).toBeVisible();
-  await expect(nour.locator(".talk-chat")).toContainText("اتشافت");
+  await expect(nour.locator(".talk-chat")).toContainText("تمت القراءة");
   await here.close();
   await there.close();
 });
@@ -86,27 +86,27 @@ test("a message arrives while the other is looking, and its writer sees that it 
 test("someone new says who they are, and then the university is there", async ({ page }) => {
   await sign(page, NEWCOMER);
   await page.goto(SITE);
-  await expect(page.getByRole("heading", { name: "أهلا بيك. نتعرف؟" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "أهلًا بك. لنتعارف." })).toBeVisible();
   await reachable(page);
-  await expect(page.getByLabel(/اسمك زي ما الناس/)).toHaveValue("Mariam Nabil Fahmy");
-  await page.getByLabel(/اسمك زي ما الناس/).fill("مريم نبيل");
+  await expect(page.getByLabel(/اسمك كما ينادونك/)).toHaveValue("Mariam Nabil Fahmy");
+  await page.getByLabel(/اسمك كما ينادونك/).fill("مريم نبيل");
   await page.getByLabel(/البرنامج/).selectOption({ index: 1 });
-  await page.getByRole("button", { name: "كمّل" }).click();
+  await page.getByRole("button", { name: "متابعة" }).click();
 
-  await expect(page.getByRole("heading", { name: "حط صورتك يا مريم" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "أضف صورتك يا مريم" })).toBeVisible();
   await reachable(page);
   const photo = await sharp({ create: { width: 900, height: 1200, channels: 3, background: "#257988" } })
     .jpeg()
     .toBuffer();
   await page.locator("input[type=file]").setInputFiles({ name: "me.jpg", mimeType: "image/jpeg", buffer: photo });
-  await page.getByRole("button", { name: "حلوة، كمّل" }).click();
+  await page.getByRole("button", { name: "جيدة، تابع" }).click();
 
   await expect(page.getByRole("heading", { name: "ابدأ من هنا" })).toBeVisible();
   await still(page);
   await reachable(page);
-  await page.getByRole("button", { name: "ادخل" }).first().click();
-  await page.getByRole("button", { name: "يلا بينا" }).click();
-  await expect(page.getByRole("button", { name: /إيه الأخبار يا مريم/ })).toBeVisible();
+  await page.getByRole("button", { name: "انضم" }).first().click();
+  await page.getByRole("button", { name: "هيا بنا" }).click();
+  await expect(page.getByRole("button", { name: /شارك شيئًا مع زملائك يا مريم/ })).toBeVisible();
   await page.goto(`${SITE}/people/${NEWCOMER}`);
   await expect(page.locator("#main")).toContainText("مريم نبيل");
   // The photo is behind the same door as the rest.
@@ -125,16 +125,16 @@ test("with no network the page still opens, and says so", async ({ page, context
   await context.setOffline(true);
   await page.reload();
   await expect(page.locator("#root")).not.toBeEmpty();
-  await expect(page.getByRole("button", { name: "جرب تاني" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "حاول مرة أخرى" })).toBeVisible();
   await context.setOffline(false);
-  await page.getByRole("button", { name: "جرب تاني" }).click();
+  await page.getByRole("button", { name: "حاول مرة أخرى" }).click();
   await expect(page.locator(".post").first()).toBeVisible();
 });
 
 test("whoever goes out leaves nothing behind", async ({ page, context }) => {
   await sign(page, NOUR);
   await page.goto(`${SITE}/settings`);
-  await page.getByRole("button", { name: "اخرج من حسابك" }).click();
+  await page.getByRole("button", { name: "تسجيل الخروج" }).click();
   await expect(page.locator(".welcome")).toBeVisible();
   expect((await context.cookies()).filter((c) => c.name.includes("sutna"))).toEqual([]);
   await page.goBack();
