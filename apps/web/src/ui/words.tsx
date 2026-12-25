@@ -39,6 +39,10 @@ function pieces(line: string): ReactNode[] {
   return out;
 }
 
+/** The words as they read, on one line, where a link inside them would have no place. */
+export const readable = (words: string): string =>
+  words.replaceAll(/@\[([^\]\n]{1,100})\]\([0-9a-f-]{36}\)/g, "@$1").replaceAll(/\s+/g, " ");
+
 /** What someone wrote. Each line finds its own direction, so Arabic and English sit well together. */
 export function Words({ of, clamp = false }: { of: string; clamp?: boolean }) {
   const box = useRef<HTMLDivElement>(null);

@@ -5,7 +5,7 @@ import { ask, stale, useAsk, useDo, usePages } from "../lib/api.ts";
 import { hearLive } from "../lib/live.ts";
 import { useMe } from "../lib/me.tsx";
 import { about } from "../lib/places.ts";
-import { number, say } from "../lib/say.ts";
+import { listed, number, say } from "../lib/say.ts";
 import { ago, clock, daysAway, fullDate } from "../lib/time.ts";
 import { PeoplePicker } from "../parts/person.tsx";
 import { ReportSheet } from "../parts/report.tsx";
@@ -13,12 +13,13 @@ import { firstName } from "../parts/composer.tsx";
 import { Viewer } from "../parts/viewer.tsx";
 import { Avatar, Faces } from "../ui/avatar.tsx";
 import { Empty, More, Spin, Trouble } from "../ui/bits.tsx";
+import { Held, useHeld } from "../ui/held.tsx";
 import { Icon } from "../ui/icon.tsx";
 import { Photo } from "../ui/picture.tsx";
 import { Chosen, usePictures } from "../ui/picker.tsx";
 import { Sheet, useClose } from "../ui/sheet.tsx";
 import { back, Top } from "../ui/top.tsx";
-import { Words } from "../ui/words.tsx";
+import { readable, Words } from "../ui/words.tsx";
 
 const nameOf = (c: ChatCard): string => c.title ?? c.people[0]?.name ?? say("شخص غادر صوتنا", "Former member");
 
@@ -90,7 +91,7 @@ function ChatList({ chosen }: { chosen?: string }) {
             <bdi className="strong">{nameOf(c)}</bdi>
             <span className="dim small one-line" dir="auto">
               {c.last
-                ? `${c.last.mine ? say("أنت: ", "You: ") : ""}${c.last.words || (c.last.picture ? say("صورة", "Photo") : "")}`
+                ? `${c.last.mine ? say("أنت: ", "You: ") : ""}${c.last.words || (c.last.post ? say("منشور", "Post") : c.last.picture ? say("صورة", "Photo") : "")}`
                 : say("لا توجد رسائل بعد", "No messages yet")}
             </span>
           </span>
@@ -169,6 +170,7 @@ function Chat({ id }: { id: string }) {
   const { items, hasNextPage, fetchNextPage, isFetchingNextPage, isPending } = usePages<Message>(path);
   const [menu, setMenu] = useState<"menu" | "add" | null>(null);
   const [typing, setTyping] = useState<Record<string, number>>({});
+  const [to, setTo] = useState<Message | null>(null);
   const newest = items[0]?.id;
 
   useEffect(
@@ -243,7 +245,7 @@ function Chat({ id }: { id: string }) {
                 ? say(`${firstName(writers[0]?.name ?? "")} يكتب الآن…`, `${firstName(writers[0]?.name ?? "")} is writing…`)
                 : other
                   ? about(other)
-                  : chat.people.map((p) => firstName(p.name)).join("، ")}
+                  : listed(...chat.people.map((p) => firstName(p.name)))}
             </span>
           </span>
         </Link>
@@ -266,7 +268,7 @@ function Chat({ id }: { id: string }) {
                   {say("تمت القراءة", "Seen")}
                 </span>
               )}
-              <Line of={m} path={path} named={chat.title !== null && !m.mine && !same} tail={last} />
+              <Line of={m} path={path} named={chat.title !== null && !m.mine && !same} tail={last} reply={setTo} />
               {day && (
                 <span className="day-mark dim">
                   {Math.abs(daysAway(m.at)) < 7 ? (daysAway(m.at) === 0 ? say("اليوم", "Today") : ago(m.at)) : fullDate(m.at)}
@@ -278,8 +280,16 @@ function Chat({ id }: { id: string }) {
         <More when={hasNextPage} load={() => void fetchNextPage()} busy={isFetchingNextPage} />
       </div>
       {chat.known ? (
-        chat.open ? (
-          <Say id={id} path={path} />
+        chat.waits ? (
+          <p className="tip">
+            <Icon name="hourglass-medium" />
+            {say(
+              "وصلت رسالتك. يمكنك المتابعة حين يرد أو يقبل المحادثة.",
+              "Your message was delivered. You can write again once they reply or accept.",
+            )}
+          </p>
+        ) : chat.open ? (
+          <Say id={id} path={path} to={to} drop={() => setTo(null)} />
         ) : (
           <p className="tip">{say("لن تتمكنا من التراسل هنا.", "You can't message each other.")}</p>
         )
@@ -295,7 +305,20 @@ function Chat({ id }: { id: string }) {
   );
 }
 
-function Line({ of: m, path, named, tail }: { of: Message; path: string; named: boolean; tail: boolean }) {
+function Line({
+  of: m,
+  path,
+  named,
+  tail,
+  reply,
+}: {
+  of: Message;
+  path: string;
+  named: boolean;
+  tail: boolean;
+  reply: (to: Message) => void;
+}) {
+  const heart = useDo((on: boolean) => ask("PUT", `/messages/${m.id}/heart`, { on }), { done: () => stale(path) });
   const [open, setOpen] = useState<"acts" | "picture" | "report" | null>(null);
   return (
     <div className={`line${m.mine ? " mine" : ""}${tail ? " tail" : ""}`}>
@@ -309,9 +332,44 @@ function Line({ of: m, path, named, tail }: { of: Message; path: string; named: 
           !getSelection()?.toString() &&
           setOpen(m.picture && !m.words ? "picture" : "acts")
         }
+        onDoubleClick={() => heart.mutate(!m.hearted)}
         onContextMenu={(e) => (e.preventDefault(), setOpen("acts"))}
       >
         {named && <bdi className="strong small">{m.author?.name ?? say("شخص غادر صوتنا", "Former member")}</bdi>}
+        {m.answers && (
+          <span className="quoted" dir="auto">
+            <Icon name="arrow-bend-up-left" />
+            {m.answers.words || say("صورة", "Photo")}
+          </span>
+        )}
+        {m.story && (
+          <span className="quoted story-quote">
+            {m.story.picture ? (
+              <Photo of={m.story.picture} ratio="0.7" sizes="60px" />
+            ) : (
+              <span className={`story-dot ${m.story.tint}`} />
+            )}
+            <span className="grow">
+              <small>
+                {m.mine ? say("ردك على قصته", "You replied to their story") : say("رد على قصتك", "Replied to your story")}
+              </small>
+              <span dir="auto">{m.story.words}</span>
+            </span>
+          </span>
+        )}
+        {m.post && (
+          <Link href={`/post/${m.post.id}`} className="passed-on">
+            <span className="row">
+              <Avatar of={m.post.author} size={24} />
+              <bdi className="strong small">{m.post.author.name}</bdi>
+            </span>
+            {m.post.picture && <Photo of={m.post.picture} ratio="1.2" sizes="240px" />}
+            {m.post.words && <span dir="auto">{readable(m.post.words)}</span>}
+          </Link>
+        )}
+        {!m.post && !m.words && !m.picture && (
+          <span className="passed-on none dim">{say("هذا المنشور غير متاح لك", "This post isn't available to you")}</span>
+        )}
         {m.picture && <Photo of={m.picture} sizes="260px" ratio={String(Math.max(0.7, m.picture.width / m.picture.height))} />}
         {m.words && <Words of={m.words} />}
         <button
@@ -322,11 +380,17 @@ function Line({ of: m, path, named, tail }: { of: Message; path: string; named: 
         >
           <time dateTime={m.at}>{clock(m.at)}</time>
         </button>
+        {m.hearts > 0 && (
+          <span className="hearts">
+            <Icon name="heart" full label={say("إعجاب", "Liked")} />
+            {m.hearts > 1 && number(m.hearts)}
+          </span>
+        )}
       </div>
       {open === "picture" && m.picture && <Viewer of={[m.picture]} from={0} onClose={() => setOpen(null)} />}
       {open === "acts" && (
         <Sheet title={say("الرسالة", "Message")} onClose={() => setOpen(null)} narrow>
-          <LineActs of={m} path={path} then={setOpen} />
+          <LineActs of={m} path={path} then={setOpen} reply={() => reply(m)} heart={() => heart.mutate(!m.hearted)} />
         </Sheet>
       )}
       {open === "report" && <ReportSheet kind="message" target={m.id} onClose={() => setOpen(null)} />}
@@ -334,7 +398,19 @@ function Line({ of: m, path, named, tail }: { of: Message; path: string; named: 
   );
 }
 
-function LineActs({ of: m, path, then }: { of: Message; path: string; then: (what: "picture" | "report") => void }) {
+function LineActs({
+  of: m,
+  path,
+  then,
+  reply,
+  heart,
+}: {
+  of: Message;
+  path: string;
+  then: (what: "picture" | "report") => void;
+  reply: () => void;
+  heart: () => void;
+}) {
   const close = useClose();
   const unsay = useDo(() => ask("DELETE", `/messages/${m.id}`), {
     done: () => {
@@ -344,6 +420,14 @@ function LineActs({ of: m, path, then }: { of: Message; path: string; then: (wha
   });
   return (
     <div className="acts">
+      <button type="button" onClick={() => (heart(), close())}>
+        <Icon name="heart" full={m.hearted} />
+        {m.hearted ? say("إلغاء الإعجاب", "Unlike") : say("إعجاب", "Like")}
+      </button>
+      <button type="button" onClick={() => (close(), reply())}>
+        <Icon name="arrow-bend-up-left" />
+        {say("رد", "Reply")}
+      </button>
       {m.words && (
         <button type="button" onClick={() => void navigator.clipboard.writeText(m.words).then(close, close)}>
           <Icon name="copy" />
@@ -371,22 +455,27 @@ function LineActs({ of: m, path, then }: { of: Message; path: string; then: (wha
   );
 }
 
-function Say({ id, path }: { id: string; path: string }) {
+function Say({ id, path, to, drop }: { id: string; path: string; to: Message | null; drop: () => void }) {
   const [words, setWords] = useState("");
   const pictures = usePictures([], 1);
   const told = useRef(0);
   const box = useRef<HTMLTextAreaElement>(null);
   const picture = pictures.pictures[0];
-  const send = useDo((what: { words: string; picture: string | null }) => ask<Message>("POST", path, what), {
+  const held = useHeld(words, { long: true, contact: true });
+  useEffect(() => {
+    if (to) box.current?.focus();
+  }, [to]);
+  const send = useDo((what: { words: string; picture: string | null; answers?: string }) => ask<Message>("POST", path, what), {
     done: () => stale(path, "/chats"),
     undo: (what) => setWords((w) => w || what.words),
   });
   const go = () => {
     const said = words.trim();
-    if (!said && !picture) return;
+    if ((!said && !picture) || !held.ok) return;
     setWords("");
     pictures.setPictures([]);
-    send.mutate({ words: said, picture: picture?.id ?? null });
+    send.mutate({ words: said, picture: picture?.id ?? null, ...(to ? { answers: to.id } : {}) });
+    drop();
     box.current?.focus();
   };
   return (
@@ -397,7 +486,19 @@ function Say({ id, path }: { id: string; path: string }) {
         go();
       }}
     >
+      {to && (
+        <p className="dim small row replying">
+          <Icon name="arrow-bend-up-left" />
+          <span className="grow one-line" dir="auto">
+            {to.words || say("صورة", "Photo")}
+          </span>
+          <button type="button" className="round little" onClick={drop} aria-label={say("إلغاء الرد", "Cancel reply")}>
+            <Icon name="x" />
+          </button>
+        </p>
+      )}
       <Chosen of={pictures} />
+      <Held of={held} />
       <div className="row">
         <button type="button" className="round" onClick={pictures.choose} aria-label={say("صورة", "Photo")}>
           <Icon name="image" />
@@ -429,7 +530,7 @@ function Say({ id, path }: { id: string; path: string }) {
         <button
           type="submit"
           className="round send"
-          disabled={(!words.trim() && !picture) || pictures.busy}
+          disabled={(!words.trim() && !picture) || pictures.busy || !held.ok}
           aria-label={say("إرسال", "Send")}
         >
           <Icon name="paper-plane-tilt" full />
@@ -445,6 +546,12 @@ function Stranger({ chat, me }: { chat: Opened; me: string }) {
   const [report, setReport] = useState(false);
   const other = chat.people[0];
   const take = useDo(() => ask("PATCH", `/chats/${chat.id}`, { known: true }), { done: () => stale("/chats", "/counts") });
+  const no = useDo(() => ask("PUT", `/chats/${chat.id}/declined`), {
+    done: () => {
+      stale("/chats", "/counts");
+      go("/messages", { replace: true });
+    },
+  });
   const block = useDo(() => ask("PUT", `/people/${other?.id}/block`), {
     done: () => {
       stale("/");
@@ -456,18 +563,23 @@ function Stranger({ chat, me }: { chat: Opened; me: string }) {
     <div className="stranger">
       <p className="small">
         {say(
-          `أنت لا تتابع ${other.name}. لن يظهر أنك قرأت الرسالة حتى تقبلها.`,
-          `You do not follow ${other.name}. They will not know that you read this until you accept.`,
+          `أنت لا تتابع ${other.name}. لا يعرف أنك قرأت الرسالة، ولا يستطيع إرسال غيرها حتى تقبل.`,
+          `You don't follow ${other.name}. They can't see that you read this, or write again, until you accept.`,
         )}
       </p>
       <div className="row">
         <button type="button" className="btn main grow" onClick={() => take.mutate()}>
           {say("قبول", "Accept")}
         </button>
-        <button type="button" className="btn grow" onClick={() => setReport(true)}>
+        <button type="button" className="btn grow" onClick={() => no.mutate()}>
+          {say("رفض", "Decline")}
+        </button>
+      </div>
+      <div className="row more-ways">
+        <button type="button" className="at" onClick={() => setReport(true)}>
           {say("إبلاغ", "Report")}
         </button>
-        <button type="button" className="btn bad grow" onClick={() => block.mutate()}>
+        <button type="button" className="at bad" onClick={() => block.mutate()}>
           {say("حظر", "Block")}
         </button>
       </div>
