@@ -211,7 +211,7 @@ function One({
           <RemarkActs remark={r} post={post} put={put} report={() => setMenu("report")} />
         </Sheet>
       )}
-      {menu === "report" && <ReportSheet kind="remark" target={r.id} onClose={() => setMenu(null)} />}
+      {menu === "report" && <ReportSheet kind="remark" target={r.id} who={r.author} onClose={() => setMenu(null)} />}
     </div>
   );
 }

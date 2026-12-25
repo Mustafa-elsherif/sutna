@@ -214,7 +214,7 @@ export function StoryViewer({ of, from = 0, onClose }: { of: Shown[]; from?: num
       </div>
       {over === "seen" && <SeenSheet of={story} onClose={() => setOver(null)} />}
       {over === "keep" && <HighlightSheet first={story.id} onClose={() => setOver(null)} />}
-      {over === "report" && <ReportSheet kind="story" target={story.id} onClose={() => setOver(null)} />}
+      {over === "report" && <ReportSheet kind="story" target={story.id} who={story.author} onClose={() => setOver(null)} />}
       {over === "menu" && (
         <Sheet title={say("خيارات", "Options")} onClose={() => setOver((o) => (o === "menu" ? null : o))} narrow>
           <StoryActs

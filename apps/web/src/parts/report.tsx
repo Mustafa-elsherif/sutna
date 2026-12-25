@@ -1,6 +1,8 @@
+import type { Card } from "@sutna/core/types";
 import { useState } from "react";
-import { ask, useDo } from "../lib/api.ts";
+import { ask, stale, useDo } from "../lib/api.ts";
 import { say } from "../lib/say.ts";
+import { Icon } from "../ui/icon.tsx";
 import { Radios } from "../ui/radios.tsx";
 import { Sheet, useClose } from "../ui/sheet.tsx";
 import { toast } from "../ui/toast.tsx";
@@ -17,24 +19,63 @@ export const REASONS: Record<string, { ar: string; en: string }> = {
   other: { ar: "سبب آخر", en: "Something else" },
 };
 
-export function ReportSheet({ kind, target, onClose }: { kind: string; target: string; onClose: () => void }) {
+interface Props {
+  kind: string;
+  target: string;
+  /** Who is behind it, to be muted or blocked as well. */
+  who?: Pick<Card, "id" | "name"> | null;
+}
+
+export function ReportSheet({ onClose, ...of }: Props & { onClose: () => void }) {
   return (
     <Sheet title={say("ما المشكلة؟", "Why are you reporting this?")} onClose={onClose} narrow>
-      <ReportForm kind={kind} target={target} />
+      <ReportForm {...of} />
     </Sheet>
   );
 }
 
-function ReportForm({ kind, target }: { kind: string; target: string }) {
+function ReportForm({ kind, target, who }: Props) {
   const close = useClose();
   const [reason, setReason] = useState("");
   const [words, setWords] = useState("");
   const send = useDo(() => ask("POST", "/reports", { kind, target, reason, words }), {
-    done: () => {
-      toast(say("وصل البلاغ إلى المشرفين. شكرًا لانتباهك.", "Thanks for reporting. Our moderators will review it."));
+    done: () => setSent(true),
+  });
+  const [sent, setSent] = useState(false);
+  const then = useDo((what: "mute" | "block") => ask("PUT", `/people/${who?.id}/${what}`), {
+    done: (_, what) => {
+      stale("/");
+      toast(what === "block" ? say("لن يرى أحدكما الآخر", "Blocked. You won't see each other again.") : say("كُتم", "Muted"));
       close();
     },
   });
+  if (sent) {
+    return (
+      <div className="stack">
+        <p className="tip teal">
+          <Icon name="check" />
+          {say(
+            "وصل البلاغ إلى المشرفين. لن يعرف أحد أنك من أبلغ.",
+            "Your report reached the moderators. No one will be told it came from you.",
+          )}
+        </p>
+        {who && (
+          <>
+            <h2>{say(`لا تريد أن يصل إليك ${who.name}؟`, `Don't want to hear from ${who.name}?`)}</h2>
+            <button type="button" className="btn wide" onClick={() => then.mutate("mute")}>
+              {say("كتم، ولن يعرف", "Mute. They won't be told")}
+            </button>
+            <button type="button" className="btn bad wide" onClick={() => then.mutate("block")}>
+              {say("حظر، فلا يرى أحدكما الآخر", "Block. You won't see each other")}
+            </button>
+          </>
+        )}
+        <button type="button" className="btn main wide" onClick={close}>
+          {say("تم", "Done")}
+        </button>
+      </div>
+    );
+  }
   return (
     <form
       className="stack"

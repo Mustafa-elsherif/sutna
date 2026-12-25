@@ -234,7 +234,7 @@ function PostMenu({ post, onClose }: { post: Post; onClose: () => void }) {
   const me = useMe();
   const [then, setThen] = useState<"edit" | "report" | null>(null);
   if (then === "edit") return <Composer edit={post} onClose={onClose} />;
-  if (then === "report") return <ReportSheet kind="post" target={post.id} onClose={onClose} />;
+  if (then === "report") return <ReportSheet kind="post" target={post.id} who={post.author} onClose={onClose} />;
   return (
     <Sheet title={say("خيارات", "Options")} onClose={onClose} narrow>
       <PostActs post={post} me={me.id} then={setThen} />

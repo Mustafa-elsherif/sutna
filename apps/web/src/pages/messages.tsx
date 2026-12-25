@@ -393,7 +393,7 @@ function Line({
           <LineActs of={m} path={path} then={setOpen} reply={() => reply(m)} heart={() => heart.mutate(!m.hearted)} />
         </Sheet>
       )}
-      {open === "report" && <ReportSheet kind="message" target={m.id} onClose={() => setOpen(null)} />}
+      {open === "report" && <ReportSheet kind="message" target={m.id} who={m.author} onClose={() => setOpen(null)} />}
     </div>
   );
 }
@@ -583,7 +583,7 @@ function Stranger({ chat, me }: { chat: Opened; me: string }) {
           {say("حظر", "Block")}
         </button>
       </div>
-      {report && <ReportSheet kind="person" target={other.id} onClose={() => setReport(false)} />}
+      {report && <ReportSheet kind="person" target={other.id} who={other} onClose={() => setReport(false)} />}
     </div>
   );
 }

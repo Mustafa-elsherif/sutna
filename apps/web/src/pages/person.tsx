@@ -189,7 +189,7 @@ export function PersonPage({ id }: { id: string }) {
           <PersonActs of={p} report={() => setOpen("report")} />
         </Sheet>
       )}
-      {open === "report" && <ReportSheet kind="person" target={p.id} onClose={() => setOpen(null)} />}
+      {open === "report" && <ReportSheet kind="person" target={p.id} who={p} onClose={() => setOpen(null)} />}
       {open === "photo" && photo && <Viewer of={[photo]} from={0} onClose={() => setOpen(null)} caption={p.name} />}
       {open === "story" && stories && stories.length > 0 && (
         <StoryViewer of={[{ who: p, items: stories }]} onClose={() => (setOpen(null), stale(`/people/${id}`, "/stories"))} />
