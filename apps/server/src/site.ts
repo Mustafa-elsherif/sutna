@@ -16,6 +16,8 @@ const TYPES: Record<string, string> = {
   ".json": "application/json",
   ".webmanifest": "application/manifest+json",
   ".txt": "text/plain; charset=utf-8",
+  ".wasm": "application/wasm",
+  ".bin": "application/octet-stream",
 };
 const PACKED = /\.(html|js|css|svg|json|webmanifest|txt)$/;
 
@@ -89,6 +91,13 @@ export function site(app: Hono, dist: string): void {
       // Names under /assets change with their content; everything else is asked about each time.
       "cache-control": path.startsWith("/assets/") ? "public, max-age=31536000, immutable" : "no-cache",
     };
+    // The worker that looks at pictures runs WebAssembly, and it alone may.
+    if (/^\/assets\/look\.worker-[\w-]+\.js$/.test(path)) {
+      headers["content-security-policy"] = (HEADERS["content-security-policy"] as string).replace(
+        "script-src 'self'",
+        "script-src 'self' 'wasm-unsafe-eval'",
+      );
+    }
     if (c.req.header("if-none-match") === file.etag) return c.body(null, 304, headers);
     const takes = c.req.header("accept-encoding") ?? "";
     const packed = takes.includes("br") && file.br ? "br" : takes.includes("gzip") && file.gzip ? "gzip" : null;

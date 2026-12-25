@@ -1,14 +1,17 @@
-/** One file, and no other, may be run as a worker by this page. Its policy lets no script address
- * through that did not pass here, and this can be asked only once. */
-export function vouch(only: string): string {
-  if (typeof trustedTypes === "undefined") return only;
-  const rules = trustedTypes.createPolicy("sutna", {
-    createScriptURL(url) {
-      if (url !== only) throw new TypeError(url);
-      return url;
+let policy: ScriptURLPolicy | null = null;
+
+/** Only scripts that were built with this page may be run as its workers: a file of ours, by its name.
+ * The page's own policy lets no script address through that did not pass here. */
+export function vouch(url: string): string {
+  if (typeof trustedTypes === "undefined") return url;
+  policy ??= trustedTypes.createPolicy("sutna", {
+    createScriptURL(asked) {
+      const { origin, pathname } = new URL(asked, location.href);
+      if (origin !== location.origin || !/\/(assets\/[\w.-]+|sw)\.js$/.test(pathname)) throw new TypeError(asked);
+      return asked;
     },
   });
-  return rules.createScriptURL(only);
+  return policy.createScriptURL(url);
 }
 
 /** Keep the page itself, so that it opens with no network. */

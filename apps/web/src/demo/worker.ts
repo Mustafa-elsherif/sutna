@@ -78,8 +78,7 @@ async function moves(bytes: Uint8Array): Promise<boolean> {
   return many;
 }
 
-/** What sharp does on the server, a canvas does here. Only the check for explicit pictures needs the
- * server: its model weighs more than this whole page. */
+/** What sharp does on the server, a canvas does here. The page has looked at the picture already. */
 async function makePicture(bytes: Uint8Array): Promise<MadePicture> {
   const image = await createImageBitmap(new Blob([bytes as BlobPart]));
   if (Math.max(image.width, image.height) < 200) throw new Error("too small to be a photograph");

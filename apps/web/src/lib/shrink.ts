@@ -1,5 +1,6 @@
 import type { Picture } from "@sutna/core/types";
 import { reach } from "./api.ts";
+import { decent } from "./decent.ts";
 import { Refused } from "./transport.ts";
 
 const LONGEST = 2048;
@@ -29,4 +30,10 @@ export async function shrink(file: Blob): Promise<Blob> {
   return small;
 }
 
-export const sendPicture = async (file: Blob, words = ""): Promise<Picture> => reach().send(await shrink(file), words);
+/** A picture that may not be shown here stops on the device: it is not sent to anyone, not even to be
+ * judged. Where the browser cannot look, the server does before anything is kept. */
+export async function sendPicture(file: Blob, words = ""): Promise<Picture> {
+  const small = await shrink(file);
+  if ((await decent(small)) === false) throw new Refused(400, "manners-picture");
+  return reach().send(small, words);
+}

@@ -2,16 +2,15 @@ import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import * as wasm from "@tensorflow/tfjs-backend-wasm";
 import * as tf from "@tensorflow/tfjs";
+import { decentOf, type Shares, SIDE } from "@sutna/core/decency";
 import type { NSFWJS } from "nsfwjs/core";
 import sharp from "sharp";
 
 /** Whether a picture may be shown at a university. A small network looks at each one before it is
  * kept, on this server: no picture is sent to anyone to be judged. It is the open NSFWJS model, which
- * gives each picture a share of five kinds, two of them explicit. It is a sieve and not a judge: what
- * slips through is what reports and moderators are for. */
-const EXPLICIT = 0.5;
-const REVEALING = 0.9;
-const SIDE = 224;
+ * gives each picture a share of five kinds, two of them explicit. The page has asked the same model
+ * already; this asks again, for whoever goes around the page. It is a sieve and not a judge: what slips
+ * through is what reports and moderators are for. */
 
 let model: Promise<NSFWJS> | null = null;
 
@@ -36,8 +35,8 @@ export function warmUp(): Promise<NSFWJS> {
   return model;
 }
 
-/** What the network makes of a picture: the share of it that is explicit, and that is revealing. */
-export async function judge(bytes: Uint8Array): Promise<{ explicit: number; revealing: number }> {
+/** What the network makes of a picture. */
+export async function judge(bytes: Uint8Array): Promise<Shares> {
   const network = await warmUp();
   const pixels = await sharp(bytes)
     .flatten({ background: "#ffffff" })
@@ -47,14 +46,10 @@ export async function judge(bytes: Uint8Array): Promise<{ explicit: number; reve
     .toBuffer();
   const picture = tf.tensor3d(new Uint8Array(pixels), [SIDE, SIDE, 3], "int32");
   try {
-    const kinds = Object.fromEntries((await network.classify(picture)).map((k) => [k.className, k.probability]));
-    return { explicit: (kinds.Porn ?? 0) + (kinds.Hentai ?? 0), revealing: kinds.Sexy ?? 0 };
+    return Object.fromEntries((await network.classify(picture)).map((k) => [k.className, k.probability]));
   } finally {
     picture.dispose();
   }
 }
 
-export async function decent(bytes: Uint8Array): Promise<boolean> {
-  const { explicit, revealing } = await judge(bytes);
-  return explicit < EXPLICIT && revealing < REVEALING;
-}
+export const decent = async (bytes: Uint8Array): Promise<boolean> => decentOf(await judge(bytes));

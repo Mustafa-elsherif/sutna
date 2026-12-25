@@ -2,6 +2,7 @@ import { rmSync } from "node:fs";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 import { packedDatabase } from "./scripts/database.ts";
+import { pictureModel } from "./scripts/picture-model.ts";
 
 /** The pictures of the invented people are for the demo, and stay out of the real thing. */
 const withoutInvented = (): Plugin => ({
@@ -48,7 +49,7 @@ export default defineConfig(({ mode }) => {
   return {
     base: demo ? "./" : "/",
     publicDir: "public",
-    plugins: [react(), demo ? packedDatabase() : withoutInvented(), (demo || server) && carriesPolicy(server)],
+    plugins: [react(), pictureModel(), demo ? packedDatabase() : withoutInvented(), (demo || server) && carriesPolicy(server)],
     optimizeDeps: { exclude: ["@electric-sql/pglite"] },
     define: {
       __DEMO__: JSON.stringify(demo),

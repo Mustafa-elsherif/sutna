@@ -67,8 +67,8 @@ test("a sticker, a moving picture and a thumbnail are not taken", async () => {
 test("no photograph of the demo is taken for an explicit one", async () => {
   const demo = new URL("../../web/public/demo/", import.meta.url);
   for (const name of readdirSync(demo).filter((n) => n.endsWith("-large.webp"))) {
-    const { explicit, revealing } = await judge(readFileSync(new URL(name, demo)));
-    expect([name, explicit < 0.2, revealing < 0.5]).toEqual([name, true, true]);
+    const { Porn = 1, Hentai = 1, Sexy = 1 } = await judge(readFileSync(new URL(name, demo)));
+    expect([name, Porn + Hentai < 0.2, Sexy < 0.5]).toEqual([name, true, true]);
   }
 }, 60_000);
 
