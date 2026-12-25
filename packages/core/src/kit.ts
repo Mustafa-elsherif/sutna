@@ -1,6 +1,6 @@
 import type { Context, Handler } from "hono";
 import { z } from "zod";
-import { asPerson, type Sql, type Who } from "./db.ts";
+import { asOwner, asPerson, type Sql, type Who } from "./db.ts";
 import { look, type Manners } from "./manners.ts";
 import type { Host, Measure } from "./host.ts";
 
@@ -88,6 +88,8 @@ export function doing(host: Host): Doing {
       const refusal = refusalOf(e);
       if (refusal?.code.startsWith("manners-")) {
         const now = host.patience?.note(who.id) ?? 0;
+        // That it happened is counted for the moderators. What it said goes nowhere.
+        await asOwner(host.db, (sql) => sql`select app.count_refusal(${who.id})`);
         host.log({ level: "info", at: "manners", breach: refusal.code.slice(8), paused: now });
         if (now) throw new Refusal(429, "paused", now);
       }
@@ -138,5 +140,4 @@ export const link = z.url({ protocol: /^https$/, hostname: z.regexes.domain }).m
 export const tint = z.enum(["purple", "coral", "teal"]);
 export const day = z.iso.date();
 export const moment = z.iso.datetime({ offset: true });
-export const flag = z.stringbool().or(z.boolean());
 export const classYear = z.coerce.number().int().min(2024).max(2100);

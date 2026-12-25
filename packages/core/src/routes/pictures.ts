@@ -2,7 +2,7 @@ import type { Context, Hono } from "hono";
 import { z } from "zod";
 import { asPerson } from "../db.ts";
 import type { Host, PictureSize } from "../host.ts";
-import { type Env, id, one, Refusal, text } from "../kit.ts";
+import { type Env, id, one, Refusal, said } from "../kit.ts";
 import type { Picture } from "../types.ts";
 
 const LARGEST = 15 * 1024 * 1024;
@@ -13,7 +13,7 @@ export function pictures(app: Hono<Env>, host: Host): void {
     const wait = host.limits.take(who.id, "picture");
     if (wait) throw new Refusal(429, "slow-down", wait);
     if (Number(c.req.header("content-length") ?? 0) > LARGEST) throw new Refusal(413, "too-big");
-    const words = z.object({ words: text(0, 300).default("") }).parse(c.req.query()).words;
+    const words = z.object({ words: said(0, 300).default("") }).parse(c.req.query()).words;
     const bytes = new Uint8Array(await c.req.arrayBuffer());
     if (bytes.length > LARGEST) throw new Refusal(413, "too-big");
     const made = await host.pictures.make(bytes).catch((e: unknown) => {

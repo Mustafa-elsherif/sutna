@@ -51,7 +51,8 @@ create function app.lively_tags(many int) returns table (tag text, people bigint
   language sql stable security definer set search_path = public, pg_temp as $$
   select t.tag, count(distinct p.author)
   from tags t join posts p on p.id = t.post
-  where p.id > app.since(now() - interval '14 days') and p.audience = 'everyone' and p.removed_at is null and not p.hidden
+  where p.id > app.since(now() - interval '14 days') and p.audience = 'everyone' and p.removed_at is null
+    and not exists (select from people a where a.id = p.author and a.private)
   group by t.tag having count(distinct p.author) >= 2
   order by 2 desc, 1 limit least(many, 20)
 $$;

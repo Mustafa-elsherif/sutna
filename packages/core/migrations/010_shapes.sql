@@ -38,18 +38,18 @@ create function app.post(p posts) returns jsonb language sql stable as $$
     'id', p.id,
     'at', uuid_extract_timestamp(p.id),
     'author', app.card(p.author),
-    'mine', case when p.hidden then app.wrote(p.id) else p.author = app.me() end,
+    'mine', p.author = app.me(),
     'room', app.room_tag(p.room),
     'kind', p.kind,
     'words', p.words,
     'audience', p.audience,
     'audience_is', p.audience_is,
-    'details', p.details,
     'pictures', coalesce((select jsonb_agg(app.picture(i.picture) order by i.place)
                           from post_pictures i where i.post = p.id), '[]'),
     'poll', case when p.poll_ends is not null then app.poll(p) end,
-    'settled', p.settled,
     'answer', p.answer,
+    'closed', p.closed or (p.room is null and not app.lets_me(p.author, 'remark')),
+    'pinned', p.pinned_at is not null,
     'cheers', p.cheers,
     'kinds', coalesce((select jsonb_agg(k.key order by k.value::int desc, k.key)
                        from jsonb_each_text(p.cheer_kinds) k), '[]'),
@@ -65,8 +65,7 @@ create function app.remark(r remarks) returns jsonb language sql stable as $$
     'at', uuid_extract_timestamp(r.id),
     'parent', r.parent,
     'author', app.card(r.author),
-    'mine', case when r.hidden then app.wrote(r.id) else r.author = app.me() end,
-    'asker', r.hidden,
+    'mine', r.author = app.me(),
     'words', r.words,
     'cheers', r.cheers,
     'cheered', exists (select from remark_cheers c where c.remark = r.id and c.person = app.me()),
@@ -101,13 +100,12 @@ create function app.event(e events) returns jsonb language sql stable as $$
   select jsonb_build_object(
     'id', e.id, 'title', e.title, 'about', e.about, 'place', e.place,
     'starts_at', e.starts_at, 'ends_at', e.ends_at,
-    'seats', e.seats, 'going', e.going, 'off', e.off_at is not null,
+    'going', e.going, 'off', e.off_at is not null,
     'tint', e.tint, 'cover', app.picture(e.cover),
     'host', app.card(e.host),
     'room', app.room_tag(e.room),
     'mine', e.host = app.me() or coalesce(app.leads(e.room), false),
     'my_state', g.state,
-    'came', g.came_at is not null,
     'faces', coalesce((
       select jsonb_agg(app.card(f.person)) from (
         select o.person from guests o
@@ -116,34 +114,6 @@ create function app.event(e events) returns jsonb language sql stable as $$
         limit 5
       ) f), '[]'))
   from (select) one left join guests g on g.event = e.id and g.person = app.me()
-$$;
-
-create function app.ride(which uuid) returns jsonb language sql stable as $$
-  select jsonb_build_object(
-    'id', r.id, 'driver', app.card(r.driver), 'mine', r.driver = app.me(),
-    'way', r.way, 'area', r.area, 'spot', app.ride_spot(r.id), 'leaves_at', r.leaves_at,
-    'seats', r.seats, 'taken', r.taken, 'for_women', r.for_women, 'words', r.words,
-    'off', r.off_at is not null,
-    'my_state', (select m.state from riders m where m.ride = r.id and m.person = app.me()),
-    'riders', case when r.driver = app.me() then coalesce((
-      select jsonb_agg(app.card(o.person) || jsonb_build_object('state', o.state, 'words', o.words) order by o.state desc)
-      from riders o where o.ride = r.id and app.seen(o.person)), '[]') else '[]' end)
-  from rides r where r.id = which
-$$;
-
--- Who took a turn, and about what, is given only to the one who keeps the hours.
-create function app.hours(h hours) returns jsonb language sql stable as $$
-  select jsonb_build_object(
-    'id', h.id, 'owner', app.card(h.owner), 'mine', h.owner = app.me(),
-    'place', h.place, 'words', h.words, 'starts_at', h.starts_at, 'ends_at', h.ends_at, 'minutes', h.minutes,
-    'off', h.off_at is not null,
-    'my_turn', (select t.n from turns t where t.hour = h.id and t.person = app.me()),
-    'turns', (
-      select jsonb_agg(jsonb_build_object(
-        'at', app.turn_at(h, n), 'taken', n = any (x.taken),
-        'by', (select app.card(t.person) || jsonb_build_object('words', t.words)
-               from turns t where t.hour = h.id and t.n = s.n and h.owner = app.me())) order by n)
-      from generate_series(0, app.turns_in(h) - 1) s(n), (select app.taken(h.id) as taken) x))
 $$;
 
 create function app.moment(m moments) returns jsonb language sql stable as $$
@@ -155,18 +125,34 @@ create function app.moment(m moments) returns jsonb language sql stable as $$
     'loved', exists (select from moment_loves l where l.moment = m.id and l.person = app.me()))
 $$;
 
-create function app.letter(l letters) returns jsonb language sql stable as $$
+-- A post inside a message: enough to know it by, and nothing when the reader may not open it.
+create function app.post_tag(which uuid) returns jsonb language sql stable as $$
+  select jsonb_build_object('id', p.id, 'author', app.card(p.author), 'words', left(p.words, 160),
+    'picture', (select app.picture(i.picture) from post_pictures i where i.post = p.id order by i.place limit 1))
+  from posts p where p.id = which
+$$;
+
+create function app.story(s stories) returns jsonb language sql stable as $$
   select jsonb_build_object(
-    'id', l.id, 'class_of', l.class_of, 'title', l.title, 'opens_on', l.opens_on, 'tint', l.tint,
-    'author', app.card(l.author), 'mine', coalesce(l.author = app.me(), false), 'open', l.opens_on <= current_date,
-    'words', w.words, 'picture', app.picture(w.picture))
-  from (select) one left join letter_words w on w.letter = l.id
+    'id', s.id, 'at', uuid_extract_timestamp(s.id), 'author', app.card(s.author), 'mine', s.author = app.me(),
+    'picture', app.picture(s.picture), 'words', s.words, 'tint', s.tint, 'audience', s.audience, 'ends_at', s.ends_at,
+    'seen', s.author = app.me() or exists (select from story_views v where v.story = s.id and v.person = app.me()),
+    'loved', exists (select from story_views v where v.story = s.id and v.person = app.me() and v.loved),
+    'views', case when s.author = app.me() then s.views end,
+    'loves', case when s.author = app.me() then s.loves end)
 $$;
 
 create function app.message(m messages) returns jsonb language sql stable as $$
   select jsonb_build_object(
     'id', m.id, 'chat', m.chat, 'author', app.card(m.author), 'mine', coalesce(m.author = app.me(), false),
-    'words', m.words, 'picture', app.picture(m.picture), 'at', m.at)
+    'words', m.words, 'picture', app.picture(m.picture), 'at', m.at,
+    'post', app.post_tag(m.post),
+    'story', (select jsonb_build_object('id', s.id, 'words', left(s.words, 80), 'tint', s.tint, 'picture', app.picture(s.picture))
+              from stories s where s.id = m.story),
+    'answers', (select jsonb_build_object('id', a.id, 'mine', a.author = app.me(), 'words', left(a.words, 120), 'picture', a.picture is not null)
+                from messages a where a.id = m.answers),
+    'hearts', (select count(*) from message_hearts h where h.message = m.id),
+    'hearted', exists (select from message_hearts h where h.message = m.id and h.person = app.me()))
 $$;
 
 create function app.person(who uuid) returns jsonb language sql stable as $$
@@ -176,9 +162,23 @@ create function app.person(who uuid) returns jsonb language sql stable as $$
     'listed_as', case when p.listed_as <> p.name then p.listed_as else '' end,
     'followers', (select count(*) from follows f where f.followed = p.id),
     'following', (select count(*) from follows f where f.follower = p.id),
-    'posts', (select count(*) from posts o where o.author = p.id),
+    'posts', (select count(*) from posts o where o.author = p.id and o.room is null),
     'i_follow', exists (select from follows f where f.follower = app.me() and f.followed = p.id),
     'follows_me', exists (select from follows f where f.follower = p.id and f.followed = app.me()),
+    'private', p.private,
+    'open', app.open_to_me(p.id),
+    'asked', exists (select from follow_asks a where a.asker = app.me() and a.asked = p.id),
+    'asks_me', exists (select from follow_asks a where a.asker = p.id and a.asked = app.me()),
+    'muted', exists (select from mutes m where m.person = app.me() and m.muted = p.id),
+    'close', exists (select from close_friends c where c.person = app.me() and c.friend = p.id),
+    'takes_messages', app.lets_me(p.id, 'message'),
+    'story', (select case when bool_and(exists (select from story_views v where v.story = s.id and v.person = app.me())) then 'seen' else 'new' end
+              from stories s where s.author = p.id and s.ends_at > now() having count(*) > 0),
+    'highlights', coalesce((
+      select jsonb_agg(jsonb_build_object('id', h.id, 'title', h.title,
+               'cover', (select case when s.picture is null then jsonb_build_object('tint', s.tint) else app.picture(s.picture) end
+                         from highlighted k join stories s on s.id = k.story where k.highlight = h.id order by s.id limit 1)) order by h.id)
+      from highlights h where h.owner = p.id and exists (select from highlighted k where k.highlight = h.id)), '[]'),
     'projects', coalesce((
       select jsonb_agg(jsonb_build_object('id', j.id, 'title', j.title, 'about', j.about, 'link', j.link,
                'picture', app.picture(j.picture), 'year', j.year,
@@ -192,6 +192,6 @@ create function app.person(who uuid) returns jsonb language sql stable as $$
     'rooms', coalesce((
       select jsonb_agg(app.room_card(r) order by r.official desc, r.members desc)
       from members m join rooms r on r.id = m.room
-      where m.person = p.id and m.state = 'in' and r.door <> 'hidden' and r.closed_at is null), '[]'))
+      where m.person = p.id and m.state = 'in' and r.closed_at is null), '[]'))
   from people p where p.id = who
 $$;

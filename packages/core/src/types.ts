@@ -2,11 +2,14 @@
 
 export type Role = "student" | "assistant" | "professor" | "staff" | "graduate";
 export type Audience = "everyone" | "school" | "program" | "class" | "followers" | "room";
-export type PostKind = "post" | "question" | "team" | "lost" | "found" | "notice";
+export type PostKind = "post" | "question" | "notice";
 export type CheerKind = "like" | "love" | "bravo" | "laugh" | "sad" | "idea";
 export type Tint = "purple" | "coral" | "teal";
 export type RoomKind = "course" | "club" | "class" | "project" | "interest" | "office";
-export type Door = "open" | "ask" | "hidden";
+export type Door = "open" | "ask";
+export type StoryTint = Tint | "night" | "sand";
+/** Whom one lets message, comment and mention. */
+export type Whom = "everyone" | "followed" | "nobody";
 export type NoticeKind =
   | "cheer"
   | "remark"
@@ -15,22 +18,17 @@ export type NoticeKind =
   | "mention"
   | "answer"
   | "follow"
+  | "follow-ask"
+  | "follow-yes"
+  | "story-love"
   | "thanks"
   | "room-asked"
   | "room-in"
   | "room-invited"
   | "room-post"
   | "event-new"
-  | "event-in"
   | "event-off"
-  | "ride-asked"
-  | "ride-in"
-  | "ride-no"
-  | "ride-off"
-  | "hours-taken"
-  | "hours-off"
   | "moment-love"
-  | "letter-open"
   | "removed";
 
 export interface Card {
@@ -79,6 +77,13 @@ export interface Me extends Card {
   cover: string | null;
   language: "ar" | "en";
   quiet: string[];
+  private: boolean;
+  may_message: Whom;
+  may_remark: Whom;
+  may_mention: Whom;
+  receipts: boolean;
+  /** Words that no comment under one's posts may hold. */
+  unwelcome: string[];
   moderator: boolean;
   admin: boolean;
   state: "new" | "active" | "suspended" | "left";
@@ -99,6 +104,17 @@ export interface Person extends Card {
   posts: number;
   i_follow: boolean;
   follows_me: boolean;
+  private: boolean;
+  /** Whether what they post is for the one asking. */
+  open: boolean;
+  /** I have asked to follow, and they have not answered. */
+  asked: boolean;
+  asks_me: boolean;
+  muted: boolean;
+  close: boolean;
+  takes_messages: boolean;
+  story: "new" | "seen" | null;
+  highlights: { id: string; title: string; cover: Partial<Picture> & { tint: string } }[];
   projects: Project[];
   thanks: Thanks[];
   rooms: RoomCard[];
@@ -115,19 +131,19 @@ export interface Poll {
 export interface Post {
   id: string;
   at: string;
-  author: Card | null;
-  /** True for one's own posts, asked with a name or without. */
+  author: Card;
   mine: boolean;
   room: { id: string; name: string; tint: Tint; official: boolean } | null;
   kind: PostKind;
   words: string;
   audience: Audience;
   audience_is: string | null;
-  details: { seats?: number; skills?: string[]; until?: string; place?: string };
   pictures: Picture[];
   poll: Poll | null;
-  settled: boolean;
   answer: string | null;
+  /** Whether the one asking may not comment: it was closed, or is not for them. */
+  closed: boolean;
+  pinned: boolean;
   cheers: number;
   kinds: CheerKind[];
   my_cheer: CheerKind | null;
@@ -140,10 +156,8 @@ export interface Remark {
   id: string;
   at: string;
   parent: string | null;
-  author: Card | null;
+  author: Card;
   mine: boolean;
-  /** The one who asked, answering in their own hidden question. */
-  asker: boolean;
   words: string;
   cheers: number;
   cheered: boolean;
@@ -185,7 +199,6 @@ export interface CampusEvent {
   place: string;
   starts_at: string;
   ends_at: string;
-  seats: number | null;
   going: number;
   off: boolean;
   tint: Tint;
@@ -193,43 +206,35 @@ export interface CampusEvent {
   host: Card;
   room: { id: string; name: string; tint: Tint; official: boolean } | null;
   mine: boolean;
-  my_state: "going" | "waiting" | "maybe" | null;
-  came: boolean;
+  my_state: "going" | "interested" | null;
   faces: Card[];
 }
 
-export interface Ride {
+/** A picture or a few words that go by themselves after a day. */
+export interface Story {
   id: string;
-  driver: Card;
+  at: string;
+  author: Card;
   mine: boolean;
-  way: "to" | "from";
-  area: string;
-  spot: string;
-  leaves_at: string;
-  seats: number;
-  taken: number;
-  for_women: boolean;
+  picture: Picture | null;
   words: string;
-  off: boolean;
-  my_state: "asked" | "in" | "no" | null;
-  riders: (Card & { state: "asked" | "in" | "no"; words: string })[];
+  tint: StoryTint;
+  audience: "everyone" | "followers" | "close";
+  ends_at: string;
+  seen: boolean;
+  loved: boolean;
+  /** Told only to the one whose story it is. */
+  views: number | null;
+  loves: number | null;
 }
 
-/** Office hours of someone who teaches or works here, cut into equal turns. */
-export interface Hours {
-  id: string;
-  owner: Card;
+/** Somebody whose stories are open now. */
+export interface Teller {
+  who: Card;
   mine: boolean;
-  place: string;
-  words: string;
-  starts_at: string;
-  ends_at: string;
-  minutes: number;
-  off: boolean;
-  /** Which turn is mine, counted from 0. */
-  my_turn: number | null;
-  /** `by` is told only to the one who keeps the hours. */
-  turns: { at: string; taken: boolean; by: (Card & { words: string }) | null }[];
+  fresh: boolean;
+  close: boolean;
+  items: Story[];
 }
 
 export interface Moment {
@@ -245,28 +250,17 @@ export interface Moment {
   loved: boolean;
 }
 
-export interface Letter {
-  id: string;
-  class_of: number;
-  title: string;
-  opens_on: string;
-  tint: Tint;
-  author: Card | null;
-  mine: boolean;
-  open: boolean;
-  words?: string;
-  picture?: Picture | null;
-}
-
 export interface ChatCard {
   id: string;
   title: string | null;
   people: Card[];
-  last: { words: string; at: string; mine: boolean; picture: boolean } | null;
+  last: { words: string; at: string; mine: boolean; picture: boolean; post: boolean } | null;
   unread: number;
   known: boolean;
   hushed: boolean;
   open: boolean;
+  /** I have written once, and they have not answered yet. */
+  waits: boolean;
 }
 
 export interface Message {
@@ -277,6 +271,12 @@ export interface Message {
   words: string;
   picture: Picture | null;
   at: string;
+  /** A post that was passed on, or nothing when the reader may not open it. */
+  post: { id: string; author: Card; words: string; picture: Picture | null } | null;
+  story: { id: string; words: string; tint: StoryTint; picture: Picture | null } | null;
+  answers: { id: string; mine: boolean; words: string; picture: boolean } | null;
+  hearts: number;
+  hearted: boolean;
 }
 
 export interface Notice {
@@ -290,9 +290,18 @@ export interface Notice {
   remark: string | null;
   room: string | null;
   event: string | null;
-  ride: string | null;
   words: string;
   seen: boolean;
+}
+
+/** Who somebody is in the university's own directory. Only moderators are told. */
+export interface Identity {
+  email: string;
+  listed_as: string;
+  /** How many of their posts, comments and stories were removed after a report. */
+  removed: number;
+  /** How many times in thirty days something of theirs was refused before it was sent. */
+  refused: number;
 }
 
 /** One of the members, as a moderator sees them. */
@@ -302,8 +311,9 @@ export interface Watched {
   admin: boolean;
   state: "active" | "suspended";
   restricted_until: string | null;
-  /** How many of their posts were removed after a report. */
-  removed: number;
+  identity: Identity;
+  joined_at: string;
+  seen_at: string | null;
 }
 
 export interface Report {
@@ -317,16 +327,11 @@ export interface Report {
   count: number;
   /** Three people reported it, so that nobody sees it until it is judged. */
   held: boolean;
-  hidden: boolean;
-  opening: { asked_by: Card; reason: string; opened: boolean; by_me: boolean } | null;
+  about: (Card & Identity) | null;
 }
 
 export interface Day {
   events: CampusEvent[];
-  rides: { to: number; from: number };
-  /** Hours that I keep, or have a turn in. */
-  hours: Hours[];
-  letters: Letter[];
   before: Moment[];
 }
 
@@ -338,6 +343,8 @@ export interface Page<T> {
 
 export interface Counts {
   notices: number;
+  /** Those waiting to follow a private account. */
+  asks: number;
   chats: number;
   requests: number;
 }
