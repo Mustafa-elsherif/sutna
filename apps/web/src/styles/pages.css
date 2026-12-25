@@ -247,6 +247,12 @@
   .swatch.teal {
     background: var(--teal);
   }
+  .swatch.night {
+    background: #181226;
+  }
+  .swatch.sand {
+    background: #e0cca6;
+  }
   .swatch[aria-pressed="true"] {
     outline-color: var(--ink);
   }
@@ -806,6 +812,10 @@
   .contact {
     columns: 2;
     column-gap: 9px;
+  }
+  .contact:not(:has(> :nth-child(2))) {
+    columns: 1;
+    max-width: 420px;
   }
   .contact button {
     display: block;
@@ -1409,7 +1419,7 @@
     .cover.person {
       height: 180px;
     }
-    .contact {
+    .contact:has(> :nth-child(3)) {
       columns: 3;
     }
   }
