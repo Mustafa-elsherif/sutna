@@ -10,6 +10,7 @@
     "./university": "./src/university.ts",
     "./keys": "./src/keys.ts",
     "./manners": "./src/manners.ts",
+    "./decency": "./src/decency.ts",
     "./invented": "./src/invented.ts",
     "./demo": "./src/demo/index.ts"
   },
