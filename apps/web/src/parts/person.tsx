@@ -23,35 +23,32 @@ export function PersonRow({ of: c, end, note }: { of: Card; end?: ReactNode; not
   );
 }
 
-export function Follow({
-  who,
-  on,
-  little = true,
-  onChange,
-}: {
-  who: Card;
-  on: boolean;
-  little?: boolean;
-  onChange?: (on: boolean) => void;
-}) {
-  const [now, setNow] = useState(on);
-  const change = useDo((to: boolean) => ask(to ? "PUT" : "DELETE", `/people/${who.id}/follow`), {
-    done: () => stale(`/people/${who.id}`, "/feed"),
-    undo: (to) => (setNow(!to), onChange?.(!to)),
-  });
+/** Follow, ask to follow a private account, or stop. */
+export function Follow({ who, on, asked = false, little = true }: { who: Card; on: boolean; asked?: boolean; little?: boolean }) {
+  const [now, setNow] = useState<"no" | "asked" | "yes">(on ? "yes" : asked ? "asked" : "no");
+  const was = now;
+  const change = useDo(
+    (to: boolean) => ask<{ following?: boolean; asked?: boolean }>(to ? "PUT" : "DELETE", `/people/${who.id}/follow`),
+    {
+      done: (r) => {
+        if (r.asked) setNow("asked");
+        stale(`/people/${who.id}`, "/feed", "/stories");
+      },
+      undo: () => setNow(was),
+    },
+  );
   return (
     <button
       type="button"
-      className={`btn ${little ? "little" : ""} ${now ? "" : "main"}`}
-      aria-pressed={now}
+      className={`btn ${little ? "little" : ""} ${now === "no" ? "main" : ""}`}
+      aria-pressed={now !== "no"}
       onClick={() => {
-        setNow(!now);
-        onChange?.(!now);
-        change.mutate(!now);
+        setNow(now === "no" ? "yes" : "no");
+        change.mutate(now === "no");
       }}
     >
-      <Icon name={now ? "user-check" : "user-plus"} />
-      {now ? say("متابع", "Following") : say("تابع", "Follow")}
+      {little && <Icon name={now === "yes" ? "user-check" : now === "asked" ? "hourglass-medium" : "user-plus"} />}
+      {now === "yes" ? say("متابع", "Following") : now === "asked" ? say("أُرسل الطلب", "Requested") : say("متابعة", "Follow")}
     </button>
   );
 }

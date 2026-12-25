@@ -8,8 +8,9 @@ import { className, programName } from "../lib/places.ts";
 import { languageNow, say } from "../lib/say.ts";
 import { PeoplePicker } from "../parts/person.tsx";
 import { Avatar } from "../ui/avatar.tsx";
+import { Held, useHeld } from "../ui/held.tsx";
 import { Icon } from "../ui/icon.tsx";
-import { Photo, usePicture } from "../ui/picture.tsx";
+import { Photo } from "../ui/picture.tsx";
 import { usePictures } from "../ui/picker.tsx";
 import { Sheet, useClose } from "../ui/sheet.tsx";
 import { toast } from "../ui/toast.tsx";
@@ -79,20 +80,17 @@ export function EditPage() {
   const [, go] = useLocation();
   const [form, setForm] = useState({ name: me.name, headline: me.headline, about: me.about, skills: me.skills, links: me.links });
   const photo = usePictures([], 1);
-  const cover = usePictures([], 1);
-  const [gone, setGone] = useState({ photo: false, cover: false });
+  const [gone, setGone] = useState(false);
+  const held = useHeld([form.name, form.headline, form.about, ...form.skills], { long: true });
   const [placing, setPlacing] = useState(false);
   const set = <K extends keyof typeof form>(key: K, to: (typeof form)[K]) => setForm((f) => ({ ...f, [key]: to }));
   const newPhoto = photo.pictures[0]?.id;
-  const newCover = cover.pictures[0]?.id;
-  const coverUrl = usePicture(gone.cover ? null : (newCover ?? me.cover), "large");
   const save = useDo(
     () =>
       ask("PATCH", "/me", {
         ...form,
         links: form.links.map((l) => (/^https?:\/\//.test(l) ? l.replace(/^http:/, "https:") : `https://${l}`)),
-        ...(newPhoto ? { photo: newPhoto } : gone.photo ? { photo: null } : {}),
-        ...(newCover ? { cover: newCover } : gone.cover ? { cover: null } : {}),
+        ...(newPhoto ? { photo: newPhoto } : gone ? { photo: null } : {}),
       }),
     {
       done: () => {
@@ -102,7 +100,7 @@ export function EditPage() {
       },
     },
   );
-  const shown: Card = { ...me, name: form.name || me.name, photo: gone.photo && !newPhoto ? null : (newPhoto ?? me.photo) };
+  const shown: Card = { ...me, name: form.name || me.name, photo: gone && !newPhoto ? null : (newPhoto ?? me.photo) };
   return (
     <form
       onSubmit={(e) => {
@@ -116,31 +114,13 @@ export function EditPage() {
           <button
             type="submit"
             className="btn main little"
-            disabled={save.isPending || photo.busy || cover.busy || form.name.trim().length < 2}
+            disabled={!held.ok || save.isPending || photo.busy || form.name.trim().length < 2}
           >
             {say("حفظ", "Save")}
           </button>
         }
       />
-      <div className="cover person edit purple">
-        {coverUrl && <img src={coverUrl} alt="" />}
-        <button type="button" className="btn little glass" onClick={cover.choose}>
-          <Icon name="camera" />
-          {say("الغلاف", "Cover photo")}
-        </button>
-        {(me.cover || newCover) && !gone.cover && (
-          <button
-            type="button"
-            className="round little glass"
-            onClick={() => (cover.setPictures([]), setGone((g) => ({ ...g, cover: true })))}
-            aria-label={say("إزالة الغلاف", "Remove cover photo")}
-          >
-            <Icon name="trash" />
-          </button>
-        )}
-        {cover.field}
-      </div>
-      <section className="person-head">
+      <section className="person-head edit">
         <div className="row">
           <button type="button" className="person-photo" onClick={photo.choose} aria-label={say("تغيير الصورة", "Change photo")}>
             <Avatar of={shown} size={104} />
@@ -150,17 +130,14 @@ export function EditPage() {
           </button>
           {photo.field}
           {shown.photo && (
-            <button
-              type="button"
-              className="btn little"
-              onClick={() => (photo.setPictures([]), setGone((g) => ({ ...g, photo: true })))}
-            >
+            <button type="button" className="btn little" onClick={() => (photo.setPictures([]), setGone(true))}>
               {say("بدون صورة", "Remove photo")}
             </button>
           )}
         </div>
       </section>
       <section className="block stack roomy">
+        <Held of={held} />
         <label className="field">
           <span>{say("اسمك كما ينادونك", "Name")}</span>
           <input
