@@ -22,15 +22,13 @@ async function visit(options, language, paths) {
     ...options,
   });
   const page = await context.newPage();
-  await page.goto("http://localhost:4179/");
+  await page.goto(`http://localhost:4179/?lang=${language}`);
   await page.locator(".cast button").first().waitFor({ timeout: 45_000 });
-  if (language === "en" && (await page.locator(".welcome-language").innerText()) === "English")
-    await page.locator(".welcome-language").click();
   await page.locator(".cast button").first().click();
   await page.locator(".post").first().waitFor();
   const shots = [];
   for (const path of paths) {
-    await page.goto(`http://localhost:4179/#${path}`);
+    await page.goto(`http://localhost:4179/?lang=${language}#${path}`);
     await page
       .locator(".bone, .spin")
       .first()
@@ -62,7 +60,7 @@ const rounded = (shot, w, h, r) =>
 
 const phones = await visit(
   { viewport: { width: W, height: H }, deviceScaleFactor: SCALE, isMobile: true, hasTouch: true, colorScheme: "light" },
-  "ar",
+  "en",
   ["/", "/memories/2028", "/campus/hours"],
 );
 // Room for a phone's own bar at the top and its line at the foot, in the colours beside them.
@@ -96,16 +94,13 @@ const row = await sharp({
   create: { width: phones.length * w + (phones.length - 1) * GAP * SCALE, height: h, channels: 4, background: "#0000" },
 })
   .composite(
-    // The first page stands on the right, as Arabic reads.
-    await Promise.all(
-      phones.toReversed().map(async (shot, i) => ({ input: await framed(shot), left: i * (w + GAP * SCALE), top: 0 })),
-    ),
+    await Promise.all(phones.map(async (shot, i) => ({ input: await framed(shot), left: i * (w + GAP * SCALE), top: 0 }))),
   )
   .png()
   .toBuffer();
 await sharp(row).resize({ width: 1800 }).webp({ quality: 84 }).toFile(`${out}phones.webp`);
 
-const [wide] = await visit({ viewport: { width: 1360, height: 850 }, deviceScaleFactor: 1.5, colorScheme: "dark" }, "en", ["/"]);
+const [wide] = await visit({ viewport: { width: 1360, height: 850 }, deviceScaleFactor: 1.5, colorScheme: "light" }, "en", ["/"]);
 await sharp(await rounded(wide, 2040, 1275, 26))
   .webp({ quality: 84 })
   .toFile(`${out}wide.webp`);

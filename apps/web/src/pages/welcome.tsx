@@ -74,7 +74,7 @@ export function Welcome({ demo }: { demo: boolean }) {
         onClick={() => {
           speak(languageNow() === "ar" ? "en" : "ar");
           // The invented people speak the visitor's language, so the demo begins again.
-          if (__DEMO__) location.reload();
+          if (__DEMO__) location.href = location.pathname;
           else redraw();
         }}
       >

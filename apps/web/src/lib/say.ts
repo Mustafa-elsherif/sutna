@@ -32,8 +32,10 @@ export function speak(to: Language): void {
   document.documentElement.dir = to === "ar" ? "rtl" : "ltr";
 }
 
-/** What was chosen before, then what the browser speaks, then Arabic. */
+/** What the link asks for with ?lang=en, then what was chosen before, then what the browser speaks, then Arabic. */
 export function findLanguage(): Language {
+  const asked = new URLSearchParams(location.search).get("lang");
+  if (asked === "ar" || asked === "en") return asked;
   const kept = read(KEY);
   if (kept === "ar" || kept === "en") return kept;
   return navigator.languages.some((l) => l.startsWith("ar")) || !navigator.languages.some((l) => l.startsWith("en"))

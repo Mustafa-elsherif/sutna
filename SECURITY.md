@@ -18,6 +18,7 @@ repository. You will get an answer within three days. Whoever finds something re
 | Another site cannot act in your name | `SameSite=Lax`, and every change must come from our own origin |
 | What someone wrote never runs | The page builds text as text. Its policy allows no inline script, no `eval`, and requires trusted types. [`site.ts`](apps/server/src/site.ts) |
 | A picture tells only what it shows | Every picture is drawn again from its pixels. Where it was taken, and with what, is lost on the way. SVG is not taken |
+| Offensive words and pictures are stopped at the door | Every field that others read is checked before it is kept, and each picture is looked at by a model on this server. What it can and cannot do: [`community.md`](docs/community.md) |
 | Nobody can flood it | Limits for each person and each kind of thing, for each address at the door, and on the size of what is sent |
 
 Each of these has tests, in [`packages/core/test`](packages/core/test), [`apps/server/test`](apps/server/test) and

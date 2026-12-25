@@ -6,7 +6,7 @@ should read it against the Personal Data Protection Law (151 of 2020) and the un
 
 | What | Why | Who sees it | How long |
 | --- | --- | --- | --- |
-| University address and the directory's id for the person | To know who came in | Nobody in the app. The administrator sees the address of a suspended account | Until the account is deleted |
+| University address and the directory's id for the person | To know who came in | Nobody in the app, moderators and administrators included. Its owner sees it, covered until they tap it | Until the account is deleted |
 | Name as the university lists it | So that a changed name can still be told | Everyone signed in, when it differs from the name shown | The same |
 | School, program, class, role | They decide who sees what | Everyone signed in | The same |
 | Photo, cover, headline, about, skills, projects | The person's own page | Everyone signed in | Until the person removes them |
@@ -33,7 +33,7 @@ notification to a closed browser passes through the browser's maker, encrypted s
 
 - **Take everything**: Settings, Privacy, *Download everything about you*. One file with every row that names them.
 - **Leave**: Settings, Privacy, *Delete my account*. Posts, comments, hidden questions, pictures and the page go at once. A room
-  they owned goes to its longest-serving lead.
+  they owned goes to its longest-serving admin.
 - **Not be found by someone**: block them. Neither sees the other anywhere, and the other is not told.
 - **Turn off each kind of notice** apart from those about their own seats, rides and turns.
 
