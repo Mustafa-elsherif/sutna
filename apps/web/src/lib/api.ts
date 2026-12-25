@@ -139,6 +139,13 @@ export function troubleIn(e: unknown): string {
       return say("هذا الرمز ليس لأحد الحضور، أو استُخدم من قبل.", "This code isn't valid for this event, or it was already used.");
     case "already":
       return say("سبق أن فعلت ذلك.", "You've already done this.");
+    case "restricted": {
+      const days = Math.max(1, Math.ceil(wait / 86_400));
+      return say(
+        `أوقف أحد المشرفين الكتابة من حسابك مؤقتًا. يمكنك الكتابة مجددًا بعد ${days} يوم.`,
+        `A moderator has temporarily restricted your account. You can post again in ${days} ${days === 1 ? "day" : "days"}.`,
+      );
+    }
     case "paused":
       return say(
         `رُفض ما كتبته أكثر من مرة، لذا أُوقفت الكتابة مؤقتًا لمدة ${Math.ceil(wait / 60)} دقيقة. لم يتغير شيء من منشوراتك السابقة.`,

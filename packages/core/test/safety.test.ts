@@ -73,7 +73,7 @@ test("a suspended person is out at once, and may be let back", async () => {
   expect((await troll.try("GET", "/me")).status).toBe(401);
   // What a suspended person wrote goes with them, and comes back with them.
   expect((await mona.try("GET", `/posts/${p.id}`)).status).toBe(404);
-  expect((await adam.get("/desk")).suspended).toMatchObject([{ name: "Troll" }]);
+  expect(await adam.get("/desk/people?only=restricted")).toMatchObject([{ card: { name: "Troll" }, state: "suspended" }]);
   await adam.put(`/desk/people/${troll.id}`, { back: "اعتذر" });
   expect((await mona.get(`/posts/${p.id}`)).words).toBe("سبام سبام");
   // A moderator is not suspended by another.

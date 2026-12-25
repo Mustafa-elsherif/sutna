@@ -295,6 +295,17 @@ export interface Notice {
   seen: boolean;
 }
 
+/** One of the members, as a moderator sees them. */
+export interface Watched {
+  card: Card;
+  moderator: boolean;
+  admin: boolean;
+  state: "active" | "suspended";
+  restricted_until: string | null;
+  /** How many of their posts were removed after a report. */
+  removed: number;
+}
+
 export interface Report {
   id: string;
   at: string;

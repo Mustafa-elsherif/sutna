@@ -71,6 +71,9 @@ export function doing(host: Host): Doing {
     const who = c.get("who");
     const wait = host.limits.take(who.id, measure);
     if (wait) throw new Refusal(429, "slow-down", wait);
+    // Reading, reporting and one's own account stay open to whoever a moderator has restricted.
+    if (who.restricted && !["read", "report", "account"].includes(measure) && c.req.method !== "DELETE")
+      throw new Refusal(403, "restricted", who.restricted);
     const writing = measure === "write" || measure === "post" || measure === "message";
     const paused = writing ? (host.patience?.left(who.id) ?? 0) : 0;
     if (paused) throw new Refusal(429, "paused", paused);

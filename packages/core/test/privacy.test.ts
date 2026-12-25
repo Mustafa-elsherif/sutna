@@ -52,10 +52,11 @@ test("a person sees their own address and nobody else's, and may take their data
   expect(JSON.stringify(mine)).not.toContain("omar.fathy");
 });
 
-test("only a moderator sees the addresses of suspended accounts", async () => {
+test("not even a moderator is given anybody's address", async () => {
   await w.owner(async (sql) => sql`update people set moderator = true where id = ${hala.id}`);
   await w.owner(async (sql) => sql`update people set state = 'suspended' where id = ${omar.id}`);
-  const seen = await hala.get("/desk");
-  expect(JSON.stringify(seen)).toContain("omar.fathy@sut.edu.eg");
-  expect((await mona.try("GET", "/desk")).status).toBe(403);
+  for (const door of ["/desk", "/desk/people", "/desk/people?only=restricted", "/desk/book"]) {
+    expect([door, JSON.stringify(await hala.get(door)).includes("@sut.edu.eg")]).toEqual([door, false]);
+    expect((await mona.try("GET", door)).status).toBe(403);
+  }
 });

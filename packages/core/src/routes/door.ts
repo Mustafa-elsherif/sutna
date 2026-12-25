@@ -56,6 +56,7 @@ export async function whoHolds(host: Host, key: string): Promise<{ who: Who; ses
   return asOwner(host.db, async (sql) => {
     const [row] = await sql<Who & { session: string; stale: boolean }>`
       select p.id, p.role, p.school, p.program, p.class_of, p.state, p.language, p.moderator, p.admin,
+             greatest(0, ceil(extract(epoch from p.restricted_until - now())))::int as restricted,
              s.id as session, s.used_at < now() - interval '1 hour' or p.seen_at is null as stale
       from sessions s join people p on p.id = s.person where s.token_hash = ${mark} and s.ends_at > now()`;
     if (!row) return null;

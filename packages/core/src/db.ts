@@ -25,6 +25,8 @@ export interface Who {
   language: "ar" | "en";
   moderator: boolean;
   admin: boolean;
+  /** Seconds until this person may write again, when a moderator has stopped them for a while. */
+  restricted?: number;
 }
 
 /** A piece of SQL with its values, to be put inside another. */

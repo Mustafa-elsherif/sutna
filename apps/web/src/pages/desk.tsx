@@ -1,13 +1,13 @@
-import type { Card, Report, Role } from "@sutna/core/types";
+import type { Card, Report, Role, Watched } from "@sutna/core/types";
 import { useState } from "react";
 import { Link } from "wouter";
 import { ask, stale, useAsk, useDo } from "../lib/api.ts";
 import { useMe, watches } from "../lib/me.tsx";
+import { about } from "../lib/places.ts";
 import { number, say } from "../lib/say.ts";
 import { ago, dayMonth } from "../lib/time.ts";
-import { PeoplePicker } from "../parts/person.tsx";
 import { REASONS } from "../parts/report.tsx";
-import { roleName } from "../ui/avatar.tsx";
+import { Avatar, roleName } from "../ui/avatar.tsx";
 import { Empty, Spin, Trouble } from "../ui/bits.tsx";
 import { Icon } from "../ui/icon.tsx";
 import { usePicture } from "../ui/picture.tsx";
@@ -29,7 +29,6 @@ interface Numbers {
 interface Desk {
   reports: Report[];
   numbers: Numbers;
-  suspended: { id: string; name: string; email: string }[];
 }
 interface Line {
   n: number;
@@ -91,7 +90,7 @@ export function DeskPage() {
       )}
       {data && tab === "numbers" && <TheNumbers of={data.numbers} />}
       {tab === "book" && <Book />}
-      {data && tab === "people" && <People admin={me.admin} suspended={data.suspended} />}
+      {tab === "people" && <People admin={me.admin} />}
     </>
   );
 }
@@ -299,7 +298,7 @@ function TheNumbers({ of: n }: { of: Numbers }) {
           </div>
         ))}
       </div>
-      <h2>{say("من هنا؟", "Members by program")}</h2>
+      <h2>{say("الأعضاء بحسب الصفة", "Members by role")}</h2>
       <table className="plain">
         <tbody>
           {(Object.entries(n.roles) as [Role, number][])
@@ -351,6 +350,8 @@ const ACTIONS: Record<string, [string, string]> = {
   "removed room": ["أغلق مجموعة", "closed a group"],
   "removed moment": ["أزال صورة من كتاب", "removed a photo"],
   "removed letter": ["أزال رسالة إلى دفعة", "removed a letter"],
+  "restricted person": ["قيّد الكتابة مؤقتًا", "restricted a member"],
+  "lifted restriction": ["رفع القيد", "lifted a restriction"],
   "let back": ["أعاد تفعيل حساب", "reinstated an account"],
   "asked to open": ["طلب كشف اسم", "requested an identity"],
   "agreed to open": ["وافق على كشف اسم", "approved an identity request"],
@@ -415,94 +416,180 @@ function Book() {
   );
 }
 
-function People({ admin, suspended }: { admin: boolean; suspended: Desk["suspended"] }) {
-  const [chosen, setChosen] = useState<Card[]>([]);
-  const [back, setBack] = useState<string | null>(null);
+const ONLY = [
+  ["all", "الكل", "All"],
+  ["student", "الطلاب", "Students"],
+  ["faculty", "هيئة التدريس", "Faculty"],
+  ["staff", "الموظفون", "Staff"],
+  ["moderators", "المشرفون", "Moderators"],
+  ["restricted", "المقيّدون", "Restricted"],
+] as const;
+
+/** Every member, what they are, and what may be done when one does not keep to the rules. */
+function People({ admin }: { admin: boolean }) {
+  const [q, setQ] = useState("");
+  const [only, setOnly] = useState<string>("all");
+  const { data } = useAsk<Watched[]>(`/desk/people?only=${only}&q=${encodeURIComponent(q.trim())}`);
+  const [open, setOpen] = useState<Watched | null>(null);
+  return (
+    <section className="block stack">
+      <input
+        className="input"
+        type="search"
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        placeholder={say("ابحث بالاسم", "Search members by name")}
+        aria-label={say("ابحث بالاسم", "Search members by name")}
+        dir="auto"
+      />
+      <div className="chips scroll">
+        {ONLY.map(([key, ar, en]) => (
+          <button type="button" className="chip" key={key} aria-pressed={only === key} onClick={() => setOnly(key)}>
+            {say(ar, en)}
+          </button>
+        ))}
+      </div>
+      {!data && <Spin />}
+      <div>
+        {data?.map((m) => (
+          <button type="button" className="person-row member" key={m.card.id} onClick={() => setOpen(m)}>
+            <Avatar of={m.card} size={42} />
+            <span className="grow">
+              <bdi className="strong">{m.card.name}</bdi>
+              <span className="dim small">{about(m.card)}</span>
+            </span>
+            {m.state === "suspended" ? (
+              <span className="chip coral">{say("موقوف", "Suspended")}</span>
+            ) : m.restricted_until ? (
+              <span className="chip coral">
+                {say(`مقيّد حتى ${dayMonth(m.restricted_until)}`, `Until ${dayMonth(m.restricted_until)}`)}
+              </span>
+            ) : m.admin ? (
+              <span className="chip purple">{say("مدير", "Administrator")}</span>
+            ) : m.moderator ? (
+              <span className="chip purple">{say("مشرف", "Moderator")}</span>
+            ) : null}
+            <Icon name="caret-right" />
+          </button>
+        ))}
+      </div>
+      {data?.length === 0 && <p className="dim quiet">{say("لا توجد نتائج", "No results")}</p>}
+      {open && (
+        <Sheet title={open.card.name} onClose={() => setOpen(null)} narrow>
+          <MemberActs of={open} admin={admin} />
+        </Sheet>
+      )}
+    </section>
+  );
+}
+
+/** A reason is asked for before anything is done, and goes into the book beside the moderator's name. */
+function MemberActs({ of: m, admin }: { of: Watched; admin: boolean }) {
+  const close = useClose();
+  const me = useMe();
+  const [what, setWhat] = useState<"1" | "7" | "30" | "suspend" | null>(null);
   const [why, setWhy] = useState("");
-  const change = useDo((c: Record<string, unknown> & { id: string }) => ask("PUT", `/desk/people/${c.id}`, c), {
+  const change = useDo((c: Record<string, unknown>) => ask("PUT", `/desk/people/${m.card.id}`, c), {
     done: () => {
       stale("/desk", "/people", "/search");
-      setBack(null);
-      setWhy("");
-      setChosen([]);
       toast(say("نُفِّذ، ودُوِّن في السجل", "Done and recorded in the audit log"));
+      close();
     },
   });
-  const one = chosen[0];
+  const held = m.state === "suspended" || m.restricted_until !== null;
+  const WAYS = [
+    ["1", say("إيقاف الكتابة يومًا", "Restrict posting for 1 day")],
+    ["7", say("إيقاف الكتابة ٧ أيام", "Restrict posting for 7 days")],
+    ["30", say("إيقاف الكتابة ٣٠ يومًا", "Restrict posting for 30 days")],
+    ["suspend", say("إيقاف الحساب", "Suspend account")],
+  ] as const;
+  const send = () => {
+    if (m.state === "suspended") change.mutate({ back: why });
+    else if (held) change.mutate({ restrict: { days: 0, why } });
+    else if (what === "suspend") change.mutate({ suspend: why });
+    else change.mutate({ restrict: { days: Number(what), why } });
+  };
   return (
-    <>
-      <section className="block stack">
-        <h2>{say("حسابات موقوفة", "Suspended accounts")}</h2>
-        {suspended.map((s) => (
-          <div key={s.id} className="stack">
-            <div className="row">
-              <span className="grow">
-                <bdi className="strong">{s.name}</bdi>
-                <span className="dim small block ltr">{s.email}</span>
-              </span>
-              <button type="button" className="btn little" onClick={() => setBack(s.id)}>
-                {say("إعادة تفعيله", "Reinstate")}
-              </button>
+    <div className="sheet-body stack">
+      <p className="dim small">
+        {about(m.card)}
+        {m.removed > 0 && ` · ${say(`${m.removed} منشورات محذوفة`, `${m.removed} removed posts`)}`}
+      </p>
+      <Link href={`/people/${m.card.id}`} className="btn wide">
+        {say("عرض الصفحة", "View profile")}
+      </Link>
+      {!m.moderator && !m.admin && (
+        <form
+          className="stack"
+          onSubmit={(e) => {
+            e.preventDefault();
+            send();
+          }}
+        >
+          {!held && (
+            <div className="choices" role="radiogroup" aria-label={say("الإجراء", "Action")}>
+              {WAYS.map(([key, words]) => (
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={what === key}
+                  className="choice"
+                  key={key}
+                  onClick={() => setWhat(key)}
+                >
+                  {words}
+                </button>
+              ))}
             </div>
-            {back === s.id && (
-              <form
-                className="row"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  change.mutate({ id: s.id, back: why });
-                }}
-              >
+          )}
+          {(held || what) && (
+            <>
+              <label className="field">
+                <span>{say("السبب، ويُدوَّن في السجل باسمك", "Reason (saved in the audit log under your name)")}</span>
                 <input
-                  className="input grow"
+                  className="input"
                   minLength={3}
                   maxLength={300}
                   required
                   value={why}
                   onChange={(e) => setWhy(e.target.value)}
-                  placeholder={say("ما السبب؟", "Why?")}
-                  aria-label={say("السبب", "Reason")}
                   dir="auto"
                 />
-                <button type="submit" className="btn main little">
-                  {say("إعادة تفعيله", "Reinstate")}
-                </button>
-              </form>
-            )}
-          </div>
-        ))}
-        {suspended.length === 0 && <p className="dim small">{say("لا أحد", "No one")}</p>}
-      </section>
-      {admin && (
-        <section className="block stack">
-          <h2>{say("الصفات والإشراف", "Roles and moderators")}</h2>
-          <PeoplePicker chosen={chosen} set={(all) => setChosen(all.slice(-1))} most={1} />
-          {one && (
-            <div className="stack">
-              <div className="chips">
-                {(["student", "assistant", "professor", "staff"] as const).map((r) => (
-                  <button
-                    type="button"
-                    className="chip"
-                    key={r}
-                    aria-pressed={one.role === r}
-                    onClick={() => change.mutate({ id: one.id, role: r })}
-                  >
-                    {roleName(r)}
-                  </button>
-                ))}
-              </div>
-              <div className="row">
-                <button type="button" className="btn grow" onClick={() => change.mutate({ id: one.id, moderator: true })}>
-                  {say("تعيينه مشرفًا", "Make a moderator")}
-                </button>
-                <button type="button" className="btn grow" onClick={() => change.mutate({ id: one.id, moderator: false })}>
-                  {say("إنهاء الإشراف", "Remove as moderator")}
-                </button>
-              </div>
-            </div>
+              </label>
+              <button type="submit" className={held ? "btn main wide" : "btn bad wide"} disabled={change.isPending}>
+                {m.state === "suspended"
+                  ? say("إعادة تفعيل الحساب", "Reinstate account")
+                  : held
+                    ? say("رفع القيد", "Lift restriction")
+                    : say("تنفيذ", "Confirm")}
+              </button>
+            </>
           )}
-        </section>
+        </form>
       )}
-    </>
+      {admin && m.state === "active" && m.card.id !== me.id && (
+        <>
+          <h2>{say("الصفة", "Role")}</h2>
+          <div className="chips">
+            {(["student", "assistant", "professor", "staff"] as const).map((r) => (
+              <button
+                type="button"
+                className="chip"
+                key={r}
+                aria-pressed={m.card.role === r}
+                onClick={() => change.mutate({ role: r })}
+              >
+                {roleName(r)}
+              </button>
+            ))}
+          </div>
+          {!m.admin && (
+            <button type="button" className="btn wide" onClick={() => change.mutate({ moderator: !m.moderator })}>
+              {m.moderator ? say("إنهاء الإشراف", "Remove as moderator") : say("تعيينه مشرفًا", "Make a moderator")}
+            </button>
+          )}
+        </>
+      )}
+    </div>
   );
 }

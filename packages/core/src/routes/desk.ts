@@ -1,7 +1,7 @@
 import type { Hono } from "hono";
 import { z } from "zod";
 import { type Act, byId, type Doing, type Env, id, nothingMore, one, Refusal, said, text } from "../kit.ts";
-import type { Card, Report } from "../types.ts";
+import type { Card, Report, Watched } from "../types.ts";
 
 const Role = z.enum(["student", "assistant", "professor", "staff", "graduate"]);
 
@@ -54,8 +54,7 @@ export function desk(app: Hono<Env>, doing: Doing): void {
                 from openings o where o.item = r.target) as opening
         from reports r where r.state = 'open' group by r.target, r.kind order by count(*) desc, 3 limit 200`;
       const { numbers } = one(await sql<{ numbers: unknown }>`select app.numbers() as numbers`);
-      const suspended = await sql<{ id: string; name: string; email: string }>`select id, name, email from app.suspended()`;
-      return { reports, numbers, suspended };
+      return { reports, numbers };
     }),
   );
   app.get(
@@ -92,12 +91,28 @@ export function desk(app: Hono<Env>, doing: Doing): void {
       return one(await sql<{ card: Card | null }>`select app.card(${who}::uuid) as card`);
     }),
   );
+  app.get(
+    "/desk/people",
+    doing("read", z.object({ q: text(0, 80).default(""), only: z.string().max(20).default("all") }), async (a) => {
+      moderating(a);
+      return a.sql<Watched>`select * from app.members_list(${a.input.q}, ${a.input.only})`;
+    }),
+  );
   app.put(
     "/desk/people/:id",
     doing(
       "write",
-      z.object({ id, back: text(3, 300).optional(), moderator: z.boolean().optional(), role: Role.optional() }),
+      z.object({
+        id,
+        back: text(3, 300).optional(),
+        restrict: z.object({ days: z.number().int().min(0).max(30), why: text(3, 300) }).optional(),
+        suspend: text(3, 300).optional(),
+        moderator: z.boolean().optional(),
+        role: Role.optional(),
+      }),
       async ({ sql, input }) => {
+        if (input.restrict) await sql`select app.restrict(${input.id}, ${input.restrict.days}, ${input.restrict.why})`;
+        if (input.suspend) await sql`select app.suspend(${input.id}, ${input.suspend})`;
         if (input.back) await sql`select app.let_back(${input.id}, ${input.back})`;
         if (input.moderator !== undefined) await sql`select app.make_moderator(${input.id}, ${input.moderator})`;
         if (input.role) await sql`select app.set_role(${input.id}, ${input.role}::app.role)`;
