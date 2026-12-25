@@ -1,6 +1,6 @@
 import type { CampusEvent, Hours, Ride } from "@sutna/core/types";
 import { AREAS } from "@sutna/core/university";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
 import { ask, stale, useAsk, useDo } from "../lib/api.ts";
 import { group } from "../lib/group.ts";
@@ -34,7 +34,7 @@ export function Campus({ part = "events" }: { part?: string }) {
   const tabs = useRef<HTMLElement>(null);
   useEffect(() => {
     // The one in use is brought into sight on a narrow screen, and the page itself stays where it is.
-    const [nav, one] = [tabs.current, tabs.current?.querySelector<HTMLElement>("[aria-current]")];
+    const [nav, one] = [tabs.current, tabs.current?.querySelector<HTMLElement>(`[data-part="${here}"]`)];
     if (nav && one) nav.scrollLeft += one.getBoundingClientRect().left - nav.getBoundingClientRect().left - 80;
   }, [here]);
   return (
@@ -42,7 +42,13 @@ export function Campus({ part = "events" }: { part?: string }) {
       <Top home title={say("الجامعة", "Campus")} end={<New part={here} />} />
       <nav className="tabs" ref={tabs} aria-label={say("أقسام الجامعة", "Campus sections")}>
         {PARTS.map(([p, ar, en]) => (
-          <Link key={p} href={p === "events" ? "/campus" : `/campus/${p}`} aria-current={p === here ? "page" : undefined} replace>
+          <Link
+            key={p}
+            data-part={p}
+            href={p === "events" ? "/campus" : `/campus/${p}`}
+            aria-current={p === here ? "page" : undefined}
+            replace
+          >
             {say(ar, en)}
           </Link>
         ))}
