@@ -32,13 +32,15 @@ export function Explore() {
   const [near, setNear] = useState(false);
   const [past, setPast] = useState(searched);
   useEffect(() => {
+    const next = typed.trim();
+    // What is asked already stands in the address. Writing it there again could undo a tap on a result.
+    if (next === q) return;
     const later = setTimeout(() => {
-      const next = typed.trim();
       setQ(next);
       go(next ? `/explore?q=${encodeURIComponent(next)}` : "/explore", { replace: true });
     }, 220);
     return () => clearTimeout(later);
-  }, [typed, go]);
+  }, [typed, q, go]);
   const keep = () => {
     if (q.length < 2) return;
     const next = [q, ...past.filter((p) => p !== q)].slice(0, 8);
