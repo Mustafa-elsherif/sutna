@@ -10,7 +10,7 @@ const NewRoom = z.object({
   name: said(2, 80),
   about: said(0, 1200, { long: true }).default(""),
   kind: z.enum(["course", "club", "class", "project", "interest", "office"]),
-  door: z.enum(["open", "ask", "hidden"]).default("open"),
+  door: z.enum(["open", "ask"]).default("open"),
   tint: tint.default("purple"),
   cover: id.nullable().default(null),
   only_leads: z.boolean().default(false),
@@ -31,7 +31,7 @@ export function rooms(app: Hono<Env>, doing: Doing): void {
       const others = await sql<{ item: Room }>`
         select app.room(r) as item from (
           select r.* from rooms r
-          where r.door <> 'hidden' and r.closed_at is null
+          where r.closed_at is null
             and not exists (select from members m where m.room = r.id and m.person = app.me() and m.state <> 'asked')
           order by (select count(*) from members m join follows f on f.followed = m.person and f.follower = app.me()
                     where m.room = r.id and m.state = 'in') desc,

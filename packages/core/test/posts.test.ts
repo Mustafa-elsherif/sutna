@@ -43,36 +43,6 @@ test("reactions are counted once each, change kind, and are taken back", async (
   expect([now.cheers, now.kinds, now.my_cheer]).toEqual([1, ["bravo"], null]);
 });
 
-test("a question asked without a name keeps the name from everyone, the page and the database alike", async () => {
-  const q: Post = await mona.post("/posts", { kind: "question", hidden: true, words: "حد فاهم الـ backpropagation؟" });
-  expect(q).toMatchObject({ author: null, mine: true });
-  const seen: Post = await omar.get(`/posts/${q.id}`);
-  expect(seen).toMatchObject({ author: null, mine: false });
-  const r: Remark = await omar.post(`/posts/${q.id}/remarks`, { words: "تعالى المكتبة أشرحها" });
-  // The one who asked answers without a name too, and is known only as the one who asked.
-  const mine: Remark = await mona.post(`/posts/${q.id}/remarks`, { words: "ينفع بكرة؟", parent: r.id });
-  expect(mine).toMatchObject({ author: null, asker: true, mine: true });
-  const everything = JSON.stringify([
-    await omar.get(`/posts/${q.id}`),
-    await omar.get(`/posts/${q.id}/remarks`),
-    await omar.get("/notices"),
-  ]);
-  expect(everything).not.toContain(mona.id);
-  expect(everything).not.toContain("Mona");
-  // Not even straight from the tables.
-  await expect(omar.sql((sql) => sql`select * from hidden_authors`)).rejects.toMatchObject({ code: "42501" });
-  expect(JSON.stringify(await omar.sql((sql) => sql`select * from posts where id = ${q.id}`))).not.toContain(mona.id);
-  await expect(omar.sql((sql) => sql`select app.writer_of(${q.id})`)).rejects.toMatchObject({ code: "42501" });
-  // The one who asked is still told that someone answered, and may choose the answer.
-  expect((await mona.get("/notices")).items[0]).toMatchObject({ kind: "remark", actor: { name: "Omar" } });
-  await mona.put(`/posts/${q.id}/answer`, { remark: r.id });
-  expect(await omar.get(`/posts/${q.id}`)).toMatchObject({ settled: true, answer: r.id });
-  expect((await omar.get("/notices")).items[0]).toMatchObject({ kind: "answer", actor: null });
-  expect((await omar.try("PUT", `/posts/${q.id}/answer`, { remark: null })).status).toBe(404);
-  // Only questions may be asked this way.
-  expect((await mona.try("POST", "/posts", { hidden: true, words: "x" })).status).toBe(400);
-});
-
 test("votes are secret, single, and told only after voting", async () => {
   const p: Post = await mona.post("/posts", { words: "المراجعة امتى؟", poll: { choices: ["السبت", "الأحد"], days: 2 } });
   expect(p.poll).toMatchObject({ told: false, mine: null });
@@ -128,4 +98,46 @@ test("pages follow each other without a gap or a repeat", async () => {
   expect(words).toEqual(Array.from({ length: 20 }, (_, i) => `رقم ${19 - i}`));
   expect(second.next).toBeNull();
   expect((await ziad.get(`/people/${hala.id}/posts`)).items).toEqual([]);
+});
+
+test("everything has a name on it: nothing can be posted or answered without one", async () => {
+  const q: Post = await mona.post("/posts", { kind: "question", hidden: true, words: "من يفهم الـ backpropagation؟" });
+  expect(q.author.name).toBe("Mona");
+  await expect(mona.sql((sql) => sql`insert into posts (words) values ('بلا اسم')`)).rejects.toMatchObject({
+    code: expect.stringMatching(/42501|23502/),
+  });
+  await expect(mona.sql((sql) => sql`insert into posts (author, words) values (${omar.id}, 'باسم غيري')`)).rejects.toMatchObject({
+    code: "42501",
+  });
+  const r: Remark = await omar.post(`/posts/${q.id}/remarks`, { words: "أشرحه لك في المكتبة" });
+  expect((await mona.get("/notices")).items[0]).toMatchObject({ kind: "remark", actor: { name: "Omar" } });
+  await mona.put(`/posts/${q.id}/answer`, { remark: r.id });
+  expect(await omar.get(`/posts/${q.id}`)).toMatchObject({ answer: r.id });
+  expect((await omar.get("/notices")).items[0]).toMatchObject({ kind: "answer", actor: { name: "Mona" } });
+  expect((await omar.try("PUT", `/posts/${q.id}/answer`, { remark: null })).status).toBe(404);
+});
+
+test("three posts at most stand at the top of a profile", async () => {
+  const lina = await w.person("Lina");
+  const made: Post[] = [];
+  for (const words of ["الأول", "الثاني", "الثالث", "الرابع"]) made.push(await lina.post("/posts", { words }));
+  for (const p of made.slice(0, 3)) expect(await lina.patch(`/posts/${p.id}`, { pinned: true })).toMatchObject({ pinned: true });
+  expect((await lina.try("PATCH", `/posts/${made[3]?.id}`, { pinned: true })).body.error).toBe("three-pins");
+  await lina.patch(`/posts/${made[0]?.id}`, { pinned: false });
+  await lina.patch(`/posts/${made[3]?.id}`, { pinned: true });
+  expect((await omar.get(`/people/${lina.id}/posts?only=pinned`)).items).toHaveLength(3);
+});
+
+test("explore shows pictures put before everyone, and nothing of a private account", async () => {
+  const [open, shut] = [await w.person("Open"), await w.person("Shut")];
+  const show = async (who: Someone, words: string, more = {}) =>
+    who.post("/posts", { words, pictures: [(await who.picture()).id], ...more });
+  await show(open, "معرض الصور");
+  await show(open, "للمتابعين", { audience: "followers" });
+  await open.post("/posts", { words: "دون صورة" });
+  await show(shut, "صورة خاصة");
+  await shut.patch("/me", { private: true });
+  const words = (await omar.get("/explore")).map((p: Post) => p.words);
+  expect(words).toContain("معرض الصور");
+  for (const no of ["للمتابعين", "دون صورة", "صورة خاصة"]) expect(words).not.toContain(no);
 });

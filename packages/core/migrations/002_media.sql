@@ -17,7 +17,7 @@ alter table people add foreign key (cover) references pictures on delete set nul
 alter table projects add foreign key (picture) references pictures on delete set null;
 
 alter table pictures enable row level security;
--- Whose picture it is stays unsaid: it could tell who asked a question without a name.
+-- Whose picture it is stays unsaid: it is known only beside what the person let others see.
 grant select (id, width, height, tint, words, bytes), delete on pictures to sutna_app;
 grant insert (id, owner, width, height, tint, words, bytes) on pictures to sutna_app;
 grant update (words) on pictures to sutna_app;

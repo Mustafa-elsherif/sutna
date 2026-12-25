@@ -1,8 +1,8 @@
 import type { Hono } from "hono";
 import { z } from "zod";
 import { nothing, part, type Part, type Sql } from "../db.ts";
-import { type Act, byId, type Doing, type Env, flag, id, one, Refusal, said, text } from "../kit.ts";
-import { tell, tellMentioned, tellWriter } from "../notify.ts";
+import { type Act, byId, type Doing, type Env, id, nothingMore, one, Refusal, said, text } from "../kit.ts";
+import { tell, tellMentioned } from "../notify.ts";
 import type { Page, Post, Remark } from "../types.ts";
 import { settleMentions, tagsIn } from "../writing.ts";
 
@@ -26,27 +26,21 @@ const MINE = part`
   or (p.room is null and (
     p.author = app.me() or p.kind = 'notice' or p.audience in ('school', 'program', 'class')
     or p.author in (select f.followed from follows f where f.follower = app.me())))`;
+/** What a person has had enough of is nowhere in their feed. Its author is not told. */
+const UNMUTED = part`p.author not in (select m.muted from mutes m where m.person = app.me())`;
 
 const Audience = z.enum(["everyone", "school", "program", "class", "followers", "room"]);
-const Kind = z.enum(["post", "question", "team", "lost", "found", "notice"]);
-const Details = z
-  .object({
-    seats: z.number().int().min(1).max(12).optional(),
-    skills: z.array(said(2, 40)).max(8).optional(),
-    until: z.iso.date().optional(),
-    place: said(2, 80).optional(),
-  })
-  .default({});
-
+const Kind = z.enum(["post", "question", "notice"]);
+/** More names than this in one text is a crowd being called, not people being spoken to. */
+const MANY_MENTIONS = 8;
 const NewPost = z.object({
   kind: Kind.default("post"),
   words: said(0, 5000, { long: true }).default(""),
   audience: Audience.default("everyone"),
   room: id.optional(),
   pictures: z.array(id).max(10).default([]),
-  details: Details,
   poll: z.object({ choices: z.array(said(1, 80)).min(2).max(6), days: z.number().int().min(1).max(14) }).optional(),
-  hidden: z.boolean().default(false),
+  closed: z.boolean().default(false),
 });
 
 async function write(a: Act<z.output<typeof NewPost>>): Promise<Post> {
@@ -64,13 +58,13 @@ async function write(a: Act<z.output<typeof NewPost>>): Promise<Post> {
           ? String(who.class_of)
           : null;
   const { words, people } = await settleMentions(sql, input.words);
+  if (people.length > MANY_MENTIONS) throw new Refusal(400, "many-mentions");
 
   const { id: post } = one(
     await sql<{ id: string }>`
-      insert into posts (author, hidden, room, kind, words, audience, audience_is, details, poll_ends)
-      values (${input.hidden ? null : who.id}, ${input.hidden}, ${input.room}, ${input.kind}, ${words}, ${audience}, ${audienceIs},
-              ${JSON.stringify(input.details)}::jsonb,
-              ${input.poll ? part`now() + make_interval(days => ${input.poll.days})` : null})
+      insert into posts (author, room, kind, words, audience, audience_is, poll_ends, closed)
+      values (${who.id}, ${input.room}, ${input.kind}, ${words}, ${audience}, ${audienceIs},
+              ${input.poll ? part`now() + make_interval(days => ${input.poll.days})` : null}, ${input.closed})
       returning id`,
   );
   if (input.pictures.length > 0) {
@@ -83,7 +77,7 @@ async function write(a: Act<z.output<typeof NewPost>>): Promise<Post> {
   }
   await tag(sql, post, words);
 
-  await tellMentioned(a, people, post, { words, nameless: input.hidden });
+  await tellMentioned(a, people, post, { words });
   if (input.kind === "notice" && input.room) {
     const members = await sql<{ person: string }>`select person from members where room = ${input.room} and state = 'in'`;
     await tell(
@@ -111,9 +105,9 @@ export function posts(app: Hono<Env>, doing: Doing): void {
       pageOfPosts(
         sql,
         input.view === "mine"
-          ? MINE
+          ? part`(${MINE}) and ${UNMUTED}`
           : input.view === "all"
-            ? part`p.room is null`
+            ? part`p.room is null and ${UNMUTED}`
             : part`exists (select from saved s where s.post = p.id and s.person = app.me())`,
         input.before,
       ),
@@ -124,16 +118,10 @@ export function posts(app: Hono<Env>, doing: Doing): void {
     doing(
       "read",
       z.object({
-        kind: z.enum(["question", "team", "lost", "found", "notice"]),
-        open: flag.default(false),
+        kind: z.enum(["question", "notice"]),
         before: id.optional(),
       }),
-      ({ sql, input }) =>
-        pageOfPosts(
-          sql,
-          part`p.room is null and p.kind = ${input.kind} ${input.open ? part`and not p.settled` : nothing}`,
-          input.before,
-        ),
+      ({ sql, input }) => pageOfPosts(sql, part`p.room is null and p.kind = ${input.kind}`, input.before),
     ),
   );
   app.get(
@@ -148,6 +136,17 @@ export function posts(app: Hono<Env>, doing: Doing): void {
       "read",
       z.object({}),
       ({ sql }) => sql<{ tag: string; people: number }>`select tag, people::int from app.lively_tags(8)`,
+    ),
+  );
+
+  /** Pictures from across the university. How they are put in order is written beside app.explore. */
+  app.get(
+    "/explore",
+    doing("read", nothingMore, async ({ sql }) =>
+      (
+        await sql<{ item: Post }>`
+            select app.post(p) as item from app.explore(45) with ordinality e(id, n) join posts p on p.id = e.id order by e.n`
+      ).map((r) => r.item),
     ),
   );
 
@@ -168,8 +167,8 @@ export function posts(app: Hono<Env>, doing: Doing): void {
       z.object({
         id,
         words: said(0, 5000, { long: true }).optional(),
-        details: Details.optional(),
-        settled: z.boolean().optional(),
+        closed: z.boolean().optional(),
+        pinned: z.boolean().optional(),
       }),
       async ({ sql, input }) => {
         if (input.words !== undefined) {
@@ -182,9 +181,12 @@ export function posts(app: Hono<Env>, doing: Doing): void {
           if (!words && pictures === 0) throw new Refusal(400, "nothing-written");
           await tag(sql, input.id, words);
         }
-        if (input.details) await sql`update posts set details = ${JSON.stringify(input.details)}::jsonb where id = ${input.id}`;
-        if (input.settled !== undefined)
-          one(await sql`update posts set settled = ${input.settled} where id = ${input.id} returning id`);
+        if (input.closed !== undefined)
+          one(await sql`update posts set closed = ${input.closed} where id = ${input.id} returning id`);
+        if (input.pinned !== undefined)
+          one(
+            await sql`update posts set pinned_at = ${input.pinned ? part`now()` : null} where id = ${input.id} and room is null returning id`,
+          );
         return one(await sql<{ item: Post }>`select app.post(p) as item from posts p where p.id = ${input.id}`).item;
       },
     ),
@@ -200,8 +202,10 @@ export function posts(app: Hono<Env>, doing: Doing): void {
     doing("react", Cheer, async (a) => {
       await a.sql`insert into cheers (post, kind) values (${a.input.id}, ${a.input.kind})
                   on conflict (post, person) do update set kind = excluded.kind`;
-      const { words } = one(await a.sql<{ words: string }>`select words from posts where id = ${a.input.id}`);
-      await tellWriter(a, "cheer", a.input.id, { post: a.input.id, words });
+      const { author, words } = one(
+        await a.sql<{ author: string; words: string }>`select author, words from posts where id = ${a.input.id}`,
+      );
+      await tell(a, [author], "cheer", { post: a.input.id, words });
     }),
   );
   app.delete(
@@ -246,14 +250,14 @@ export function posts(app: Hono<Env>, doing: Doing): void {
     "/posts/:id/answer",
     doing("write", z.object({ id, remark: id.nullable() }), async (a) => {
       const { sql, input } = a;
-      if (input.remark) one(await sql`select id from remarks where id = ${input.remark} and post = ${input.id}`);
+      const [chosen] = input.remark
+        ? [one(await sql<{ author: string }>`select author from remarks where id = ${input.remark} and post = ${input.id}`)]
+        : [];
       const { words } = one(
         await sql<{ words: string }>`
-          update posts set answer = ${input.remark}, settled = ${input.remark !== null}
-          where id = ${input.id} and kind = 'question' returning words`,
+          update posts set answer = ${input.remark} where id = ${input.id} and kind = 'question' returning words`,
       );
-      if (input.remark)
-        await tellWriter(a, "answer", input.remark, { post: input.id, remark: input.remark, words, nameless: true });
+      if (chosen) await tell(a, [chosen.author], "answer", { post: input.id, remark: input.remark, words });
     }),
   );
 
@@ -272,17 +276,24 @@ export function posts(app: Hono<Env>, doing: Doing): void {
     doing("write", z.object({ id, words: said(1, 2000, { long: true }), parent: id.optional() }), async (a) => {
       const { sql, who, input } = a;
       const { words, people } = await settleMentions(sql, input.words);
-      // Whoever asked without a name also answers without one. Nobody has to remember to.
-      const { hidden } = one(await sql<{ hidden: boolean }>`select app.wrote(id) as hidden from posts where id = ${input.id}`);
+      if (people.length > MANY_MENTIONS) throw new Refusal(400, "many-mentions");
+      const { author } = one(await sql<{ author: string }>`select author from posts where id = ${input.id}`);
       const { id: remark } = one(
         await sql<{ id: string }>`
-          insert into remarks (post, parent, author, hidden, words)
-          values (${input.id}, ${input.parent}, ${hidden ? null : who.id}, ${hidden}, ${words}) returning id`,
+          insert into remarks (post, parent, author, words)
+          values (${input.id}, ${input.parent}, ${who.id}, ${words}) returning id`,
       );
-      const about = { post: input.id, remark, words, nameless: hidden };
-      if (input.parent) await tellWriter(a, "reply", input.parent, about);
-      await tellWriter(a, "remark", input.id, { ...about, already: input.parent });
-      await tellMentioned(a, people, input.id, about);
+      const about = { post: input.id, remark, words };
+      const [above] = input.parent ? await sql<{ author: string }>`select author from remarks where id = ${input.parent}` : [];
+      // One comment is one piece of news, whichever way it reaches somebody.
+      if (above) await tell(a, [above.author], "reply", about);
+      if (above?.author !== author) await tell(a, [author], "remark", about);
+      await tellMentioned(
+        a,
+        people.filter((p) => p !== above?.author && p !== author),
+        input.id,
+        about,
+      );
       return one(await sql<{ item: Remark }>`select app.remark(r) as item from remarks r where r.id = ${remark}`).item;
     }),
   );
@@ -302,10 +313,14 @@ export function posts(app: Hono<Env>, doing: Doing): void {
     "/remarks/:id/cheer",
     doing("react", byId, async (a) => {
       await a.sql`insert into remark_cheers (remark) values (${a.input.id}) on conflict do nothing`;
-      const { post, words } = one(
-        await a.sql<{ post: string; words: string }>`select post, words from remarks where id = ${a.input.id}`,
+      const { author, post, words } = one(
+        await a.sql<{
+          author: string;
+          post: string;
+          words: string;
+        }>`select author, post, words from remarks where id = ${a.input.id}`,
       );
-      await tellWriter(a, "remark-cheer", a.input.id, { post, remark: a.input.id, words });
+      await tell(a, [author], "remark-cheer", { post, remark: a.input.id, words });
     }),
   );
   app.delete(

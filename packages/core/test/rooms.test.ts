@@ -46,22 +46,18 @@ test("behind a door one asks, and only its leads let one in", async () => {
   expect((await omar.get("/notices")).items[0]).toMatchObject({ kind: "room-in", words: "مشروع التخرج" });
 });
 
-test("a hidden room is not there for who has not been invited", async () => {
-  const room: Room = await mona.post("/rooms", { name: "مفاجأة عيد ميلاد", kind: "interest", door: "hidden" });
-  expect((await omar.try("GET", `/rooms/${room.id}`)).status).toBe(404);
-  expect((await omar.get("/search?q=مفاجأة")).rooms).toEqual([]);
-  expect((await omar.try("POST", `/rooms/${room.id}/invite`, { people: [ziad.id] })).status).toBe(404);
+test("a group may be closed to its members, but it is never a secret", async () => {
+  expect((await mona.try("POST", "/rooms", { name: "سر", kind: "interest", door: "hidden" })).status).toBe(400);
+  const room: Room = await mona.post("/rooms", { name: "مجموعة المشروع", kind: "project", door: "ask" });
+  expect(await omar.get(`/rooms/${room.id}`)).toMatchObject({ name: "مجموعة المشروع", state: null });
+  await mona.post("/posts", { room: room.id, words: "للأعضاء" });
+  expect((await omar.get(`/rooms/${room.id}/posts`)).items).toEqual([]);
   await mona.post(`/rooms/${room.id}/invite`, { people: [omar.id] });
-  expect((await omar.get("/rooms")).mine[0]).toMatchObject({ name: "مفاجأة عيد ميلاد", state: "invited", can_write: false });
   // The one who invites cannot also accept.
   await expect(
     mona.sql((sql) => sql`update members set state = 'in' where person = ${omar.id} and room = ${room.id}`),
-  ).rejects.toMatchObject({
-    code: "42501",
-  });
+  ).rejects.toMatchObject({ code: "42501" });
   expect(await omar.put(`/rooms/${room.id}/me`)).toMatchObject({ part: "member" });
-  // A room that one is in is shown on one's page, but never a hidden one.
-  expect(JSON.stringify((await ziad.get(`/people/${omar.id}`)).rooms)).not.toContain("مفاجأة");
 });
 
 test("leads lead, the owner stays, and the keys are handed over", async () => {

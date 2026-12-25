@@ -5,8 +5,9 @@ create table rooms (
   name        text not null check (char_length(name) between 2 and 80),
   about       text not null default '' check (char_length(about) <= 1200),
   kind        text not null check (kind in ('course', 'club', 'class', 'project', 'interest', 'office')),
-  door        text not null default 'open' check (door in ('open', 'ask', 'hidden')),
-  -- open: anyone reads and joins. ask: anyone sees that it exists, members read. hidden: members only.
+  door        text not null default 'open' check (door in ('open', 'ask')),
+  -- open: anyone reads and joins. ask: anyone sees that it exists, and its members read it. No group is
+  -- secret: whoever moderates has to be able to know of it.
   tint        text not null default 'purple' check (tint in ('purple', 'coral', 'teal')),
   cover       uuid references pictures on delete set null,
   founder     uuid references people on delete set null default app.me(),
@@ -37,10 +38,6 @@ create function app.leads(r uuid) returns boolean
   language sql stable security definer set search_path = public, pg_temp as
   $$ select exists (select from members where room = r and person = app.me() and state = 'in' and part <> 'member') $$;
 
-create function app.knows(r uuid) returns boolean
-  language sql stable security definer set search_path = public, pg_temp as
-  $$ select exists (select from members where room = r and person = app.me()) $$;
-
 create function app.can_read(r uuid) returns boolean
   language sql stable security definer set search_path = public, pg_temp as
   $$ select exists (select from rooms where id = r and door = 'open') or app.inside(r) $$;
@@ -52,7 +49,7 @@ grant select, delete on rooms to sutna_app;
 grant insert (id, name, about, kind, door, tint, cover, only_leads) on rooms to sutna_app;
 grant update (name, about, door, tint, cover, only_leads, closed_at) on rooms to sutna_app;
 create policy see on rooms for select to sutna_app
-  using (door <> 'hidden' or app.knows(id) or founder = app.me());
+  using (true);
 create policy found on rooms for insert to sutna_app with check (founder = app.me() and not official);
 create policy run on rooms for update to sutna_app using (app.leads(id)) with check (app.leads(id));
 create policy close on rooms for delete to sutna_app using (founder = app.me());
