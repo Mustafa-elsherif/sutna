@@ -67,9 +67,29 @@ const bitmapOf = async (
   return { bytes: new Uint8Array(await (await canvas.convertToBlob({ type: "image/webp", quality })).arrayBuffer()), canvas };
 };
 
-/** What sharp does on the server, a canvas does here. */
+/** Whether a file holds more than one frame, where the browser can say. */
+async function moves(bytes: Uint8Array): Promise<boolean> {
+  const type = bytes[0] === 0x47 ? "image/gif" : bytes[0] === 0x52 ? "image/webp" : "";
+  if (!type || typeof ImageDecoder === "undefined") return false;
+  const reader = new ImageDecoder({ data: bytes.slice(), type });
+  await reader.tracks.ready;
+  const many = (reader.tracks.selectedTrack?.frameCount ?? 1) > 1;
+  reader.close();
+  return many;
+}
+
+/** What sharp does on the server, a canvas does here. Only the check for explicit pictures needs the
+ * server: its model weighs more than this whole page. */
 async function makePicture(bytes: Uint8Array): Promise<MadePicture> {
   const image = await createImageBitmap(new Blob([bytes as BlobPart]));
+  if (Math.max(image.width, image.height) < 200) throw new Error("too small to be a photograph");
+  if (await moves(bytes)) throw new Error("moving pictures are not taken");
+  const look = new OffscreenCanvas(48, 48).getContext("2d", { willReadFrequently: true });
+  look?.drawImage(image, 0, 0, 48, 48);
+  const pixels = look?.getImageData(0, 0, 48, 48).data ?? [];
+  let clear = 0;
+  for (let i = 3; i < pixels.length; i += 4) if ((pixels[i] ?? 255) < 16) clear += 1;
+  if (clear > 48 * 48 * 0.12) throw new Error("stickers and cut-outs are not taken");
   const large = await bitmapOf(image, 1600, 2400, 0.82);
   const small = await bitmapOf(image, 480, 720, 0.74);
   const dot = new OffscreenCanvas(1, 1).getContext("2d");
@@ -103,7 +123,8 @@ async function open(): Promise<{ host: Host; ask: (r: Request) => Promise<Respon
     db,
     Object.entries(steps).map(([path, text]) => ({ name: path.split("/").at(-1) as string, text })),
   );
-  await seed(db);
+  // The page says in the worker's name which language it is read in.
+  await seed(db, self.name === "sutna-en" ? "en" : "ar");
   const host: Host = {
     db,
     origin: self.location.origin,

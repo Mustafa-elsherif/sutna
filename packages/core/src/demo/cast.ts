@@ -32,9 +32,9 @@ export const CAST: Actor[] = [
     class_of: 2028,
     photo: "plant",
     cover: "desk",
-    headline: "بعلّم الكمبيوتر يفرق بين الكشري والبصارة",
+    headline: "أعلّم الحاسوب التمييز بين الكشري والبصارة",
     about:
-      "سنة تالتة ذكاء اصطناعي. بحب الرؤية بالحاسوب، والمذاكرة بصوت عالي، والقعدة اللي بعد المعمل.\n\nلو محتاج حد يشرحلك الـ backprop بالبلدي، ابعتلي.",
+      "السنة الثالثة، ذكاء اصطناعي. أهتم بالرؤية الحاسوبية، وأحب المذاكرة مع زملائي.\n\nإن احتجت شرحًا مبسطًا للـ backprop فراسلني.",
     skills: ["Python", "OpenCV", "PyTorch", "شرح"],
     links: ["https://example.com/nour"],
   },
@@ -46,8 +46,8 @@ export const CAST: Actor[] = [
     program: "ai-data",
     photo: "books",
     cover: "board",
-    headline: "تعلم الآلة، وأسئلة أكتر من الإجابات",
-    about: "بدرّس تعلم الآلة وتنقية البيانات. ساعات المكتب: الأحد والثلاثاء من ١٢ لـ٢، والباب مفتوح.",
+    headline: "تعلم الآلة، وأسئلة أكثر من الإجابات",
+    about: "أدرّس تعلم الآلة وتنقية البيانات. الساعات المكتبية: الأحد والثلاثاء من ١٢ إلى ٢، والباب مفتوح.",
     skills: ["تعلم الآلة", "إحصاء", "كتابة بحثية"],
   },
   {
@@ -56,8 +56,8 @@ export const CAST: Actor[] = [
     listed: "Menna Awad",
     role: "staff",
     photo: "tea",
-    headline: "شؤون الطلبة، وبردّ على الرسايل بجد",
-    about: "مكتبي في الدور الأول. اللي عنده مشكلة في الجدول أو البطاقة ييجي من ٩ لـ٣.",
+    headline: "شؤون الطلبة، ونجيب عن كل رسالة",
+    about: "مكتبي في الدور الأول. لمشكلات الجدول أو البطاقة: من ٩ إلى ٣.",
     moderator: true,
     admin: true,
   },
@@ -70,8 +70,8 @@ export const CAST: Actor[] = [
     class_of: 2026,
     photo: "bike",
     cover: "sunset",
-    headline: "من أول دفعة اتخرجت. بشتغل في التحكم الآلي",
-    about: "اتخرجت في ٢٠٢٦ وبشتغل مهندس تحكم في مصنع في العاشر. بحاول أرد على كل اللي يسألني عن أول شغل.",
+    headline: "من أول دفعة تخرجت، وأعمل في التحكم الآلي",
+    about: "تخرجت عام ٢٠٢٦ وأعمل مهندس تحكم في مصنع بالعاشر من رمضان. أجيب عن أسئلة الطلاب حول أول وظيفة.",
     skills: ["PLC", "SCADA", "كهرباء"],
   },
   {
@@ -83,7 +83,7 @@ export const CAST: Actor[] = [
     class_of: 2028,
     photo: "football",
     headline: "حارس مرمى الفريق، ومدمن Kaggle",
-    skills: ["SQL", "Python", "كورة"],
+    skills: ["SQL", "Python", "كرة قدم"],
     moderator: true,
   },
   {
@@ -107,7 +107,7 @@ export const CAST: Actor[] = [
     program: "cyber",
     class_of: 2027,
     photo: "network",
-    headline: "كابل الشبكة بيقول الحقيقة",
+    headline: "أمن الشبكات، من الكابل إلى التطبيق",
     skills: ["Linux", "Wireshark", "CTF"],
   },
   {
@@ -117,7 +117,7 @@ export const CAST: Actor[] = [
     role: "student",
     program: "cyber",
     class_of: 2027,
-    headline: "بكسر الحاجات بإذن أصحابها",
+    headline: "اختبار اختراق، بإذن أصحاب الأنظمة",
     skills: ["Python", "Web security"],
   },
   {
@@ -128,7 +128,7 @@ export const CAST: Actor[] = [
     program: "cs",
     class_of: 2029,
     photo: "cat",
-    headline: "سنة تانية، ولسه بتوه في المبنى",
+    headline: "السنة الثانية، وما زلت أضل الطريق في المبنى",
     skills: ["C++"],
   },
   {
@@ -149,7 +149,7 @@ export const CAST: Actor[] = [
     program: "games",
     class_of: 2028,
     photo: "chess",
-    headline: "بعمل لعبة عن موقف الميكروباص",
+    headline: "أطوّر لعبة عن موقف الميكروباص",
     skills: ["Unity", "C#", "Pixel art"],
   },
   {
@@ -172,7 +172,7 @@ export const CAST: Actor[] = [
     program: "electrical",
     class_of: 2028,
     photo: "scope",
-    headline: "لو فيه دخان يبقى كان شغال",
+    headline: "إلكترونيات، ولحام أنظف كل مرة",
     skills: ["Altium", "ESP32", "لحام"],
   },
   {
@@ -182,8 +182,8 @@ export const CAST: Actor[] = [
     role: "student",
     program: "electrical",
     class_of: 2028,
-    headline: "سواق المجموعة رسمي",
-    skills: ["Arduino", "سواقة"],
+    headline: "السائق الرسمي للمجموعة",
+    skills: ["Arduino", "قيادة"],
   },
   {
     key: "nada",
@@ -193,7 +193,7 @@ export const CAST: Actor[] = [
     program: "water",
     class_of: 2029,
     photo: "lab",
-    headline: "كل كوباية مية ليها قصة",
+    headline: "لكل كوب ماء قصة",
     skills: ["كيمياء", "GIS"],
   },
   {
@@ -205,7 +205,7 @@ export const CAST: Actor[] = [
     class_of: 2027,
     photo: "sketch",
     cover: "sketch",
-    headline: "برسم في المحاضرات اللي مش بتاعتي",
+    headline: "تحريك ورسم يدوي، ودفتر لا يفارقني",
     skills: ["Blender", "Storyboard", "After Effects"],
   },
   {
@@ -215,7 +215,7 @@ export const CAST: Actor[] = [
     role: "student",
     program: "product",
     class_of: 2028,
-    headline: "كرسي مريح أصعب من صاروخ",
+    headline: "تصميم كرسي مريح أصعب مما تظن",
     skills: ["Fusion 360", "نجارة", "طباعة 3D"],
   },
   {
@@ -225,7 +225,7 @@ export const CAST: Actor[] = [
     role: "student",
     program: "bis",
     class_of: 2029,
-    headline: "Excel لحد ما ييجي حاجة أحسن",
+    headline: "Excel، إلى أن يأتي ما هو أفضل",
     skills: ["Excel", "Power BI"],
   },
   {
@@ -236,7 +236,7 @@ export const CAST: Actor[] = [
     program: "it",
     class_of: 2028,
     photo: "guitar",
-    headline: "دعم فني للعيلة كلها",
+    headline: "الدعم الفني للعائلة كلها",
     skills: ["Networking", "جيتار"],
   },
   {
@@ -246,7 +246,7 @@ export const CAST: Actor[] = [
     role: "student",
     program: "ai-data",
     class_of: 2028,
-    headline: "بنضّف داتا، وبتوسّخ إيدي قهوة",
+    headline: "تنقية البيانات، والكثير من القهوة",
     skills: ["pandas", "كتابة"],
   },
   {
@@ -256,7 +256,7 @@ export const CAST: Actor[] = [
     role: "student",
     program: "it",
     class_of: 2030,
-    headline: "سنة أولى. فين مدرج ٤؟",
+    headline: "السنة الأولى. أين المدرج ٤؟",
     skills: [],
   },
   {
@@ -265,7 +265,7 @@ export const CAST: Actor[] = [
     listed: "Sherif Aziz",
     role: "professor",
     program: "electrical",
-    headline: "دواير كهربية، وصبر",
+    headline: "دوائر كهربية وصبر",
     skills: ["إلكترونيات قوى"],
   },
   {
@@ -275,7 +275,7 @@ export const CAST: Actor[] = [
     role: "assistant",
     program: "ai-data",
     photo: "notebook",
-    headline: "معيدة تعلم آلة. اسأل بدري، مش ليلة التسليم",
+    headline: "معيدة تعلم الآلة. اسأل مبكرًا، لا ليلة التسليم",
     skills: ["Python", "تعلم الآلة"],
   },
   {

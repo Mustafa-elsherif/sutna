@@ -55,3 +55,22 @@ test("nobody in it has the address of anyone real", async () => {
   // example.edu belongs to nobody: it is set aside for examples.
   expect(people.filter((p) => !p.email.endsWith("@example.edu"))).toEqual([]);
 });
+
+test("a visitor who reads English finds every line of it in English", async () => {
+  const other = await world({ demo: true });
+  await seed(other.db, "en");
+  const lines = await other.owner(
+    (sql) => sql<{ words: string }>`
+      select words from posts union all select words from remarks union all select words from messages
+      union all select name || headline || about || array_to_string(skills, ' ') from people
+      union all select name || about from rooms union all select title || about || place from events
+      union all select title || about from projects union all select words from pictures union all select words from notices
+      union all select words from moments union all select title from letters union all select words from letter_words
+      union all select area || spot || words from rides union all select place || words from hours union all select words from turns
+      union all select words from book union all select words from reports union all select words from poll_choices union all select words from thanks
+      union all select details::text from posts union all select tag from tags`,
+  );
+  expect(lines.length).toBeGreaterThan(300);
+  // Where one lives keeps the name it has in the list of places, which the page tells in both.
+  expect(lines.map((l) => l.words).filter((t) => /[\u0621-\u064a]/.test(t))).toEqual([]);
+}, 60_000);

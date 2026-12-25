@@ -1,6 +1,7 @@
 import { inventedPicture } from "@sutna/core/invented";
 import type { LiveEvent, Picture } from "@sutna/core/types";
 import { openingAt } from "../lib/opening.ts";
+import { languageNow } from "../lib/say.ts";
 import { refusedBy, type Transport } from "../lib/transport.ts";
 import { vouch } from "../lib/worker.ts";
 import type { FromWorker, ToWorker } from "./post.ts";
@@ -9,7 +10,7 @@ import type { FromWorker, ToWorker } from "./post.ts";
 import place from "./worker.ts?worker&url";
 
 export function inside(): Transport {
-  const worker = new Worker(vouch(place), { type: "module", name: "sutna" });
+  const worker = new Worker(vouch(place), { type: "module", name: `sutna-${languageNow()}` });
   const waiting = new Map<number, { done: (body: unknown) => void; refuse: (e: Error) => void }>();
   const kept = new Map<string, { large: string; small: string }>();
   const ears = new Set<(e: LiveEvent) => void>();

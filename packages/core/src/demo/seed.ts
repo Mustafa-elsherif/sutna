@@ -1,23 +1,16 @@
 import { asOwner, type Db, type Sql } from "../db.ts";
 import { schoolOf } from "../university.ts";
 import { tagsIn } from "../writing.ts";
-import { type Actor, CAST } from "./cast.ts";
-import {
-  CHATS,
-  EVENTS,
-  HOURS,
-  LETTERS,
-  MOMENTS,
-  POSTS,
-  PROJECTS,
-  type PostSeed,
-  type RemarkSeed,
-  RIDES,
-  ROOMS,
-  THANKS,
-  TROUBLE,
-} from "./content.ts";
+import { type Actor, CAST as PEOPLE } from "./cast.ts";
+import * as content from "./content.ts";
+import type { PostSeed, RemarkSeed } from "./content.ts";
+import { inEnglish } from "./english.ts";
 import MADE from "./pictures.json" with { type: "json" };
+
+/** Who they are and what they say, in the language of the visitor. seed() sets it before anything
+ * is written, and there is one seeding in the life of a demo. */
+let told = { ...content, CAST: PEOPLE };
+let tell = <T>(of: T): T => of;
 
 /** The photos of the demo, by name. `n` is the number in the file's name. */
 const PICTURES: Record<string, { n: number; width: number; height: number; tint: string; words: string; bytes: number }> = MADE;
@@ -29,7 +22,7 @@ export const pictureId = (key: string | undefined): string | null => {
   return picture ? `00000000-0000-7000-8000-0000000002${picture.n.toString(16).padStart(2, "0")}` : null;
 };
 const personId = (key: string): string => {
-  const at = CAST.findIndex((a) => a.key === key);
+  const at = told.CAST.findIndex((a) => a.key === key);
   if (at < 0) throw new Error(`there is nobody called ${key}`);
   return `00000000-0000-7000-8000-0000000001${at.toString(16).padStart(2, "0")}`;
 };
@@ -61,7 +54,11 @@ const dateOf = (d: Date) =>
 const dayFrom = (on: number) => dateOf(dayAt(on, 12));
 
 /** Fill an empty Sutna with a university of invented people in the middle of an ordinary week. */
-export async function seed(db: Db): Promise<void> {
+export async function seed(db: Db, language: "ar" | "en" = "ar"): Promise<void> {
+  if (language === "en") {
+    tell = inEnglish;
+    told = inEnglish({ ...content, CAST: PEOPLE });
+  }
   const [full] = await asOwner(db, (sql) => sql`select id from people limit 1`);
   if (full) return;
   await asOwner(db, async (sql) => {
@@ -82,7 +79,7 @@ const as = (sql: Sql, key: string) => sql`select set_config('app.me', ${personId
 
 async function people(sql: Sql): Promise<void> {
   const draw = luck(7);
-  const [first] = CAST;
+  const [first] = told.CAST;
   const row = async (id: string, a: Actor, state = "active") => {
     const joined = (a.class_of ? Math.max(2, 30 - (a.class_of - 2026) * 6) : 34) * 30 - Math.floor(draw() * 40);
     await sql`
@@ -93,25 +90,25 @@ async function people(sql: Sql): Promise<void> {
               ${a.links ?? []}::text[], ${a.moderator ?? false}, ${a.admin ?? false}, ${state},
               now() - make_interval(days => ${joined}), now() - make_interval(mins => ${Math.floor(draw() ** 3 * 9 * DAY)}))`;
   };
-  for (const a of CAST) await row(personId(a.key), a);
+  for (const a of told.CAST) await row(personId(a.key), a);
   const base = { role: "student" as const, class_of: 2029, headline: "" };
   await row("00000000-0000-7000-8000-0000000003a0", {
     ...base,
     key: "seller",
-    name: TROUBLE.seller.name,
-    listed: TROUBLE.seller.listed,
+    name: told.TROUBLE.seller.name,
+    listed: told.TROUBLE.seller.listed,
   });
   await row(
     "00000000-0000-7000-8000-0000000003a1",
-    { ...base, key: "old", name: "إعلانات الكورسات", listed: "Course Ads" },
+    { ...base, key: "old", name: tell("إعلانات الكورسات"), listed: "Course Ads" },
     "suspended",
   );
 
   for (const [key, p] of Object.entries(PICTURES)) {
     await sql`insert into pictures (id, owner, width, height, tint, words, bytes)
-              values (${pictureId(key)}, ${personId((first as Actor).key)}, ${p.width}, ${p.height}, ${p.tint}, ${p.words}, ${p.bytes})`;
+              values (${pictureId(key)}, ${personId((first as Actor).key)}, ${p.width}, ${p.height}, ${p.tint}, ${tell(p.words)}, ${p.bytes})`;
   }
-  for (const a of CAST) {
+  for (const a of told.CAST) {
     if (a.photo || a.cover) {
       await sql`update people set photo = ${pictureId(a.photo)}, cover = ${pictureId(a.cover)}
                 where id = ${personId(a.key)}`;
@@ -120,8 +117,8 @@ async function people(sql: Sql): Promise<void> {
 
   // Who follows whom: classmates mostly, and the few whom everyone follows.
   const known = new Set(["hala", "omar", "yasmine", "ahmed", "nour", "menna"]);
-  const pairs = CAST.flatMap((a) =>
-    CAST.filter((b) => {
+  const pairs = told.CAST.flatMap((a) =>
+    told.CAST.filter((b) => {
       if (a === b) return false;
       const near = a.program !== undefined && a.program === b.program;
       return draw() < (near ? 0.75 : known.has(b.key) ? 0.62 : 0.22);
@@ -131,11 +128,11 @@ async function people(sql: Sql): Promise<void> {
     .filter(([a, b]) => !(a === personId("nour") && ["lina", "salma", "farida", "hana", "jana"].some((k) => b === personId(k))));
   await sql`insert into follows (follower, followed) select a, b from unnest(${pairs.map(([a]) => a)}::uuid[], ${pairs.map(([, b]) => b)}::uuid[]) t(a, b)`;
 
-  for (const t of THANKS) {
+  for (const t of told.THANKS) {
     await sql`insert into thanks (id, giver, taker, words, skill)
               values (uuidv7(make_interval(days => ${-t.ago})), ${personId(t.by)}, ${personId(t.to)}, ${t.words}, ${t.skill})`;
   }
-  for (const p of PROJECTS) {
+  for (const p of told.PROJECTS) {
     await sql`insert into projects (owner, title, about, link, picture, year, mates)
               values (${personId(p.by)}, ${p.title}, ${p.about}, ${p.link}, ${pictureId(p.picture)}, ${p.year}, ${p.mates.map(personId)}::uuid[])`;
   }
@@ -144,7 +141,7 @@ async function people(sql: Sql): Promise<void> {
 async function makeRooms(sql: Sql): Promise<Map<string, string>> {
   const draw = luck(11);
   const rooms = new Map<string, string>();
-  for (const [i, r] of ROOMS.entries()) {
+  for (const [i, r] of told.ROOMS.entries()) {
     const [made] = await sql<{ id: string }>`
       insert into rooms (id, name, about, kind, door, tint, cover, only_leads, official, founder)
       values (uuidv7(make_interval(days => ${-400 + i * 9})), ${r.name}, ${r.about}, ${r.kind}, ${r.door ?? "open"}, ${r.tint},
@@ -170,7 +167,7 @@ async function makeRooms(sql: Sql): Promise<Map<string, string>> {
 
 async function makeEvents(sql: Sql, rooms: Map<string, string>): Promise<Map<string, string>> {
   const events = new Map<string, string>();
-  for (const e of EVENTS) {
+  for (const e of told.EVENTS) {
     const from = dayAt(e.on, e.from);
     const to = new Date(from.getTime() + e.hours * 3_600_000);
     const [made] = await sql<{ id: string }>`
@@ -193,23 +190,23 @@ async function makeEvents(sql: Sql, rooms: Map<string, string>): Promise<Map<str
 /** @nour in the text of the demo becomes a mention of her. */
 const settle = (words: string): string =>
   words.replaceAll(/@([a-z]+)/g, (typed, key: string) => {
-    const a = CAST.find((c) => c.key === key);
+    const a = told.CAST.find((c) => c.key === key);
     return a ? `@[${a.name}](${personId(key)})` : typed;
   });
 
 async function makePosts(sql: Sql, rooms: Map<string, string>): Promise<Map<string, string>> {
   const draw = luck(23);
   const posts = new Map<string, string>();
-  const everyone = CAST.map((c) => c.key);
+  const everyone = told.CAST.map((c) => c.key);
   // The oldest is written first, as it was.
-  for (const p of POSTS.toSorted((a, b) => b.ago - a.ago)) {
+  for (const p of told.POSTS.toSorted((a, b) => b.ago - a.ago)) {
     const id = await makePost(sql, p, rooms);
     if (p.key) posts.set(p.key, id);
     const able = (
       p.room
         ? membersOf(p.room)
         : p.audience === "program"
-          ? everyone.filter((k) => CAST.find((c) => c.key === k)?.program === "ai-data")
+          ? everyone.filter((k) => told.CAST.find((c) => c.key === k)?.program === "ai-data")
           : everyone
     ).filter((k) => k !== p.by);
     const kinds = Object.entries(p.cheers ?? {}).flatMap(([kind, many]) => Array.from({ length: many }, () => kind));
@@ -235,12 +232,12 @@ async function makePosts(sql: Sql, rooms: Map<string, string>): Promise<Map<stri
 }
 
 const membersOf = (room: string): string[] => {
-  const r = ROOMS.find((x) => x.key === room);
+  const r = told.ROOMS.find((x) => x.key === room);
   return r ? [r.owner, ...(r.leads ?? []), ...r.members] : [];
 };
 
 async function makePost(sql: Sql, p: PostSeed, rooms: Map<string, string>): Promise<string> {
-  const actor = CAST.find((a) => a.key === p.by) as Actor;
+  const actor = told.CAST.find((a) => a.key === p.by) as Actor;
   const words = settle(p.words);
   const audience = p.room ? "room" : (p.audience ?? "everyone");
   const is = {
@@ -298,7 +295,7 @@ async function makeRemark(
 }
 
 async function officeHours(sql: Sql): Promise<void> {
-  for (const h of HOURS) {
+  for (const h of told.HOURS) {
     const starts = dayAt(h.on, h.at);
     const [made] = await sql<{ id: string }>`
       insert into hours (owner, place, words, starts_at, ends_at, minutes)
@@ -312,7 +309,7 @@ async function officeHours(sql: Sql): Promise<void> {
 }
 
 async function makeRides(sql: Sql): Promise<void> {
-  for (const r of RIDES) {
+  for (const r of told.RIDES) {
     const [made] = await sql<{ id: string }>`
       insert into rides (driver, way, area, spot, leaves_at, seats, for_women, words)
       values (${personId(r.by)}, ${r.way}, ${r.area}, ${r.spot}, ${dayAt(r.on, r.at).toISOString()}::timestamptz, ${r.seats}, ${r.for_women ?? false}, ${r.words ?? ""})
@@ -325,7 +322,7 @@ async function makeRides(sql: Sql): Promise<void> {
 
 async function memories(sql: Sql, events: Map<string, string>): Promise<void> {
   const draw = luck(31);
-  for (const m of MOMENTS) {
+  for (const m of told.MOMENTS) {
     const picture = pictureId(m.picture);
     if (!picture) continue;
     // A year ago today, whatever today is.
@@ -340,13 +337,13 @@ async function memories(sql: Sql, events: Map<string, string>): Promise<void> {
       values (uuidv7(${on}::date + interval '20 hours' - now()), ${personId(m.by)}, ${m.class_of}, ${m.event ? events.get(m.event) : null}, ${picture}, ${m.words}, ${on})
       returning id`;
     const lovers = some(
-      CAST.map((c) => c.key).filter((k) => k !== m.by),
-      Math.min(m.loves, CAST.length - 1),
+      told.CAST.map((c) => c.key).filter((k) => k !== m.by),
+      Math.min(m.loves, told.CAST.length - 1),
       draw,
     ).map(personId);
     await sql`insert into moment_loves (moment, person) select ${(made as { id: string }).id}::uuid, p from unnest(${lovers}::uuid[]) p`;
   }
-  for (const l of LETTERS) {
+  for (const l of told.LETTERS) {
     const opens = typeof l.opens === "number" ? dayFrom(l.opens) : l.opens;
     const [made] = await sql<{ id: string }>`
       insert into letters (id, author, class_of, title, opens_on, tint)
@@ -356,7 +353,7 @@ async function memories(sql: Sql, events: Map<string, string>): Promise<void> {
 }
 
 async function talk(sql: Sql): Promise<void> {
-  for (const c of CHATS) {
+  for (const c of told.CHATS) {
     const ids = c.people.map(personId);
     const pair = c.title ? null : ids.toSorted().join(" ");
     const [made] = await sql<{ id: string }>`insert into chats (pair, title) values (${pair}, ${c.title}) returning id`;
@@ -381,26 +378,26 @@ async function trouble(sql: Sql): Promise<void> {
     }
   };
   const [sold] = await sql<{ id: string }>`
-    insert into posts (id, author, words) values (uuidv7('-50 minutes'::interval), '00000000-0000-7000-8000-0000000003a0', ${TROUBLE.seller.words}) returning id`;
+    insert into posts (id, author, words) values (uuidv7('-50 minutes'::interval), '00000000-0000-7000-8000-0000000003a0', ${told.TROUBLE.seller.words}) returning id`;
   await report((sold as { id: string }).id, "spam", [
-    ["farida", "بيبعت نفس الكلام لكل سنة أولى"],
+    ["farida", tell("يرسل النص نفسه إلى كل طلاب السنة الأولى")],
     ["mariam", ""],
     ["ziad", ""],
   ]);
   await as(sql, "seif");
   const [unkind] = await sql<{ id: string }>`
-    insert into posts (id, hidden, kind, words) values (uuidv7('-140 minutes'::interval), true, 'question', ${TROUBLE.unkind}) returning id`;
+    insert into posts (id, hidden, kind, words) values (uuidv7('-140 minutes'::interval), true, 'question', ${told.TROUBLE.unkind}) returning id`;
   await report((unkind as { id: string }).id, "harassment", [
-    ["salma", "الكلام على شخص معروف"],
+    ["salma", tell("الحديث عن شخص معروف")],
     ["samy", ""],
   ]);
 
   // What the moderators did before today, each line tied to the one before it.
   const past: [string, number, string, string][] = [
-    ["noha", 31, "removed post", "إعلان كورسات خارجي متكرر"],
-    ["menna", 31, "removed person", "حساب إعلانات، تلات بلاغات"],
-    ["omar", 18, "kept remark", "خلاف في الرأي، مفيهوش إهانة"],
-    ["noha", 6, "removed remark", "رقم موبايل زميلة من غير إذنها"],
+    ["noha", 31, "removed post", tell("إعلان كورسات خارجي متكرر")],
+    ["menna", 31, "removed person", tell("حساب إعلانات، ثلاثة بلاغات")],
+    ["omar", 18, "kept remark", tell("خلاف في الرأي، لا إهانة فيه")],
+    ["noha", 6, "removed remark", tell("رقم هاتف زميلة دون إذنها")],
   ];
   for (const [key, days, action, words] of past) {
     await sql`
@@ -418,7 +415,7 @@ async function news(
   rooms: Map<string, string>,
   events: Map<string, string>,
 ): Promise<void> {
-  const tell = (
+  const send = (
     to: string,
     ago: number,
     kind: string,
@@ -429,19 +426,25 @@ async function news(
         values (uuidv7(make_interval(mins => ${-ago})), ${personId(to)}, ${kind}, ${by ? personId(by) : null}, ${more.post ? posts.get(more.post) : null},
                 ${more.room ? rooms.get(more.room) : null}, ${more.event ? events.get(more.event) : null}, ${more.words ?? ""},
                 ${ago > 600 ? new Date(Date.now() - (ago - 60) * 60_000).toISOString() : null}::timestamptz)`;
-  const arm = "الدراع مسك الكوباية لأول مرة من غير ما يكسرها";
-  await tell("nour", 5, "cheer", "ahmed", { post: "arm", words: arm });
-  await tell("nour", 7, "cheer", "yasmine", { post: "arm", words: arm });
-  await tell("nour", 16, "remark", "seif", { post: "arm", words: "القابض النسخة الجاية أخف ٣٠ جرام، وبيمسك بيضة. نظريا." });
-  await tell("nour", 27, "remark", "hala", { post: "arm", words: "عايزة أشوفه في المحاضرة الجاية يا نور." });
-  await tell("nour", 32, "cheer", "omar", { post: "arm", words: arm });
-  await tell("nour", 130, "room-invited", "mariam", { room: "surprise", words: "مفاجأة لدكتورة هالة" });
-  await tell("nour", 2900, "follow", "nada", {});
-  await tell("nour", 12 * DAY, "thanks", "hala", { words: "شرحت الـ gradient descent لزمايلها أحسن ما شرحته أنا." });
-  await tell("hala", 24, "reply", "nour", { post: "arm", words: "هجيبه يا دكتورة، وهجيب كوبايات بلاستيك" });
-  await tell("hala", 300, "cheer", "rawan", { words: "كل سنة بسأل نفس السؤال في أول محاضرة" });
-  await tell("menna", 40, "remark", "lina", { room: "affairs", words: "الصورة خلفية بيضا ولا أي خلفية؟" });
-  await tell("ahmed", 2.1 * DAY - 95, "remark", "noha", { post: "firstjob", words: "ممكن نستضيفك في يوم التوظيف تقولهم بنفسك؟" });
-  await tell("ahmed", 90, "cheer", "habiba", { post: "firstjob", words: "ست شهور في أول شغل بعد التخرج" });
-  await tell("omar", 200, "room-asked", "youssef", { room: "class28", words: "ذكاء اصطناعي ٢٠٢٨" });
+  const arm = tell("أمسك الذراع الكوب لأول مرة دون أن يكسره");
+  await send("nour", 5, "cheer", "ahmed", { post: "arm", words: arm });
+  await send("nour", 7, "cheer", "yasmine", { post: "arm", words: arm });
+  await send("nour", 16, "remark", "seif", {
+    post: "arm",
+    words: tell("النسخة القادمة من القابض أخف بثلاثين جرامًا، وتمسك بيضة. نظريًا."),
+  });
+  await send("nour", 27, "remark", "hala", { post: "arm", words: tell("أريد أن أراه في المحاضرة القادمة يا نور.") });
+  await send("nour", 32, "cheer", "omar", { post: "arm", words: arm });
+  await send("nour", 130, "room-invited", "mariam", { room: "surprise", words: tell("مفاجأة للدكتورة هالة") });
+  await send("nour", 2900, "follow", "nada", {});
+  await send("nour", 12 * DAY, "thanks", "hala", { words: tell("شرحت الـ gradient descent لزملائها أفضل مما شرحته أنا.") });
+  await send("hala", 24, "reply", "nour", { post: "arm", words: tell("سأحضره يا دكتورة، ومعه أكواب بلاستيكية") });
+  await send("hala", 300, "cheer", "rawan", { words: tell("أطرح السؤال نفسه كل عام في أول محاضرة") });
+  await send("menna", 40, "remark", "lina", { room: "affairs", words: tell("هل الصورة بخلفية بيضاء أم بأي خلفية؟") });
+  await send("ahmed", 2.1 * DAY - 95, "remark", "noha", {
+    post: "firstjob",
+    words: tell("هل يمكننا استضافتك في يوم التوظيف لتقولها بنفسك؟"),
+  });
+  await send("ahmed", 90, "cheer", "habiba", { post: "firstjob", words: tell("ستة أشهر في أول وظيفة بعد التخرج") });
+  await send("omar", 200, "room-asked", "youssef", { room: "class28", words: tell("ذكاء اصطناعي ٢٠٢٨") });
 }
