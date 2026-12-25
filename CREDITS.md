@@ -46,5 +46,5 @@ mark. None of them shows this university or anyone in the demo, whose people are
 ## Everything else
 
 - The shapes of the mark, and the logo in the page's foot, belong to [ELSEWEDY University of Technology](https://www.sut.edu.eg).
-- Typeface: [Zain](https://fonts.google.com/specimen/Zain) by Boutros Fonts, SIL Open Font License 1.1.
+- Typeface: [Rubik](https://fonts.google.com/specimen/Rubik) by The Rubik Project Authors, SIL Open Font License 1.1.
 - Icons: [Phosphor](https://phosphoricons.com), MIT.

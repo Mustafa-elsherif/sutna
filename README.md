@@ -104,7 +104,7 @@ Sutna is a student's project. **It is not an official service of the university*
 university decides so. The university's logo is its own, and is used here to show what this would look like.
 
 The code is [MIT](LICENSE), so that whoever comes after can carry it on. The photographs in the demo are from Wikimedia
-Commons, each under its own licence: [CREDITS.md](CREDITS.md). Typeface: [Zain](https://fonts.google.com/specimen/Zain).
+Commons, each under its own licence: [CREDITS.md](CREDITS.md). Typeface: [Rubik](https://fonts.google.com/specimen/Rubik).
 Icons: [Phosphor](https://phosphoricons.com).
 
 Made by [Mustafa ElSherif](https://github.com/Mustafa-elsherif).

@@ -1,34 +1,38 @@
 @layer reset, base, ui, parts, pages;
 
+/* One family for both scripts, so that a name in Arabic and a word in English weigh the same. */
 @font-face {
-  font-family: Zain;
-  src: url("/fonts/zain-regular.woff2") format("woff2");
-  font-weight: 400;
+  font-family: Rubik;
+  src: url("/fonts/rubik-arabic-wght-normal.woff2") format("woff2");
+  font-weight: 300 900;
   font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+200C-200E, U+2010-2011, U+FB50-FDFF, U+FE70-FEFC;
 }
 @font-face {
-  font-family: Zain;
-  src: url("/fonts/zain-bold.woff2") format("woff2");
-  font-weight: 700;
+  font-family: Rubik;
+  src: url("/fonts/rubik-latin-ext-wght-normal.woff2") format("woff2");
+  font-weight: 300 900;
   font-display: swap;
+  unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20AB, U+2C60-2C7F;
 }
 @font-face {
-  font-family: Zain;
-  src: url("/fonts/zain-black.woff2") format("woff2");
-  font-weight: 900;
+  font-family: Rubik;
+  src: url("/fonts/rubik-latin-wght-normal.woff2") format("woff2");
+  font-weight: 300 900;
   font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-200B, U+2012-206F, U+20AC, U+2122, U+2212;
 }
 
 /* The three colours are the university's own, from its brand manual: purple 58286E, coral CF644B and
    teal 257988. Each has a darker step for small words, so that they can be read. */
 :root {
   color-scheme: light;
-  --ground: #f5f3f7;
+  --ground: #ffffff;
   --surface: #ffffff;
-  --sunk: #efebf2;
-  --line: #e6e0ea;
-  --ink: #24172c;
-  --dim: #6a6071;
+  --sunk: #f3f1f5;
+  --line: #e6e2e9;
+  --ink: #17121b;
+  --dim: #6b6571;
   --purple: #58286e;
   --purple-ink: #58286e;
   --purple-soft: #efe5f4;
@@ -42,17 +46,17 @@
   --shade: rgb(36 23 44 / 0.5);
   --lift: 0 1px 2px rgb(36 23 44 / 0.05);
   --float: 0 12px 40px rgb(36 23 44 / 0.18);
-  --bar: rgb(255 255 255 / 0.88);
-  --top: 56px;
-  --tabs: 58px;
+  --bar: rgb(255 255 255 / 0.92);
+  --top: 52px;
+  --tabs: 54px;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --ground: #15101a;
-  --surface: #1e1625;
-  --sunk: #2a2033;
-  --line: #33273c;
+  --ground: #0f0b13;
+  --surface: #0f0b13;
+  --sunk: #251d2d;
+  --line: #2c2434;
   --ink: #f2ecf5;
   --dim: #ab9fb3;
   --purple: #7d3b9b;
@@ -67,7 +71,7 @@
   --shade: rgb(0 0 0 / 0.6);
   --lift: none;
   --float: 0 12px 40px rgb(0 0 0 / 0.55);
-  --bar: rgb(30 22 37 / 0.88);
+  --bar: rgb(15 11 19 / 0.9);
 }
 
 @layer reset {
@@ -130,9 +134,9 @@
     background: var(--ground);
   }
   body {
-    font-family: Zain, "Noto Sans Arabic", "Segoe UI", system-ui, sans-serif;
-    font-size: 17px;
-    line-height: 1.5;
+    font-family: Rubik, "Noto Sans Arabic", "Segoe UI", system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.45;
     color: var(--ink);
     background: var(--ground);
     -webkit-font-smoothing: antialiased;
@@ -175,10 +179,10 @@
     color: var(--dim);
   }
   .strong {
-    font-weight: 700;
+    font-weight: 600;
   }
   .small {
-    font-size: 15px;
+    font-size: 13px;
   }
   .ltr {
     direction: ltr;
