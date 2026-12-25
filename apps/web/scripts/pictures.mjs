@@ -61,7 +61,7 @@ const rounded = (shot, w, h, r) =>
 const phones = await visit(
   { viewport: { width: W, height: H }, deviceScaleFactor: SCALE, isMobile: true, hasTouch: true, colorScheme: "light" },
   "en",
-  ["/", "/memories/2028", "/campus/hours"],
+  ["/", "/explore", "/people/00000000-0000-7000-8000-000000000100"],
 );
 // Room for a phone's own bar at the top and its line at the foot, in the colours beside them.
 const TOP = 34 * SCALE;

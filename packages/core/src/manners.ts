@@ -175,7 +175,7 @@ const THROWN: readonly (readonly [Breach, Set<string>])[] = [
       رخيص رخيصه جبان جبانه نصاب نصابه وضيع وضيعه حثاله شمام بجح بجحه
       stupid dumb fool clown loser losers pathetic worthless useless trash garbage pig pigs dog dogs donkey cow rat snake jerk
       disgusting filthy scum freak psycho ugly liar coward ass arse dick hoe brainless crap
-      7omar 7mar homar hemar 7ayawan haywan hayawan kalb klb kalba 3bee6 3abee6 3abit 8aby ghabi ghaby gaby ghabia 3abeet 3beet zebala tafeh tafha ga7sh gahsh
+      7omar 7mar homar hemar 7ayawan haywan hayawan kalb klb kalba 3bee6 3abee6 3abit 8aby ghabi ghaby gaby ghabia ghabya ghabeya ghabiya 8abya 3abeet 3beet zebala tafeh tafha ga7sh gahsh
       5anzeer khanzeer wes5 wes5a ma3tooh habla fashel
     `),
   ],
@@ -212,7 +212,10 @@ const HAS = list(
 const TOGETHER: readonly (readonly [Breach, RegExp])[] = [
   ["threat", /(?:^| )(?:ه|ح|راح |سوف |س|لا)(?:ا)?(?:قتل|موت|دبح|ضرب|كسر|عور|ولع ف|دفن|فضح|شنق|حرق)(?:ك|كي|كم|كو|يك|يكي)(?= |$)/],
   ["threat", /(?:^| )(?:ه|ح|راح |س|و)(?:ا)?(?:كسر|هشم|فتح) (?:وشك|راسك|دماغك|عضمك|سنانك|ايدك|رجلك)/],
-  ["threat", /(?:^| )(?:ه|ح|س)(?:ا)?(?:نشر|نزل|وزع|بعت|فضح) (?:كل )?(?:صورك|صورتك|محادثاتك|الشات بتاعك|فضايحك)/],
+  [
+    "threat",
+    /(?:^| )(?:ه|ح|س)(?:ا)?(?:نشر|نزل|وزع|بعت|فضح) (?:كل )?(?:صورك|صورتك|محادثاتك|الشات بتاعك|فضايحك)(?= |$)(?! (?:من|اللي من|بتاعت|النهارده|بكره|لما|في الالبوم|اول ما))/,
+  ],
   [
     "threat",
     /(?:^| )(?:اقتل|موت|اقتلي|موتي|انتحر|انتحري|اشنق|ادبح)(?: نفسك)(?= |$)|(?:^| )(?:روح|روحي|يلا) (?:موت|موتي|انتحر|انتحري)(?= |$)|(?:^| )(?:ياريتك|يا ريتك|ليتك) (?:تموت|تموتي|مت)(?= |$)|(?:^| )(?:موت|موتي) (?:بقي|يا)(?= |$)/,
@@ -220,15 +223,15 @@ const TOGETHER: readonly (readonly [Breach, RegExp])[] = [
   ["threat", /(?:^| )(?:عارف|عارفه|عارفين|هعرف|انا عارف) (?:بيتك|بيتكم|عنوانك|ساكن فين|ساكنه فين)(?: وهجيلك| وهاجيلك| وهتشوف)/],
   [
     "threat",
-    /\b(?:i ?will|ill|i ?am ?(?:gonna|going to)|im ?(?:gonna|going to)|gonna|imma|we ?will) (?:(?:find|catch|get) (?:you|u) and )?(?:kill|murder|hurt|beat|stab|shoot|destroy|rape|expose|ruin|slap|punch) (?:you|u|ur|your)\b(?! (?:at|in|to|a|an|the|some|there|with)\b)/,
+    /\b(?:i ?will|ill|i ?am ?(?:gonna|going to)|im ?(?:gonna|going to)|gonna|imma|we ?will) (?:(?:find|catch|get) (?:you|u) and )?(?:kill|murder|hurt|beat|stab|shoot|destroy|rape|expose|ruin|slap|punch) (?:you|u|ur|your)\b(?! (?:at|in|to(?! (?:every|all|people|the whole|your (?:parents|family|father|mother|friends)))|a|an|the|some|there|with)\b)/,
   ],
   [
     "threat",
-    /\b(?:kill (?:yourself|yourselves|urself|ur self)|kys|go (?:and )?die|hope (?:you|u) die|you should die|end your life|hang yourself|drink bleach)\b/,
+    /\b(?:kill (?:yourself|yourselves|urself|ur self)|kys|go (?:and )?die|hope (?:you|u) die|you should die|deserves? to die|end your life|hang yourself|drink bleach)\b/,
   ],
   [
     "threat",
-    /\b(?:i know where (?:you|u) live|watch your back|you will regret (?:this|it)|post your (?:photos|pictures|pics|chats))\b/,
+    /\b(?:i know where (?:you|u) live(?! in (?:the|this|your) game)|watch your back(?! (?:pack|posture|pain|muscles))|(?:you will|youll) regret (?:this|it)|(?:i ?will|ill) find (?:you|u)(?= and |$| wherever| anywhere)|leak (?:your|ur|her|his) (?:photos?|pictures?|pics?|chats?|videos?|nudes?)|(?:post|share|send|publish|upload) (?:your|ur) (?:photos?|pictures?|pics?|chats?|videos?) (?:everywhere|online|unless|to every|to all|to your (?:parents|family|father|mother))|or (?:i|we)(?: will|ll)? (?:post|share|send|publish|expose|upload) (?:you|your|ur)|(?:i ?will|ill) (?:post|share|publish|upload) (?:your|ur) (?:photos?|pictures?|pics?|chats?|videos?)(?! (?:from|of|in|on|to|tonight|tomorrow|today|when|after|as|if you (?:agree|like|want))))\b/,
   ],
   [
     "insult",
@@ -238,18 +241,21 @@ const TOGETHER: readonly (readonly [Breach, RegExp])[] = [
     "insult",
     /(?:^| )(?:كس|طيز) ?(?:ام|اخت|اهل|ابو)|(?:^| )(?:دين|روح|ابو|ام) (?:امك|اهلك|شكلك|اللي جابك|اللي خلفك)(?= |$)|(?:^| )(?:الله|ربنا) (?:يلعنك|يلعنكم|ياخدك|ياخدكم|يحرقك)(?= |$)/,
   ],
+  ["threat", /(?:^| )(?:ه|ح)(?:ا)?خلص عليك(?:ي)?(?= |$)(?! (?:ال|كل|شرح|في))/],
+  ["threat", /(?:^| )(?:و)?(?:ا)(?:كسر|ضرب|دبح|قتل|موت|دفن|فضح)ك(?= |$)|(?:^| )هتندمي? علي اللي(?= |$)/],
+  ["threat", /\b(?:ha|7a)(?:fda7|fd7|drab|2tel|2tl|mawt|mawet|mawit|dba7|kasar|kassar)[aei]?k(?:om|o)?\b/],
   ["threat", /(?:^| )(?:ه|ح|س)(?:ا)?(?:ندمك|ربيك|وريك|دفعك التمن) (?:علي|يا|انا|مين|ازاي|تمن)(?= |$)/],
   [
     "insult",
-    /\b(?:yel3an|yl3an|yela3an|ebn ?el|ibn ?el|welad ?el|wlad ?el) (?:abook|abouk|ommak|omak|kalb|sharmoota|wes5a|mara|din|deen)\b/,
+    /\b(?:(?:yel3an|yl3an|yela3an|yen3al|ya7ra2|ye7ra2|y7ra2)(?: (?:el|deen|din))?|(?:ya)?[eiy]?bn ?el|ibn ?el|welad ?el|wlad ?el) (?:abook|abouk|abooki|ommak|omak|ommek|omek|ahlak|ahlek|kalb|sharmoota|wes5a|mara|din|deen)\b/,
   ],
   [
     "insult",
-    /(?:^| )(?:اخرس|اخرسي|انجر|انجري|انقلع|انقلعي|اتنيل|تفو|طز فيك|غور في داهيه|غوري في داهيه|في ستين داهيه|انت عار|انتي عار|عديم التربيه|عديمه التربيه|قليل الادب|قليله الادب|قلات الادب|مش متربي|مش متربيه)(?= |$)/,
+    /(?:^| )(?:اخرس|اخرسي|انجر|انجري|انقلع|انقلعي|اتنيل|تفو|طز فيك|غور في داهيه|غوري في داهيه|في ستين داهيه|انت عار|انتي عار|عديم التربيه|عديمه التربيه|قليل الادب|قليله الادب|قلات الادب|مش متربي|مش متربيه|محدش (?:بيحبك|طايقك|عايزك)|(?:كلنا|كل الناس|الكل|كلهم) (?:بنكرهك|بيكرهوك|بتكرهك|بيكرهك|بيكرهوكي|بنكرهكي)|شكلك (?:يقرف|مقرف|وسخ)|(?:زباله|حقير|حيوان|حمار) (?:انت|انتي)|مكانك (?:الزباله|في الزباله))(?= |$)/,
   ],
   [
     "insult",
-    /\b(?:shut (?:the \w+ )?up|get lost|nobody (?:likes|wants|asked) (?:you|u)|everyone hates you|(?:piece|waste) of (?:trash|garbage|space|crap)|go to hell|(?:screw|damn) you|ugly (?:pig|dog|cow|face)|your mom|you suck|you make me sick|such an? (?:\w+ )?(?:stupid|dumb|ugly|pathetic|worthless) (?:girl|boy|guy|man|woman|person|kid|student)|(?:stupid|dumb|ugly) (?:girl|boy|kid))\b/,
+    /\b(?:shut (?:the \w+ )?up|shut (?:your|ur) (?:mouth|face|trap)|(?:you|u|such a|a) fat (?:pig|cow|ass)|get lost|nobody (?:likes|wants|asked) (?:you|u)|everyone hates you|(?:piece|waste) of (?:trash|garbage|space|crap|oxygen|air)|go to hell|(?:screw|damn) you|ugly (?:pig|dog|cow|face)|your mom|you suck|(?:you|u|your (?:face|voice)) makes? me sick|what an? (?:loser|idiot|moron|clown) (?:you|u) (?:are|r)|hope (?:you|u) (?:fail|suffer|cry)|such an? (?:\w+ )?(?:stupid|dumb|ugly|pathetic|worthless) (?:girl|boy|guy|man|woman|person|kid|student)|(?:stupid|dumb|ugly) (?:girl|boy|kid))\b/,
   ],
   [
     "sexual",
@@ -262,7 +268,7 @@ const TOGETHER: readonly (readonly [Breach, RegExp])[] = [
   ],
   [
     "sexual",
-    /\b(?:send (?:me )?(?:nudes?|sexy|naked|(?:a )?pics? of your (?:body|chest))|sleep with me|wanna (?:hook up|bang)|have sex with|naked (?:pics?|pictures?|photos?)|nice (?:ass|body(?! of))|suck my|your (?:body|boobs) (?:is|are|look))\b/,
+    /\b(?:send (?:me )?(?:nudes?|sexy|naked|(?:a )?pics? of your (?:body|chest))|sleep with me|wanna (?:hook up|bang)|have sex with|naked (?:pics?|pictures?|photos?)|(?:pics?|pictures?|photos?|videos?) (?:of (?:you|yourself) )?without (?:your |any )?clothes|nice (?:ass|body(?! of))|suck my|your (?:body|boobs) (?:is|are|look))\b/,
   ],
   [
     "slur",

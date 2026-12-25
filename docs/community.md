@@ -29,9 +29,11 @@ details, headlines, skills. [`manners.ts`](../packages/core/src/manners.ts)
 
 There is no sticker, GIF or meme picker, no voice note and no video: only what can be checked can be sent.
 
-**How well it does.** Two lists of sentences it had never seen were tried on it: it stopped 80 of 97 rude ones, and
-wrongly stopped 3 of 120 ordinary ones. What it got wrong was then taught to it, and all of them are now among the 532
-sentences it is [tested on](../packages/core/test/manners.sentences.ts) at every change. Expect it to miss some.
+**How well it does.** Four lists of sentences it had never seen were tried on it, one after the other: it stopped 128 of
+172 rude ones, and wrongly stopped 7 of 170 ordinary ones. The third list was blackmail and threats, where it was weakest.
+What each list showed was then taught to it, and almost all of them are now among the 643 sentences it is
+[tested on](../packages/core/test/manners.sentences.ts) at every change. Expect it to miss some: roughly one new insult in
+four. Every one of those can be reported, and the lists are meant to grow.
 
 ## No one can insist
 

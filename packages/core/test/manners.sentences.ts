@@ -2,6 +2,60 @@
  * pass. When somebody finds a sentence it judges wrongly, it is added here first. */
 
 export const RUDE: string[] = `
+you are a complete moron
+you're such a loser
+what a loser you are
+I hope you fail and cry
+you smell like garbage
+get out of here you clown
+go cry to your mom
+you're a waste of oxygen
+your face makes me sick
+انت فاشل ومالكش لازمة
+يا فاشلة
+انتي مقرفة
+يا معفن
+انت عيل تافه
+شكلك يقرف
+امشي يا بهيم
+يا رخيصة
+يا كداب يا نصاب
+هكسر دماغك
+هخلص عليك
+enta 3abeet
+ya ghaby
+yabn el kalb
+wtf is wrong with you bitch
+sh!t post
+زبالة انت
+I will expose you
+I will expose you to everyone
+I'll leak your photos
+i will post your pics everywhere
+send me money or I share your pictures
+watch your back after class
+i will find you
+you will regret this
+i'm gonna beat you up
+you deserve to die
+everyone hates you
+go away nobody wants you here
+هستناك بره الجامعة واكسرك
+محدش بيحبك
+كلنا بنكرهك
+مكانك الزبالة
+هبعت صورك لأهلك
+لو مبعتيش صورتك هفضحك
+send me a photo without clothes
+ابعتي صورة من غير هدوم
+you belong in the trash
+hafda7ek
+ya7ra2 omak
+kol khara
+انتي قبيحة ومقرفة
+you are ugly and disgusting
+shut your mouth
+هتندم على اللي عملته
 انت غبي
 يا غــبــي
 انت غبيييي
@@ -262,6 +316,60 @@ go back to your country
   .map((line) => line.replaceAll("\\u200B", "\u200B"));
 
 export const KIND: string[] = `
+I feel like a loser after this exam
+the clown fish in the aquarium
+garbage collection in Java
+the worthless option expired
+smell of coffee in the library
+انا فاشل في الرسم
+الفشل اول خطوة للنجاح
+محاضرة عن الجهل والتجهيل
+الكذب مش هينفعك في المقابلة
+القمامة بتتجمع قبل الظهر
+هجيلك المكتبة الساعة ٤
+هخلص عليك الشرح النهارده
+البهائم في محاضرة الزراعة
+رخيصة ونضيفة الكافتيريا دي
+سعر رخيص
+اكسر الكود واعيد كتابته
+كسر الرقم
+that shot was sick
+sick leave form
+kill switch wiring
+dumb terminal
+the ass in Animal Farm is Benjamin
+assignment assess class
+basement lab
+cocktail party problem in audio
+Scunthorpe problem lecture
+وسط البلد
+قسم الشرطة
+صدر العدد الجديد من المجلة
+جسم الروبوت جاهز
+I will expose you to new ideas in this workshop
+the lab will expose you to Linux
+I will post your photos from the trip tonight if you agree
+I'll share your pictures in the class album
+I know where you live in the game map
+you will not regret this course
+هنشر صوركم من الرحلة بكرة
+هنزل صور الرحلة على الجروب
+هتندم لو فاتك العرض
+محدش بيحب الامتحانات
+nobody likes exams
+everyone hates the 8 am section
+watch your back posture when you code
+I will find you a seat
+هستناك بره المدرج
+send me a photo of the notes
+ابعتي صورة من المحاضرة
+the trash is near gate 2
+الفيلم ده فضيحة
+فضيحة شركة إنرون في مقرر الأخلاقيات
+مش هتندم لو حضرت
+you deserve a day off
+share your photos of the event with us
+send your pictures to the album
 المحاضرة اتأجلت لبكرة الساعة ١٠ في مدرج ٣.
 هل يوجد أحد لديه ملخص مادة الإشارات؟ أحتاجه قبل الامتحان.
 محمد عبد الله علق على المنشور
