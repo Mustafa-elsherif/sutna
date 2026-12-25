@@ -1,10 +1,10 @@
-import type { Card, Report, Role, Watched } from "@sutna/core/types";
+import type { Card, Identity, Report, Role, Watched } from "@sutna/core/types";
 import { useState } from "react";
 import { Link } from "wouter";
 import { ask, stale, useAsk, useDo } from "../lib/api.ts";
 import { useMe, watches } from "../lib/me.tsx";
 import { about } from "../lib/places.ts";
-import { number, say } from "../lib/say.ts";
+import { listed, number, say } from "../lib/say.ts";
 import { ago, dayMonth } from "../lib/time.ts";
 import { REASONS } from "../parts/report.tsx";
 import { Avatar, roleName } from "../ui/avatar.tsx";
@@ -22,8 +22,9 @@ interface Numbers {
   day: number;
   rooms: number;
   moments: number;
-  guests: number;
-  rides: number;
+  stories: number;
+  refused: number;
+  waiting: number;
   weeks: { week: string; posts: number; remarks: number }[];
 }
 interface Desk {
@@ -45,10 +46,9 @@ const KIND: Record<string, [string, string]> = {
   person: ["شخص", "Person"],
   message: ["رسالة", "Message"],
   event: ["فعالية", "Event"],
-  ride: ["مشوار", "Ride"],
+  story: ["قصة", "Story"],
   room: ["مجموعة", "Group"],
   moment: ["صورة في كتاب", "Class book photo"],
-  letter: ["رسالة إلى دفعة", "Letter"],
 };
 
 export function DeskPage() {
@@ -96,16 +96,15 @@ export function DeskPage() {
 }
 
 function ReportCard({ of: r }: { of: Report }) {
-  const [open, setOpen] = useState<"judge" | "opening" | null>(null);
+  const [open, setOpen] = useState<"judge" | "member" | null>(null);
   const reason = REASONS[r.reason] ?? { ar: r.reason, en: r.reason };
-  const pictureId = r.kind === "moment" ? (/^picture ([0-9a-f-]{36})/.exec(r.copy)?.[1] ?? null) : null;
+  const pictureId = r.kind === "moment" || r.kind === "story" ? (/^picture ([0-9a-f-]{36})/.exec(r.copy)?.[1] ?? null) : null;
   const picture = usePicture(pictureId, "small");
   const to = {
     post: `/post/${r.target}`,
     person: `/people/${r.target}`,
     event: `/events/${r.target}`,
     room: `/rooms/${r.target}`,
-    letter: `/letters/${r.target}`,
   }[r.kind];
   return (
     <article className="report">
@@ -119,17 +118,13 @@ function ReportCard({ of: r }: { of: Report }) {
             {say("محجوب حتى المراجعة", "Hidden until reviewed")}
           </span>
         )}
-        {r.hidden && (
-          <span className="chip purple">
-            <Icon name="eye-slash" />
-            {say("دون اسم", "Anonymous")}
-          </span>
-        )}
         <span className="dim small">{ago(r.at)}</span>
       </header>
+      {r.about && <WhoIs of={r.about} is={r.about} />}
       {picture && <img src={picture} alt="" className="mini" />}
       <blockquote dir="auto">
-        {(pictureId ? r.copy.split("\n").slice(1).join("\n") : r.copy) || say("(صورة دون وصف)", "(photo without caption)")}
+        {(r.kind === "moment" || r.kind === "story" ? r.copy.split("\n").slice(1).join("\n") : r.copy) ||
+          say("(صورة دون وصف)", "(photo without caption)")}
       </blockquote>
       {r.words && (
         <p className="small" dir="auto">
@@ -143,12 +138,6 @@ function ReportCard({ of: r }: { of: Report }) {
             {say("عرضها في موضعها", "View in context")}
           </Link>
         )}
-        {r.hidden && (
-          <button type="button" className="btn little" onClick={() => setOpen("opening")}>
-            <Icon name="key" />
-            {say("من كتبها؟", "View author")}
-          </button>
-        )}
         <span className="grow" />
         <button type="button" className="btn main little" onClick={() => setOpen("judge")}>
           {say("اتخذ القرار", "Review")}
@@ -157,11 +146,6 @@ function ReportCard({ of: r }: { of: Report }) {
       {open === "judge" && (
         <Sheet title={say("القرار", "Decision")} onClose={() => setOpen(null)} narrow>
           <Judge of={r} />
-        </Sheet>
-      )}
-      {open === "opening" && (
-        <Sheet title={say("كشف اسم", "Identity requests")} onClose={() => setOpen(null)} narrow>
-          <Opening of={r} />
         </Sheet>
       )}
     </article>
@@ -209,70 +193,28 @@ function Judge({ of: r }: { of: Report }) {
   );
 }
 
-function Opening({ of: r }: { of: Report }) {
-  const [why, setWhy] = useState("");
-  const [who, setWho] = useState<Card | null>(null);
-  const request = useDo(() => ask("POST", "/desk/openings", { item: r.target, why }), { done: () => stale("/desk") });
-  const agree = useDo(() => ask<{ card: Card | null }>("PUT", `/desk/openings/${r.target}`), {
-    done: ({ card }) => (setWho(card), stale("/desk")),
-  });
-  if (who) {
-    return (
-      <p>
-        {say("كتبها ", "Written by ")}
-        <Link href={`/people/${who.id}`} className="strong at">
-          <bdi>{who.name}</bdi>
-        </Link>
-        {say("، وقد سُجّل ذلك.", ". This was recorded in the audit log.")}
-      </p>
-    );
-  }
+/** The person behind an account, as the university knows them. */
+function WhoIs({ of: c, is }: { of: Card; is: Identity }) {
   return (
-    <div className="stack">
-      <p className="tip">
-        {say(
-          "وُعد صاحب السؤال بألا يُعرف اسمه. لا يُكشف الاسم إلا عند وقوع أذى، وبموافقة مشرفَين اثنين، وتُدوَّن كل خطوة في السجل.",
-          "Anonymous authors are protected. An identity is revealed only in cases of harm, with the approval of two moderators, and every step is logged.",
-        )}
-      </p>
-      {!r.opening && (
-        <>
-          <textarea
-            className="input"
-            minLength={10}
-            maxLength={1000}
-            value={why}
-            onChange={(e) => setWhy(e.target.value)}
-            placeholder={say("ما الضرر الذي يستدعي ذلك؟", "What harm justifies this request?")}
-            aria-label={say("السبب", "Reason")}
-            dir="auto"
-          />
-          <button
-            type="button"
-            className="btn main wide"
-            disabled={why.trim().length < 10 || request.isPending}
-            onClick={() => request.mutate()}
-          >
-            {say("اطلب كشفه", "Request identity")}
-          </button>
-        </>
-      )}
-      {r.opening && (
-        <>
-          <p>
-            <bdi className="strong">{r.opening.asked_by.name}</bdi>
-            {": "}
-            <span dir="auto">{r.opening.reason}</span>
-          </p>
-          {r.opening.by_me && !r.opening.opened ? (
-            <p className="dim">{say("في انتظار موافقة مشرف آخر.", "Waiting for a second moderator to approve.")}</p>
-          ) : (
-            <button type="button" className="btn bad wide" onClick={() => agree.mutate()}>
-              {r.opening.opened ? say("عرض الاسم", "View name") : say("أوافق، اكشفه", "Approve request")}
-            </button>
+    <div className="who-is">
+      <Avatar of={c} size={40} />
+      <span className="grow">
+        <Link href={`/people/${c.id}`} className="strong">
+          <bdi>{c.name}</bdi>
+        </Link>
+        {is.listed_as !== c.name && <bdi className="small"> ({is.listed_as})</bdi>}
+        <a href={`mailto:${is.email}`} className="small ltr email">
+          {is.email}
+        </a>
+        <span className="small dim">
+          {listed(
+            about(c),
+            is.removed > 0 && say(`أُزيل له ${number(is.removed)}`, `${number(is.removed)} removed`),
+            is.refused > 0 &&
+              say(`مُنع ${number(is.refused)} مرات قبل الإرسال هذا الشهر`, `stopped ${number(is.refused)} times this month`),
           )}
-        </>
-      )}
+        </span>
+      </span>
     </div>
   );
 }
@@ -284,8 +226,9 @@ function TheNumbers({ of: n }: { of: Numbers }) {
     [n.week, "نشط هذا الأسبوع", "Active this week"],
     [n.day, "نشط خلال ٢٤ ساعة", "Active in the last 24 hours"],
     [n.rooms, "مجموعة", "Groups"],
-    [n.guests, "حضروا فعاليات", "Event check-ins"],
-    [n.rides, "تشاركوا مشوارًا", "Shared rides"],
+    [n.stories, "قصة منشورة الآن", "Stories up now"],
+    [n.refused, "إساءة مُنعت قبل إرسالها هذا الأسبوع", "Stopped before sending this week"],
+    [n.waiting, "بلاغ ينتظر المراجعة", "Reports waiting"],
     [n.moments, "صورة في كتب الدفعات", "Photos in class books"],
   ];
   return (
@@ -346,16 +289,13 @@ const ACTIONS: Record<string, [string, string]> = {
   "removed person": ["أوقف حسابًا", "suspended an account"],
   "removed message": ["أزال رسالة", "removed a message"],
   "removed event": ["أزال فعالية", "removed an event"],
-  "removed ride": ["أزال مشوارًا", "removed a ride"],
+  "removed story": ["أزال قصة", "removed a story"],
   "removed room": ["أغلق مجموعة", "closed a group"],
   "removed moment": ["أزال صورة من كتاب", "removed a photo"],
-  "removed letter": ["أزال رسالة إلى دفعة", "removed a letter"],
   "restricted person": ["قيّد الكتابة مؤقتًا", "restricted a member"],
   "lifted restriction": ["رفع القيد", "lifted a restriction"],
   "let back": ["أعاد تفعيل حساب", "reinstated an account"],
-  "asked to open": ["طلب كشف اسم", "requested an identity"],
-  "agreed to open": ["وافق على كشف اسم", "approved an identity request"],
-  "read a hidden name": ["اطّلع على اسم كُشف", "viewed a revealed identity"],
+  "looked up members": ["اطّلع على بيانات الأعضاء", "viewed members' identities"],
   "made moderator": ["عيّن مشرفًا", "made a moderator"],
   "no longer moderator": ["أنهى إشراف أحدهم", "removed a moderator"],
   "made official": ["جعل مجموعة رسمية", "marked a group as official"],
@@ -422,6 +362,7 @@ const ONLY = [
   ["faculty", "هيئة التدريس", "Faculty"],
   ["staff", "الموظفون", "Staff"],
   ["moderators", "المشرفون", "Moderators"],
+  ["refused", "مُنعت لهم إساءات", "Stopped before sending"],
   ["restricted", "المقيّدون", "Restricted"],
 ] as const;
 
@@ -438,10 +379,17 @@ function People({ admin }: { admin: boolean }) {
         type="search"
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        placeholder={say("ابحث بالاسم", "Search members by name")}
-        aria-label={say("ابحث بالاسم", "Search members by name")}
+        placeholder={say("ابحث بالاسم أو البريد الجامعي", "Search by name or university email")}
+        aria-label={say("ابحث بالاسم أو البريد الجامعي", "Search by name or university email")}
         dir="auto"
       />
+      <p className="tip">
+        <Icon name="shield-check" />
+        {say(
+          "البريد والاسم الرسمي للمشرفين وحدهم، ويُدوَّن اطلاعك في السجل.",
+          "Emails and official names are for moderators only. The audit log records that you viewed them.",
+        )}
+      </p>
       <div className="chips scroll">
         {ONLY.map(([key, ar, en]) => (
           <button type="button" className="chip" key={key} aria-pressed={only === key} onClick={() => setOnly(key)}>
@@ -457,6 +405,7 @@ function People({ admin }: { admin: boolean }) {
             <span className="grow">
               <bdi className="strong">{m.card.name}</bdi>
               <span className="dim small">{about(m.card)}</span>
+              <span className="small ltr email">{m.identity.email}</span>
             </span>
             {m.state === "suspended" ? (
               <span className="chip coral">{say("موقوف", "Suspended")}</span>
@@ -511,9 +460,10 @@ function MemberActs({ of: m, admin }: { of: Watched; admin: boolean }) {
   };
   return (
     <div className="stack member-acts">
+      <WhoIs of={m.card} is={m.identity} />
       <p className="dim small">
-        {about(m.card)}
-        {m.removed > 0 && ` · ${say(`${m.removed} منشورات محذوفة`, `${m.removed} removed posts`)}`}
+        {say(`انضم في ${dayMonth(m.joined_at)}`, `Joined ${dayMonth(m.joined_at)}`)}
+        {m.seen_at && say(`، وآخر دخول ${ago(m.seen_at)}`, `, last seen ${ago(m.seen_at)}`)}
       </p>
       <Link href={`/people/${m.card.id}`} className="btn wide">
         {say("عرض الصفحة", "View profile")}
