@@ -732,6 +732,39 @@ export const POSTS: PostSeed[] = [
     cheers: { love: 3 },
   },
 
+  {
+    by: "nour",
+    ago: 11.6 * DAY,
+    words: "الصورة رقم ٣١٢ في مجموعة بيانات الأكل المصري. أُكلت بعد التقاطها مباشرةً. #نادي_الروبوتات",
+    pictures: ["koshary"],
+    cheers: { love: 9, laugh: 8 },
+  },
+  { by: "nour", ago: 12.6 * DAY, words: "سيوة، آخر ضوء في اليوم الثاني. #رحلات", pictures: ["sunset"], cheers: { love: 15 } },
+  {
+    by: "nour",
+    ago: 20.5 * DAY,
+    words: "أول لحام أفتخر به. لا تقتربوا من الصورة كثيرًا.",
+    pictures: ["solder"],
+    cheers: { bravo: 7, laugh: 5 },
+  },
+  {
+    by: "nour",
+    ago: 27 * DAY,
+    words: "ثماني ساعات من التدريب، وما زال النموذج يرى الملوخية سبانخ.",
+    pictures: ["laptop"],
+    cheers: { laugh: 12, sad: 2 },
+  },
+  { by: "nour", ago: 32 * DAY, words: "شاي المعمل، الساعة الحادية عشرة مساءً.", pictures: ["tea"], cheers: { love: 6 } },
+  {
+    by: "nour",
+    ago: 36 * DAY,
+    words: "الأسبوع الأول من السنة الثالثة. الصورة دليل على أن المكتب كان مرتبًا يومًا.",
+    pictures: ["desk"],
+    cheers: { like: 6, laugh: 4 },
+  },
+  { by: "nour", ago: 47 * DAY, words: "الطاولة رقم ٩، كالعادة.", pictures: ["library"], cheers: { love: 8 } },
+  { by: "nour", ago: 58 * DAY, words: "وصلنا قبل الشمس بعشر دقائق. #رحلات", pictures: ["sinai"], cheers: { love: 16, bravo: 3 } },
+
   // Older, so that the weeks behind are not empty.
   {
     by: "omar",

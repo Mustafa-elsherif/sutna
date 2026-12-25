@@ -447,6 +447,17 @@ export const ENGLISH: Readonly<Record<string, string>> = {
   "بحيرة البرلس قبل السابعة صباحًا. جئنا لقياس الملوحة، وعدنا بصور أكثر من الأرقام. #رحلات":
     "Lake Burullus before seven in the morning. We came to measure salinity and went home with more photos than numbers. #trips",
   "تعرفت إليها قبل أن أتعرف إلى المدرج ٤. #مدير_الحرم": "I met her before I found Hall 4. #campus_manager",
+  "الصورة رقم ٣١٢ في مجموعة بيانات الأكل المصري. أُكلت بعد التقاطها مباشرةً. #نادي_الروبوتات":
+    "Photo number 312 in the Egyptian food dataset. Eaten right after it was taken. #robotics_club",
+  "سيوة، آخر ضوء في اليوم الثاني. #رحلات": "Siwa, the last light of the second day. #trips",
+  "أول لحام أفتخر به. لا تقتربوا من الصورة كثيرًا.": "The first solder joint I am proud of. Please do not zoom in.",
+  "ثماني ساعات من التدريب، وما زال النموذج يرى الملوخية سبانخ.":
+    "Eight hours of training, and the model still thinks molokhia is spinach.",
+  "شاي المعمل، الساعة الحادية عشرة مساءً.": "Lab tea, eleven at night.",
+  "الأسبوع الأول من السنة الثالثة. الصورة دليل على أن المكتب كان مرتبًا يومًا.":
+    "First week of third year. This photo is proof that the desk was once tidy.",
+  "الطاولة رقم ٩، كالعادة.": "Table 9, as usual.",
+  "وصلنا قبل الشمس بعشر دقائق. #رحلات": "We got there ten minutes before the sun. #trips",
 };
 
 /** The same thing, with every text in it told in English. */
